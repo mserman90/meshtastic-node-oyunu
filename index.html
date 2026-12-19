@@ -2346,13 +2346,13 @@
     };
     const MISSIONS_EN = {
       sandbox:       { name: 'Free Mode', desc: 'No budget or hardware limits. Build any Meshtastic node, assemble on the bench, and test in the field.', checks: [] },
-      urban_budget:  { name: '🏙️ Urban Emergency (2,200 ₺)', desc: 'Build a portable, long-lasting disaster mesh node within a tight urban budget.', checks: ['Budget ≤ 2,200 ₺', 'Battery ≥ 4 days', 'Range ≥ 8 km'] },
-      quake_bag:     { name: '🎒 Quake Go-Bag (2,600 ₺)', desc: 'Lightweight (≤ 180 g) pocket node with working GPS and at least 3 days sunless backup.', checks: ['Budget ≤ 2,600 ₺', 'Weight ≤ 180 g', 'Active GPS & Valid UART', 'Backup ≥ 3 days'] },
-      solar_relay:   { name: '🏔️ Hilltop Solar Relay (4,400 ₺)', desc: 'Design a storm-proof IP66/IP67 solar hilltop relay that sustains its own power.', checks: ['Budget ≤ 4,400 ₺', 'Solar Sustainable', 'IP66/IP67 Case', 'Role: ROUTER'] },
-      winter_peak:   { name: '❄️ Winter Peak -10°C (4,600 ₺)', desc: 'Extreme -10°C mountain relay! Must survive 72h winter sun without Li-Ion cold-charge damage.', checks: ['Budget ≤ 4,600 ₺', 'LiFePO4 + Solar', 'IP66/IP67 Case', 'BT/Wi-Fi Off', 'Solar Sustainable (-10°C)'] },
-      valley_bridge: { name: '📡 Valley Bridge 14 km (4,600 ₺)', desc: 'Build a high link-budget long-range station to clear a 14 km mountain/valley obstacle.', checks: ['Budget ≤ 4,600 ₺', 'Range ≥ 14 km', 'LongSlow / LongModerate'] },
-      stealth_scout: { name: '🕵️ Stealth Scout (2,300 ₺)', desc: 'Ultra-light (≤ 160 g), silent CLIENT_MUTE headless node with ≥ 10 days battery life.', checks: ['Budget ≤ 2,300 ₺', 'Weight ≤ 160 g', 'Role: CLIENT_MUTE', 'Headless + BT/Wi-Fi Off', 'Battery ≥ 10 days'] },
-      ultra_budget:  { name: '🚨 Ultra-Budget Mesh (1,750 ₺)', desc: 'Minimum-cost disaster node under 1,750 ₺ on EU_868 Slot #1 with ≥ 8 km range and 3+ days battery.', checks: ['Budget ≤ 1,750 ₺', 'Range ≥ 8 km', 'EU_868 Slot #1', 'Battery ≥ 3 days'] }
+      urban_budget:  { name: '🏙️ Urban Emergency ($48 / 2,470 ₺)', desc: 'Build a portable, long-lasting disaster mesh node within a tight urban budget.', checks: ['Budget ≤ $48 (2,470 ₺)', 'Battery ≥ 4 days', 'Range ≥ 8 km'] },
+      quake_bag:     { name: '🎒 Quake Go-Bag ($62 / 3,190 ₺)', desc: 'Lightweight (≤ 180 g) pocket node with working GPS and at least 3 days sunless backup.', checks: ['Budget ≤ $62 (3,190 ₺)', 'Weight ≤ 180 g', 'Active GPS & Valid UART', 'Backup ≥ 3 days'] },
+      solar_relay:   { name: '🏔️ Hilltop Solar Relay ($98 / 5,040 ₺)', desc: 'Design a storm-proof IP66/IP67 solar hilltop relay that sustains its own power.', checks: ['Budget ≤ $98 (5,040 ₺)', 'Solar Sustainable', 'IP66/IP67 Case', 'Role: ROUTER'] },
+      winter_peak:   { name: '❄️ Winter Peak -10°C ($105 / 5,400 ₺)', desc: 'Extreme -10°C mountain relay! Must survive 72h winter sun without Li-Ion cold-charge damage.', checks: ['Budget ≤ $105 (5,400 ₺)', 'LiFePO4 + Solar', 'IP66/IP67 Case', 'BT/Wi-Fi Off', 'Solar Sustainable (-10°C)'] },
+      valley_bridge: { name: '📡 Valley Bridge 14 km ($110 / 5,655 ₺)', desc: 'Build a high link-budget long-range station to clear a 14 km mountain/valley obstacle.', checks: ['Budget ≤ $110 (5,655 ₺)', 'Range ≥ 14 km', 'LongSlow / LongModerate'] },
+      stealth_scout: { name: '🕵️ Stealth Scout ($45 / 2,315 ₺)', desc: 'Ultra-light (≤ 160 g), silent CLIENT_MUTE headless node with ≥ 10 days battery life.', checks: ['Budget ≤ $45 (2,315 ₺)', 'Weight ≤ 160 g', 'Role: CLIENT_MUTE', 'Headless + BT/Wi-Fi Off', 'Battery ≥ 10 days'] },
+      ultra_budget:  { name: '🚨 Ultra-Budget Mesh ($34 / 1,750 ₺)', desc: 'Minimum-cost disaster node under $34 (1,750 ₺) on EU_868 Slot #1 with ≥ 8 km range and 3+ days battery.', checks: ['Budget ≤ $34 (1,750 ₺)', 'Range ≥ 8 km', 'EU_868 Slot #1', 'Battery ≥ 3 days'] }
     };
 
     function trEn(tr, en) { return state.lang === 'en' ? en : tr; }
@@ -2369,10 +2369,18 @@
       ShortTurbo:   { sf: 7,  bw: 500, sensDbm: -118, snrFloor: -7.5,  toaMs: 38,   cliName: 'SHORT_TURBO',   label: 'SF7 / 500kHz'  }
     };
 
+    const USD_TRY_RATE = 51.4;
+    function toTry(usd) { return Math.round((usd * USD_TRY_RATE) / 5) * 5; }
+    function toUsd(tryVal) { return Math.round(tryVal / USD_TRY_RATE); }
+    function fmtPrice(tryVal) {
+      if (!tryVal) return '0 ₺ ($0)';
+      return `${tryVal.toLocaleString('tr-TR')} ₺ ($${toUsd(tryVal)})`;
+    }
+
     const COAX_CABLES = {
       pigtail: { name: '0.2m Kısa Pigtail', lossDb: 0.5, price: 0 },
-      rg58:    { name: '5m RG58 Kablo',     lossDb: 3.2, price: 120 },
-      lmr400:  { name: '5m LMR-400 Kablo',  lossDb: 0.9, price: 450 }
+      rg58:    { name: '5m RG58 Kablo',     lossDb: 3.2, price: toTry(4) },
+      lmr400:  { name: '5m LMR-400 Kablo',  lossDb: 0.9, price: toTry(14) }
     };
 
     const SEASONS = {
@@ -2425,98 +2433,98 @@
     const PARTS = {
       mcu: [
         {
-          id: 'heltec_v3', name: 'Heltec V3 (ESP32-S3)', price: 950, powerMa: 62, txDbm: 22, durability: 10, weightG: 35, hasBuiltinGps: false, mountType: 'solder',
+          id: 'heltec_v3', name: 'Heltec V3 (ESP32-S3)', price: toTry(22), powerMa: 62, txDbm: 22, durability: 10, weightG: 35, hasBuiltinGps: false, mountType: 'solder',
           desc: 'Ekonomik, Wi-Fi/BLE destekli SX1262 kart; pin header lehim gerektirir, yüksek güç tüketir.',
           tags: ['ESP32-S3', '62 mA', '22 dBm', '35g']
         },
         {
-          id: 'faketec_diy', name: 'FakeTec DIY (nRF52840 + SX1262)', price: 780, powerMa: 10, txDbm: 22, durability: 11, weightG: 14, hasBuiltinGps: false, mountType: 'solder',
+          id: 'faketec_diy', name: 'FakeTec DIY (nRF52840 + SX1262)', price: toTry(12), powerMa: 10, txDbm: 22, durability: 11, weightG: 14, hasBuiltinGps: false, mountType: 'solder',
           desc: 'Topluluk açık kaynaklı (ProMicro nRF52840 + SX1262) ultra ekonomik DIY kart; lehim / uzay montaj ile kurulur.',
           tags: ['DIY / Açık Kaynak', '10 mA', 'Ultra Düşük Güç', '14g']
         },
         {
-          id: 'xiao_nrf', name: 'Seeed Xiao nRF52840 + Wio-SX1262', price: 1150, powerMa: 9, txDbm: 22, durability: 14, weightG: 12, hasBuiltinGps: false, mountType: 'solder',
+          id: 'xiao_nrf', name: 'Seeed Xiao nRF52840 + Wio-SX1262', price: toTry(18), powerMa: 9, txDbm: 22, durability: 14, weightG: 12, hasBuiltinGps: false, mountType: 'solder',
           desc: 'Ultra hafif, bütçe dostu ve en düşük güç tüketimli cep/solar node favorisi (lehimli pin header).',
           tags: ['nRF52840', '9 mA', 'Ultra Düşük Güç', '12g']
         },
         {
-          id: 'rak4631', name: 'RAK4631 WisBlock (nRF52840)', price: 1850, powerMa: 11, txDbm: 22, durability: 22, weightG: 22, hasBuiltinGps: false, mountType: 'wisblock',
+          id: 'rak4631', name: 'RAK4631 WisBlock (nRF52840)', price: toTry(32), powerMa: 11, txDbm: 22, durability: 22, weightG: 22, hasBuiltinGps: false, mountType: 'wisblock',
           desc: 'Modüler WisBlock soketiyle lehimsiz, vidalı kurulum ve ultra düşük tüketimli solar röle standardı.',
           tags: ['nRF52840', '11 mA', 'Lehimsiz ✓', '22g']
         },
         {
-          id: 'tbeam', name: 'LilyGO T-Beam (Entegre GPS)', price: 1600, powerMa: 52, txDbm: 20, durability: 15, weightG: 55, hasBuiltinGps: true, mountType: 'solder',
+          id: 'tbeam', name: 'LilyGO T-Beam (Entegre GPS)', price: toTry(34), powerMa: 52, txDbm: 20, durability: 15, weightG: 55, hasBuiltinGps: true, mountType: 'solder',
           desc: 'Entegre u-blox GPS ve 18650 pil yuvalı sahaya hazır pratik çözüm (ek GPS gerektirmez).',
           tags: ['ESP32', '52 mA', 'Entegre GPS ✓', '55g']
         },
         {
-          id: 'station_g2', name: 'Station G2 (Yüksek Güç PA)', price: 3200, powerMa: 115, txDbm: 30, durability: 25, weightG: 95, hasBuiltinGps: false, mountType: 'wisblock',
+          id: 'station_g2', name: 'Station G2 (Yüksek Güç PA)', price: toTry(99), powerMa: 115, txDbm: 30, durability: 25, weightG: 95, hasBuiltinGps: false, mountType: 'wisblock',
           desc: 'Harici PA + LNA ile 30 dBm (1W) çıkış gücü; uzun mesafe vadi köprüleri için (EU_868 ERP limitine dikkat).',
           tags: ['30 dBm PA', '115 mA', 'LNA ✓', '95g']
         }
       ],
       antenna: [
         {
-          id: 'ant_58', name: '868 MHz 5.8 dBi Fiberglass', price: 650, powerMa: 0, gainDbi: 5.8, durability: 20, weightG: 120,
+          id: 'ant_58', name: '868 MHz 5.8 dBi Fiberglass', price: toTry(16), powerMa: 0, gainDbi: 5.8, durability: 20, weightG: 120,
           desc: 'EU/TR 868 MHz uyumlu, yüksek kazançlı dış mekân fiberglass anten.',
           tags: ['868 MHz ✓', '5.8 dBi', 'Dış Mekân', '120g'], freq: '868'
         },
         {
-          id: 'ant_30', name: '868 MHz 3.0 dBi Gizont Whip', price: 320, powerMa: 0, gainDbi: 3.0, durability: 16, weightG: 28,
+          id: 'ant_30', name: '868 MHz 3.0 dBi Gizont Whip', price: toTry(8), powerMa: 0, gainDbi: 3.0, durability: 16, weightG: 28,
           desc: 'Esnek kırılmaz yapılı, taşınabilir düğümler için en iyi performans/boyut oranı.',
           tags: ['868 MHz ✓', '3.0 dBi', 'Taşınabilir', '28g'], freq: '868'
         },
         {
-          id: 'ant_2', name: '868 MHz 2.0 dBi Stubby', price: 180, powerMa: 0, gainDbi: 2.0, durability: 12, weightG: 15,
+          id: 'ant_2', name: '868 MHz 2.0 dBi Stubby', price: toTry(4), powerMa: 0, gainDbi: 2.0, durability: 12, weightG: 15,
           desc: 'Çok kompakt ve ekonomik; şehir içi kısa mesafe için uygundur.',
           tags: ['868 MHz ✓', '2.0 dBi', 'Kompakt', '15g'], freq: '868'
         },
         {
-          id: 'ant_80', name: '868 MHz 8.0 dBi Yagi (Yönlü)', price: 890, powerMa: 0, gainDbi: 8.0, durability: 18, weightG: 210,
+          id: 'ant_80', name: '868 MHz 8.0 dBi Yagi (Yönlü)', price: toTry(24), powerMa: 0, gainDbi: 8.0, durability: 18, weightG: 210,
           desc: 'Noktadan noktaya (P2P) dağ/vadi geçişleri için yüksek yönlü kazanç.',
           tags: ['868 MHz ✓', '8.0 dBi Yönlü', 'Uzun Menzil', '210g'], freq: '868'
         },
         {
-          id: 'ant_433', name: '433 MHz Anten', price: 120, powerMa: 0, gainDbi: -3.0, durability: 8, weightG: 20,
-          desc: 'DİKKAT: 868/915 MHz bandıyla yanlış frekans! Yüksek SWR (~18 dB kayıp) ve PA hasar riski.',
-          tags: ['433 MHz ⚠', 'Yüksek SWR', '20g'], freq: '433'
+          id: 'ant_433', name: '433 MHz Anten', price: toTry(3), powerMa: 0, gainDbi: -3.0, durability: 8, weightG: 20,
+          desc: 'EU_433 bandıyla uyumludur; EU_868 ile kullanılırsa yüksek SWR (~18 dB kayıp) ve PA hasar riski oluşturur.',
+          tags: ['433 MHz', 'EU_433 ✓', '20g'], freq: '433'
         }
       ],
       power: [
         {
-          id: 'lipo_1200', name: 'LiPo Pouch (1200 mAh)', price: 160, mah: 1200, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 8, weightG: 24,
+          id: 'lipo_1200', name: 'LiPo Pouch (1200 mAh)', price: toTry(5), mah: 1200, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 8, weightG: 24,
           desc: 'Ultra hafif ve ince cep boyu pil; nRF52840 kartlarla günlerce dayanır.',
           tags: ['1200 mAh', 'Ultra Hafif', '24g']
         },
         {
-          id: 'liion_18650', name: '18650 Li-Ion (3000 mAh)', price: 240, mah: 3000, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 10, weightG: 48,
+          id: 'liion_18650', name: '18650 Li-Ion (3000 mAh)', price: toTry(6), mah: 3000, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 10, weightG: 48,
           desc: 'Kolay bulunan, taşınabilir ve güvenilir lityum-iyon hücre.',
           tags: ['3000 mAh', '11.1 Wh', '48g']
         },
         {
-          id: 'liion_21700', name: '21700 Li-Ion (5000 mAh)', price: 390, mah: 5000, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 12, weightG: 70,
+          id: 'liion_21700', name: '21700 Li-Ion (5000 mAh)', price: toTry(9), mah: 5000, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 12, weightG: 70,
           desc: 'Yüksek enerji yoğunluğu; uzun süreli taşınabilir görevler için ideal.',
           tags: ['5000 mAh', '18.5 Wh', '70g']
         },
         {
-          id: 'lifepo4_solar', name: 'LiFePO4 (6000 mAh) + 5W Solar', price: 1250, mah: 6000, voltage: 3.2, solarWhDay: 11.4, usb: false, isLifepo4: true, durability: 20, weightG: 260,
+          id: 'lifepo4_solar', name: 'LiFePO4 (6000 mAh) + 5W Solar', price: toTry(28), mah: 6000, voltage: 3.2, solarWhDay: 11.4, usb: false, isLifepo4: true, durability: 20, weightG: 260,
           desc: 'Zorlu sıcak/soğuk hava dayanımı (-20°C/+60°C) ve 5W güneş paneli (3.65V MPPT regülatör gerektirir).',
           tags: ['6000 mAh', '5W Güneş ✓', 'LiFePO4 3.2V', '260g']
         },
         {
-          id: 'usb_cable', name: 'USB Kablo (Sabit Güç)', price: 90, mah: 0, voltage: 5.0, solarWhDay: 0, usb: true, isLifepo4: false, durability: 2, weightG: 25,
+          id: 'usb_cable', name: 'USB Kablo (Sabit Güç)', price: toTry(3), mah: 0, voltage: 5.0, solarWhDay: 0, usb: true, isLifepo4: false, durability: 2, weightG: 25,
           desc: 'Yalnızca sabit priz/powerbank ile çalışır; saha kesintisinde kapanır.',
           tags: ['Saha Dışı', 'Priz Bağımlı', '25g']
         }
       ],
       gps: [
         {
-          id: 'gps_m10s', name: 'u-blox MAX-M10S (Düşük Güç)', price: 680, powerMa: 6, durability: 8, weightG: 10,
+          id: 'gps_m10s', name: 'u-blox MAX-M10S (Düşük Güç)', price: toTry(16), powerMa: 6, durability: 8, weightG: 10,
           desc: 'Çok düşük tüketimli, hızlı uydu kilidi sağlayan yeni nesil GNSS modülü (UART TX↔RX).',
           tags: ['Konum ✓', '+6 mA', 'UART', '10g']
         },
         {
-          id: 'gps_neo6m', name: 'u-blox NEO-6M GPS', price: 320, powerMa: 14, durability: 5, weightG: 18,
+          id: 'gps_neo6m', name: 'u-blox NEO-6M GPS', price: toTry(7), powerMa: 14, durability: 5, weightG: 18,
           desc: 'Ekonomik konum paylaşımı ve harita üzerinde düğüm takibi sağlar (UART TX↔RX).',
           tags: ['Konum ✓', '+14 mA', 'UART', '18g']
         },
@@ -2528,12 +2536,12 @@
       ],
       screen: [
         {
-          id: 'scr_oled', name: '0.96" OLED Ekran', price: 160, powerMa: 10, durability: 0, weightG: 8,
+          id: 'scr_oled', name: '0.96" OLED Ekran', price: toTry(4), powerMa: 10, durability: 0, weightG: 8,
           desc: 'I2C üzerinden mesaj ve telemetriyi net gösterir (+10 mA).',
           tags: ['I2C', '+10 mA', '8g']
         },
         {
-          id: 'scr_eink', name: '2.13" E-Ink Ekran', price: 480, powerMa: 2, durability: 5, weightG: 16,
+          id: 'scr_eink', name: '2.13" E-Ink Ekran', price: toTry(12), powerMa: 2, durability: 5, weightG: 16,
           desc: 'Çok düşük güç tüketimi ve güneş ışığında mükemmel okunabilirlik.',
           tags: ['SPI/I2C', '+2 mA', 'Güneşte Okunur', '16g']
         },
@@ -2545,17 +2553,17 @@
       ],
       case: [
         {
-          id: 'case_ip67', name: 'IP67 Su Geçirmez Kutu', price: 420, durability: 35, weatherResist: 1.0, weightG: 140,
+          id: 'case_ip67', name: 'IP67 Su Geçirmez Kutu', price: toTry(11), durability: 35, weatherResist: 1.0, weightG: 140,
           desc: 'Dış mekân, yağmur, toz ve çatı/direk kurulumu için tam koruma (O-ring + nem alıcı önerilir).',
           tags: ['IP67 ✓', 'Yağmura Dayanıklı', '140g']
         },
         {
-          id: 'case_alu', name: 'Alüminyum RF Kasa (IP66)', price: 680, durability: 42, weatherResist: 0.95, weightG: 185,
+          id: 'case_alu', name: 'Alüminyum RF Kasa (IP66)', price: toTry(18), durability: 42, weatherResist: 0.95, weightG: 185,
           desc: 'Aşırı rüzgâr, darbe, UV ve RF parazitine karşı üst düzey koruma.',
           tags: ['IP66 ✓', 'RF Kalkanlı', '185g']
         },
         {
-          id: 'case_3d', name: '3D Baskı Kasa (PETG)', price: 180, durability: 18, weatherResist: 0.55, weightG: 45,
+          id: 'case_3d', name: '3D Baskı Kasa (PETG)', price: toTry(5), durability: 18, weatherResist: 0.55, weightG: 45,
           desc: 'Hafif ve taşınabilir; sıçramalara dayanır ama yoğun fırtınada riskli.',
           tags: ['Hafif', 'Orta Koruma', '45g']
         },
@@ -2628,34 +2636,34 @@
       },
       {
         id: 'urban_budget',
-        name: '🏙️ Şehir İçi Acil (2.200 ₺)',
+        name: '🏙️ Şehir İçi Acil ($48 / 2.470 ₺)',
         desc: 'Sınırlı bütçeyle kentsel afet haberleşmesi için taşınabilir, uzun ömürlü bir düğüm kur.',
         difficulty: { tr: 'Kolay', en: 'Easy', cls: 'diff-easy' },
-        budget: 2200,
+        budget: 2470,
         scenarioIndex: 2,
         forcedSeason: 'mild',
         minScore: 80,
         recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_21700', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
         recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: false },
         checks: [
-          { label: 'Bütçe ≤ 2.200 ₺', test: s => s.cost <= 2200 },
+          { label: 'Bütçe ≤ $48 (2.470 ₺)', test: s => s.cost <= 2470 },
           { label: 'Pil ≥ 4 gün', test: s => s.backupDays >= 4 },
           { label: 'Menzil ≥ 8 km', test: s => s.rangeKm >= 8 }
         ]
       },
       {
         id: 'quake_bag',
-        name: '🎒 Deprem Çantası (2.600 ₺)',
+        name: '🎒 Deprem Çantası ($62 / 3.190 ₺)',
         desc: 'Hafif (≤ 180 g), çalışan GPS konumu paylaşabilen ve güneşsiz günlerde en az 3 gün dayanan cep düğümü.',
         difficulty: { tr: 'Orta', en: 'Medium', cls: 'diff-mid' },
-        budget: 2600,
+        budget: 3190,
         scenarioIndex: 1,
         forcedSeason: 'mild',
         minScore: 80,
         recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_18650', gps: 'gps_m10s', screen: 'scr_none', case: 'case_3d' },
         recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: false },
         checks: [
-          { label: 'Bütçe ≤ 2.600 ₺', test: s => s.cost <= 2600 },
+          { label: 'Bütçe ≤ $62 (3.190 ₺)', test: s => s.cost <= 3190 },
           { label: 'Ağırlık ≤ 180 g', test: s => s.weightG > 0 && s.weightG <= 180 },
           {
             label: 'GPS Aktif & Doğru UART',
@@ -2670,10 +2678,10 @@
       },
       {
         id: 'solar_relay',
-        name: '🏔️ Dağ Solar Röle (4.400 ₺)',
+        name: '🏔️ Dağ Solar Röle ($98 / 5.040 ₺)',
         desc: 'Zorlu fırtına şartlarında kendi enerjisini üreten, IP66/IP67 korumalı sabit tepe rölesi tasarla.',
         difficulty: { tr: 'Orta', en: 'Medium', cls: 'diff-mid' },
-        budget: 4400,
+        budget: 5040,
         scenarioIndex: 0,
         forcedSeason: 'mild',
         minScore: 85,
@@ -2681,7 +2689,7 @@
         recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
         recommendedConfig: { role: 'ROUTER', preset: 'LongFast', disableBtWifi: true },
         checks: [
-          { label: 'Bütçe ≤ 4.400 ₺', test: s => s.cost <= 4400 },
+          { label: 'Bütçe ≤ $98 (5.040 ₺)', test: s => s.cost <= 5040 },
           { label: 'Güneşle Sürdürülebilir', test: s => s.solarSustainable },
           { label: 'IP66/IP67 Kasa', test: (_, e) => e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') },
           { label: 'Rol: ROUTER', test: (_, __, cfg) => cfg.role === 'ROUTER' }
@@ -2689,10 +2697,10 @@
       },
       {
         id: 'winter_peak',
-        name: '❄️ Kış Zirvesi -10°C (4.600 ₺)',
+        name: '❄️ Kış Zirvesi -10°C ($105 / 5.400 ₺)',
         desc: '-10°C kar fırtınasında ve 1.8 saatlik kış güneşinde soğuk şarj hasarı olmadan 72 saat çalışan röle kur.',
         difficulty: { tr: 'Zor', en: 'Hard', cls: 'diff-hard' },
-        budget: 4600,
+        budget: 5400,
         scenarioIndex: 0,
         forcedSeason: 'winter',
         minScore: 85,
@@ -2700,7 +2708,7 @@
         recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
         recommendedConfig: { role: 'ROUTER', preset: 'LongFast', disableBtWifi: true },
         checks: [
-          { label: 'Bütçe ≤ 4.600 ₺', test: s => s.cost <= 4600 },
+          { label: 'Bütçe ≤ $105 (5.400 ₺)', test: s => s.cost <= 5400 },
           { label: 'LiFePO4 + Solar', test: (_, e) => Boolean(e.power && e.power.isLifepo4) },
           { label: 'IP66/IP67 Kasa', test: (_, e) => e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') },
           { label: 'BT/Wi-Fi Kapalı', test: (_, __, cfg) => Boolean(cfg.disableBtWifi) },
@@ -2709,34 +2717,34 @@
       },
       {
         id: 'valley_bridge',
-        name: '📡 Vadi Köprüsü 14 km (4.600 ₺)',
+        name: '📡 Vadi Köprüsü 14 km ($110 / 5.655 ₺)',
         desc: '14 km dağ/vadi engelini aşabilecek yüksek link bütçeli uzun menzil istasyonu kur.',
         difficulty: { tr: 'Zor', en: 'Hard', cls: 'diff-hard' },
-        budget: 4600,
+        budget: 5655,
         scenarioIndex: 3,
         forcedSeason: 'mild',
         minScore: 85,
         recommended: { mcu: 'rak4631', antenna: 'ant_80', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
         recommendedConfig: { role: 'CLIENT', preset: 'LongSlow', disableBtWifi: true },
         checks: [
-          { label: 'Bütçe ≤ 4.600 ₺', test: s => s.cost <= 4600 },
+          { label: 'Bütçe ≤ $110 (5.655 ₺)', test: s => s.cost <= 5655 },
           { label: 'Menzil ≥ 14 km', test: s => s.rangeKm >= 14 },
           { label: 'LongSlow / LongModerate', test: (_, __, cfg) => cfg.preset === 'LongSlow' || cfg.preset === 'LongModerate' }
         ]
       },
       {
         id: 'stealth_scout',
-        name: '🕵️ Sessiz Keşif (2.300 ₺)',
+        name: '🕵️ Sessiz Keşif ($45 / 2.315 ₺)',
         desc: 'Ultra hafif (≤ 160 g), ekransız, mesaj tekrarlamayan (CLIENT_MUTE) ve en az 10 gün dayanan gizli saha düğümü.',
         difficulty: { tr: 'Uzman', en: 'Expert', cls: 'diff-expert' },
-        budget: 2300,
+        budget: 2315,
         scenarioIndex: 1,
         forcedSeason: 'mild',
         minScore: 88,
         recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_18650', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
         recommendedConfig: { role: 'CLIENT_MUTE', preset: 'LongFast', disableBtWifi: true },
         checks: [
-          { label: 'Bütçe ≤ 2.300 ₺', test: s => s.cost <= 2300 },
+          { label: 'Bütçe ≤ $45 (2.315 ₺)', test: s => s.cost <= 2315 },
           { label: 'Ağırlık ≤ 160 g', test: s => s.weightG > 0 && s.weightG <= 160 },
           { label: 'Rol: CLIENT_MUTE', test: (_, __, cfg) => cfg.role === 'CLIENT_MUTE' },
           { label: 'Headless + BT/Wi-Fi Kapalı', test: (_, e, cfg) => Boolean(e.screen && e.screen.id === 'scr_none' && cfg.disableBtWifi) },
@@ -2745,17 +2753,17 @@
       },
       {
         id: 'ultra_budget',
-        name: '🚨 Süper Ekonomi (1.750 ₺)',
-        desc: '1.750 ₺ altı en düşük maliyetle EU_868 Slot #1 üzerinde en az 8 km menzilli ve 3+ gün pil ömürlü afet düğümü.',
+        name: '🚨 Süper Ekonomi ($34 / 1.750 ₺)',
+        desc: '$34 (1.750 ₺) altı en düşük maliyetle EU_868 Slot #1 üzerinde en az 8 km menzilli ve 3+ gün pil ömürlü afet düğümü.',
         difficulty: { tr: 'Uzman', en: 'Expert', cls: 'diff-expert' },
         budget: 1750,
         scenarioIndex: 2,
         forcedSeason: 'mild',
         minScore: 85,
-        recommended: { mcu: 'xiao_nrf', antenna: 'ant_2', power: 'lipo_1200', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
+        recommended: { mcu: 'faketec_diy', antenna: 'ant_2', power: 'lipo_1200', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
         recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: true },
         checks: [
-          { label: 'Bütçe ≤ 1.750 ₺', test: s => s.cost <= 1750 },
+          { label: 'Bütçe ≤ $34 (1.750 ₺)', test: s => s.cost <= 1750 },
           { label: 'Menzil ≥ 8 km', test: s => s.rangeKm >= 8 },
           { label: 'EU_868 Slot #1', test: (_, __, cfg) => cfg.region === 'EU_868' && getFreqSlotMhz(cfg.freqSlot, cfg.channel).effectiveSlot === 1 },
           { label: 'Pil ≥ 3 gün', test: s => s.backupDays >= 3 }
@@ -3264,16 +3272,16 @@
       if (m.budget) {
         const ratio = Math.min(100, (s.cost / m.budget) * 100);
         const over = s.cost > m.budget;
-        costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
+        costEl.textContent = fmtPrice(s.cost);
         costEl.className = over ? 'stat-value c-red' : 'stat-value c-yellow';
-        costSub.textContent = `${trEn('Limit', 'Limit')}: ${m.budget.toLocaleString('tr-TR')} ₺`;
+        costSub.textContent = `Limit: ${fmtPrice(m.budget)}`;
         bBar.style.display = 'block';
         bFill.style.width = `${ratio}%`;
         bFill.style.background = over ? 'var(--red)' : ratio > 85 ? 'var(--yellow)' : 'var(--green)';
       } else {
-        costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
+        costEl.textContent = fmtPrice(s.cost);
         costEl.className = 'stat-value c-yellow';
-        costSub.textContent = trEn('Toplam donanım', 'Total hardware');
+        costSub.textContent = trEn('1 USD ≈ 51.40 ₺', '1 USD ≈ 51.40 TRY');
         bBar.style.display = 'none';
       }
 
@@ -3341,7 +3349,7 @@
                  <img class="slot-thumb" src="${PART_IMAGES[part.id] || ''}" alt="${getPartName(part)}" loading="lazy" />
                  <div style="min-width:0;">
                    <div class="slot-content">${getPartName(part)}</div>
-                   <div class="slot-meta">${part.price} ₺ • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>
+                   <div class="slot-meta">${fmtPrice(part.price)} • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>
                  </div>
                </div>`
             : `<div class="slot-empty">${trEn('Parça sürükle veya tıkla', 'Drag part or click')}</div>`
@@ -3415,7 +3423,7 @@
             <div class="part-info">
               <div class="part-top">
                 <div class="part-name">${getPartName(p)}</div>
-                <div class="part-price">${p.price.toLocaleString('tr-TR')} ₺</div>
+                <div class="part-price">${fmtPrice(p.price)}</div>
               </div>
               <div class="part-desc">${getPartDesc(p)}</div>
               <div class="part-tags">
