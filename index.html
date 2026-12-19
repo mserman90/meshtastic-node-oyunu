@@ -1721,8 +1721,8 @@
           <div class="footer-actions">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn-secondary" id="autoFillBtn" data-i18n="autoFillBtn">⚡ Göreve Uygun Öneri</button>
-              <button class="btn-secondary btn-sm" id="shareBuildBtn" title="Kurulumu URL olarak kopyala">🔗 Paylaş</button>
-              <button class="btn-secondary btn-sm" id="exportBomBtn" title="BOM ve CLI indir">📄 BOM İndir</button>
+              <button class="btn-secondary btn-sm" id="shareBuildBtn" data-i18n="shareBuildBtn" title="Kurulumu URL olarak kopyala">🔗 Paylaş</button>
+              <button class="btn-secondary btn-sm" id="exportBomBtn" data-i18n="exportBomBtn" title="BOM ve CLI indir">📄 BOM İndir</button>
             </div>
             <button class="btn-primary" id="toStage2Btn" disabled data-i18n="toStage2Btn">Tezgâh Montajına Geç (1B) →</button>
           </div>
@@ -1873,7 +1873,7 @@
           <div class="form-group">
             <label class="check-toggle" style="width:100%;">
               <input type="checkbox" id="cfgRelayMismatchDebug" />
-              <span>🔧 Röle Slot/Preset Uyumsuzluğu Hata Ayıklama (B.2 — Röle: Slot #1 / LongFast)</span>
+              <span data-i18n="lblRelayMismatch">🔧 Röle Slot/Preset Uyumsuzluğu Hata Ayıklama (B.2 — Röle: Slot #1 / LongFast)</span>
             </label>
           </div>
 
@@ -1915,7 +1915,7 @@
           <div class="console-box" id="serialConsole"></div>
 
           <div id="webSerialRow" style="display:flex; justify-content:flex-start;">
-            <button type="button" class="btn-secondary btn-sm" id="webSerialBtn" title="Salt okunur 115200 baud seri telemetri okuma (Chrome/Edge)">🔌 Gerçek Cihazı Oku (Web Serial)</button>
+            <button type="button" class="btn-secondary btn-sm" id="webSerialBtn" data-i18n="webSerialBtn" title="Salt okunur 115200 baud seri telemetri okuma (Chrome/Edge)">🔌 Gerçek Cihazı Oku (Web Serial)</button>
           </div>
 
           <div class="cli-box">
@@ -1940,8 +1940,8 @@
           <div class="panel-header">
             <div class="panel-title" data-i18n="fieldTitle">🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu</div>
             <div class="map-mode-tabs">
-              <button type="button" class="cat-tab active" id="tabSimMap">🗺️ 2D Simülasyon</button>
-              <button type="button" class="cat-tab" id="tabRealMap">🌍 Çevrimiçi Harita (Beta)</button>
+              <button type="button" class="cat-tab active" id="tabSimMap" data-i18n="tabSimMap">🗺️ 2D Simülasyon</button>
+              <button type="button" class="cat-tab" id="tabRealMap" data-i18n="tabRealMap">🌍 Çevrimiçi Harita (Beta)</button>
               <span class="tag" id="scenarioTag">Senaryo: Yükleniyor...</span>
             </div>
           </div>
@@ -2200,7 +2200,13 @@
         resultTitle: '🏆 Test Sonucu & Görev Değerlendirmesi',
         scoreHeading: 'SAHA TESTİ PUANI',
         chart72Title: '🔋 72 Saatlik Pil & Solar Simülasyonu',
-        newNodeBtn: '✨ Yeni Node Hazırla'
+        newNodeBtn: '✨ Yeni Node Hazırla',
+        shareBuildBtn: '🔗 Paylaş',
+        exportBomBtn: '📄 BOM İndir',
+        lblRelayMismatch: '🔧 Röle Slot/Preset Uyumsuzluğu Hata Ayıklama (B.2 — Röle: Slot #1 / LongFast)',
+        webSerialBtn: '🔌 Gerçek Cihazı Oku (Web Serial)',
+        tabSimMap: '🗺️ 2D Simülasyon',
+        tabRealMap: '🌍 Çevrimiçi Harita (Beta)'
       },
       en: {
         pageTitle: 'MeshCraft Lab — Meshtastic Node Engineering & RF Field Simulator',
@@ -2292,7 +2298,13 @@
         resultTitle: '🏆 Test Result & Mission Review',
         scoreHeading: 'FIELD TEST SCORE',
         chart72Title: '🔋 72-Hour Battery & Solar Simulation',
-        newNodeBtn: '✨ Build New Node'
+        newNodeBtn: '✨ Build New Node',
+        shareBuildBtn: '🔗 Share',
+        exportBomBtn: '📄 Export BOM',
+        lblRelayMismatch: '🔧 Relay Slot/Preset Mismatch Debug (B.2 — Relay: Slot #1 / LongFast)',
+        webSerialBtn: '🔌 Read Real Device (Web Serial)',
+        tabSimMap: '🗺️ 2D Simulation',
+        tabRealMap: '🌍 Online Map (Beta)'
       }
     };
 
@@ -2987,7 +2999,7 @@
 
       if (e.power && e.power.usb) {
         backupDays = 0;
-        warnings.push({ type: 'warn', text: 'USB Güç Kaynağı: Priz kesintisinde veya arazide düğüm kapanır.' });
+        warnings.push({ type: 'warn', text: trEn('USB Güç Kaynağı: Priz kesintisinde veya arazide düğüm kapanır.', 'USB Power: Node shuts down immediately during power outages or off-grid.') });
       } else if (e.power && powerMa > 0) {
         const tempFactor = e.power.isLifepo4 ? season.lifepo4Factor : season.liionFactor;
         const usableWh = ((e.power.mah * e.power.voltage) / 1000) * 0.85 * tempFactor;
@@ -3058,7 +3070,7 @@
         });
       }
       if (e.case && e.case.id === 'case_open') {
-        warnings.push({ type: 'warn', text: 'Kasa Korunmasız: Yağmur ve nem koşullarında kısa devre riski var.' });
+        warnings.push({ type: 'warn', text: trEn('Kasa Korunmasız: Yağmur ve nem koşullarında kısa devre riski var.', 'No Enclosure: High risk of rain and short-circuit damage outdoors.') });
       }
       if (mission.budget && cost > mission.budget) {
         warnings.push({
@@ -3824,21 +3836,22 @@
       const e = state.equipped;
       const a = state.assembly;
       if (!a.rfConnector || !e.antenna) {
-        return { swr: 99, rlDb: 0, centerMhz: 868, q: 1, status: 'AÇIK DEVRE (Anten Yok!)', color: '#ef4444' };
+        return { swr: 99, rlDb: 0, centerMhz: 868, q: 1, status: trEn('AÇIK DEVRE (Anten Yok!)', 'OPEN CIRCUIT (No Antenna!)'), color: '#ef4444' };
       }
       if (a.rfConnector === 'rpsma') {
-        return { swr: 6.8, rlDb: -2.6, centerMhz: 935, q: 0.25, status: 'KRİTİK: RP-SMA Pin Temassız!', color: '#ef4444' };
+        return { swr: 6.8, rlDb: -2.6, centerMhz: 935, q: 0.25, status: trEn('KRİTİK: RP-SMA Pin Temassız!', 'CRITICAL: RP-SMA Center Pin Open!'), color: '#ef4444' };
       }
-      if (e.antenna.freq === '433') {
-        return { swr: 5.4, rlDb: -3.3, centerMhz: 790, q: 0.35, status: 'TEHLİKE: 433 MHz Bant Dışı!', color: '#ef4444' };
+      const expectedFreq = state.config.region === 'EU_433' ? '433' : '868';
+      if (e.antenna.freq !== expectedFreq) {
+        return { swr: 5.4, rlDb: -3.3, centerMhz: 790, q: 0.35, status: trEn(`TEHLİKE: ${e.antenna.freq} MHz Bant Dışı!`, `DANGER: ${e.antenna.freq} MHz Out of Band!`), color: '#ef4444' };
       }
       if (e.antenna.id === 'ant_58' || e.antenna.id === 'ant_80') {
-        return { swr: 1.18, rlDb: -21.7, centerMhz: 868.5, q: 1.0, status: 'MÜKEMMEL (868 MHz Rezonans ✓)', color: '#22c55e' };
+        return { swr: 1.18, rlDb: -21.7, centerMhz: 868.5, q: 1.0, status: trEn('MÜKEMMEL (868 MHz Rezonans ✓)', 'EXCELLENT (868 MHz Resonance ✓)'), color: '#22c55e' };
       }
-      if (e.antenna.id === 'ant_30') {
-        return { swr: 1.35, rlDb: -16.5, centerMhz: 869.5, q: 0.88, status: 'İYİ (868 MHz Uyumlu ✓)', color: '#22c55e' };
+      if (e.antenna.id === 'ant_30' || e.antenna.freq === '433') {
+        return { swr: 1.35, rlDb: -16.5, centerMhz: 869.5, q: 0.88, status: trEn('İYİ (Bant Uyumlu ✓)', 'GOOD (Band Matched ✓)'), color: '#22c55e' };
       }
-      return { swr: 1.65, rlDb: -12.2, centerMhz: 873, q: 0.72, status: 'KABUL EDİLEBİLİR (Dar Bant)', color: '#38bdf8' };
+      return { swr: 1.65, rlDb: -12.2, centerMhz: 873, q: 0.72, status: trEn('KABUL EDİLEBİLİR (Dar Bant)', 'ACCEPTABLE (Narrowband)'), color: '#38bdf8' };
     }
 
     function renderNanoVNA(withBeep = false) {
@@ -4989,17 +5002,17 @@
             ? trEn(`2 HOP • ${deliveredNodes}/6 Düğüm${s.chUtilPct > 40 ? ' (Çarpışma)' : ''}`, `2 HOP • ${deliveredNodes}/6 Nodes${s.chUtilPct > 40 ? ' (Collision)' : ''}`)
             : trEn('HOP 1 (Koptu • 0/6)', 'HOP 1 (Lost • 0/6)');
 
-          stEl.textContent = success ? 'ACK Alındı ✓' : 'Zaman Aşımı ✗';
+          stEl.textContent = success ? trEn('ACK Alındı ✓', 'ACK Received ✓') : trEn('Zaman Aşımı ✗', 'Timeout ✗');
           stEl.className = success ? 'v c-green' : 'v c-red';
 
-          let badge = 'Saha Node Adayı';
-          if (a.paDamaged) badge = '🔥 PA Hasarlı Kart';
-          else if (s.isBadFreq) badge = '⚠ Yanlış Frekans Uyarısı';
-          else if (score >= 92 && success) badge = '🏅 Kusursuz Off-Grid Uzmanı';
-          else if (s.solarSustainable && score >= 80) badge = '☀️ Solar Röle Mühendisi';
-          else if (s.backupDays >= 7 && score >= 75) badge = '🔋 Pil Canavarı';
-          else if (score >= 70 && success) badge = '✅ Başarılı Saha Node’u';
-          else badge = '🔧 Geliştirilmeli';
+          let badge = trEn('Saha Node Adayı', 'Field Node Candidate');
+          if (a.paDamaged) badge = trEn('🔥 PA Hasarlı Kart', '🔥 Damaged PA Board');
+          else if (s.isBadFreq) badge = trEn('⚠ Yanlış Frekans Uyarısı', '⚠ Band Mismatch Warning');
+          else if (score >= 92 && success) badge = trEn('🏅 Kusursuz Off-Grid Uzmanı', '🏅 Master Off-Grid Engineer');
+          else if (s.solarSustainable && score >= 80) badge = trEn('☀️ Solar Röle Mühendisi', '☀️ Solar Relay Engineer');
+          else if (s.backupDays >= 7 && score >= 75) badge = trEn('🔋 Pil Canavarı', '🔋 Battery Endurance Pro');
+          else if (score >= 70 && success) badge = trEn('✅ Başarılı Saha Node’u', '✅ Reliable Field Node');
+          else badge = trEn('🔧 Geliştirilmeli', '🔧 Needs Tuning');
 
           const scoreEl = document.getElementById('finalScore');
           scoreEl.textContent = `${score} / 100`;
