@@ -3,7 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meshtastic Node Hazırlama Oyunu</title>
+  <title>MeshCraft Lab — Meshtastic Node Mühendisliği & RF Saha Simülatörü</title>
+  <meta name="description" content="MeshCraft Lab: Off-grid Meshtastic LoRa düğümü tasarlama, fiziksel tezgâh montajı, NanoVNA SWR ölçümü, EU_868 Duty Cycle, 1. Fresnel kırınımı ve 72 saatlik kış/solar simülasyonu." />
+  <meta name="keywords" content="Meshtastic, LoRa, EU_868, RF Link Budget, Fresnel Zone, NanoVNA SWR, Off-grid haberleşme, RAK4631, Heltec V3, Solar Node, MeshCraft Lab" />
+  <meta name="author" content="MeshCraft Lab (mserman90)" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://mserman90.github.io/meshtastic-node-oyunu/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309101f' stroke='%2322c55e' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%2322c55e' font-family='monospace' font-size='28' font-weight='900'%3EM%5E%3C/text%3E%3C/svg%3E" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MeshCraft Lab" />
+  <meta property="og:title" content="MeshCraft Lab — Meshtastic Node Mühendisliği & RF Saha Simülatörü" />
+  <meta property="og:description" content="25 gerçekçi bileşen, adım adım fiziksel tezgâh montajı, NanoVNA SWR, 7 düğümlü mesh yayılımı, gerçek TR SRTM haritası ve 72 saatlik kış/solar pil simülasyonu." />
+  <meta property="og:url" content="https://mserman90.github.io/meshtastic-node-oyunu/" />
+  <meta property="og:image" content="https://mserman90.github.io/meshtastic-node-oyunu/assets/parts/rak4631.jpg" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:locale:alternate" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MeshCraft Lab — Meshtastic Node & RF Simulator" />
+  <meta name="twitter:description" content="Off-grid Meshtastic donanım montajı, NanoVNA SWR, Fresnel kesiti ve 72 saatlik solar pil simülatörü." />
+  <meta name="twitter:image" content="https://mserman90.github.io/meshtastic-node-oyunu/assets/parts/rak4631.jpg" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MeshCraft Lab",
+    "alternateName": "Meshtastic Node Hazırlama Oyunu",
+    "url": "https://mserman90.github.io/meshtastic-node-oyunu/",
+    "description": "Off-grid Meshtastic LoRa düğümü tasarlama, fiziksel montaj, NanoVNA SWR, Fresnel kırınımı ve 72 saatlik solar/pil mühendislik simülatörü.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "inLanguage": ["tr", "en"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+    "codeRepository": "https://github.com/mserman90/meshtastic-node-oyunu"
+  }
+  </script>
   <style>
     :root {
       --bg: #0f172a;
@@ -1565,8 +1606,8 @@
       <div class="brand">
         <div class="logo-box">M^</div>
         <div>
-          <h1 data-i18n="appTitle">Meshtastic Node Hazırlama Oyunu</h1>
-          <p data-i18n="appSubtitle">Off-grid haberleşme ağı için parça seç, tezgâhta fiziksel montajı yap, flashla ve sahada test et.</p>
+          <h1 data-i18n="appTitle">MeshCraft Lab</h1>
+          <p data-i18n="appSubtitle">Meshtastic Düğüm Mühendisliği, Fiziksel Montaj & RF Saha Simülatörü</p>
         </div>
       </div>
 
@@ -1580,6 +1621,7 @@
       </div>
 
       <div class="header-actions">
+        <button class="btn-secondary" id="aboutBtn" title="MeshCraft Lab Hakkında">ℹ️ <span data-i18n="aboutLabel">Hakkında</span></button>
         <button class="btn-secondary" id="langToggleBtn" title="Türkçe / English">🌐 EN</button>
         <a class="icon-link-btn" id="faqLinkBtn" href="https://notebook.google.com/notebook/a6410c08-1264-4b1e-9e0a-b22b432afe34" target="_blank" rel="noopener noreferrer" title="Sıkça Sorulan Sorular (SSS / NotebookLM)" aria-label="Sıkça Sorulan Sorular">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2047,13 +2089,31 @@
     </div>
   </div>
 
+  <!-- Profesyonel Hakkında / About Modalı -->
+  <div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="logo-box" style="width:34px; height:34px; font-size:0.85rem;">M^</div>
+          <div>
+            <strong style="font-size:1.02rem; color:var(--text);">MeshCraft Lab</strong>
+            <span class="tag tag-good" style="margin-left:6px;">v2.5</span>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" id="closeAboutBtn">✕ Kapat</button>
+      </div>
+      <div id="aboutBody" style="padding:16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; font-size:0.82rem; color:var(--muted);"></div>
+    </div>
+  </div>
+
   <script>
     // --- ÇOK DİLLİ ARAYÜZ (TR VARSAYILAN / EN) ---
     const I18N = {
       tr: {
-        pageTitle: 'Meshtastic Node Hazırlama Oyunu',
-        appTitle: 'Meshtastic Node Hazırlama Oyunu',
-        appSubtitle: 'Off-grid haberleşme ağı için parça seç, tezgâhta fiziksel montajı yap, flashla ve sahada test et.',
+        pageTitle: 'MeshCraft Lab — Meshtastic Node Mühendisliği & RF Saha Simülatörü',
+        appTitle: 'MeshCraft Lab',
+        appSubtitle: 'Meshtastic Düğüm Mühendisliği, Fiziksel Montaj & RF Saha Simülatörü',
+        aboutLabel: 'Hakkında',
         step1a: '1A. Malzeme (BOM)',
         step1b: '1B. Tezgâh Montajı',
         step2: '2. Firmware & Config',
@@ -2141,9 +2201,10 @@
         newNodeBtn: '✨ Yeni Node Hazırla'
       },
       en: {
-        pageTitle: 'Meshtastic Node Builder Game',
-        appTitle: 'Meshtastic Node Builder Game',
-        appSubtitle: 'Pick hardware, assemble on the workbench, flash firmware, and field-test your off-grid mesh node.',
+        pageTitle: 'MeshCraft Lab — Meshtastic Node Engineering & RF Field Simulator',
+        appTitle: 'MeshCraft Lab',
+        appSubtitle: 'Meshtastic Node Engineering, Physical Workbench & RF Field Simulator',
+        aboutLabel: 'About',
         step1a: '1A. Parts (BOM)',
         step1b: '1B. Workbench',
         step2: '2. Firmware & Config',
@@ -5152,6 +5213,7 @@
       updateStatsUI();
       if (typeof updateEduTipBar === 'function') updateEduTipBar();
       if (typeof renderGlossaryModal === 'function') renderGlossaryModal();
+      if (typeof renderAboutModal === 'function') renderAboutModal();
       if (state.stage === 2) renderAssemblyStage();
       if (state.stage === 3) updateCfgWarnings(false);
       if (state.stage === 4) {
@@ -5825,10 +5887,62 @@
       });
     }
 
+    function renderAboutModal() {
+      const body = document.getElementById('aboutBody');
+      const closeBtn = document.getElementById('closeAboutBtn');
+      if (closeBtn) closeBtn.textContent = trEn('✕ Kapat', '✕ Close');
+      if (!body) return;
+      body.innerHTML = `
+        <p style="color:var(--text); line-height:1.55;">
+          ${trEn(
+            '<strong>MeshCraft Lab</strong>, off-grid afet ve arazi haberleşmesi için <strong>Meshtastic LoRa</strong> düğümlerinin donanım seçimini, güvenli fiziksel montajını, RF link bütçesini ve 72 saatlik kış/solar enerji dengesini uygulamalı öğreten açık kaynaklı mühendislik simülatörüdür.',
+            '<strong>MeshCraft Lab</strong> is an open-source engineering simulator that teaches <strong>Meshtastic LoRa</strong> hardware selection, safe physical workbench assembly, RF link budgeting, and 72-hour winter/solar energy modeling for off-grid communications.'
+          )}
+        </p>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px;">
+          <div class="gloss-item">
+            <strong>📡 ${trEn('RF & Yayılım Motoru', 'RF & Propagation Engine')}</strong>
+            ${trEn('Semtech SX1262 hassasiyeti, 868 MHz FSPL, 1. Fresnel (%60) kırınımı, k=4/3 Dünya eğriliği, Yagi azimut ve EU_868 %10 Duty Cycle.', 'Semtech SX1262 sensitivity, 868 MHz FSPL, 1st Fresnel (60%) diffraction, k=4/3 Earth curvature, Yagi azimuth, and EU_868 10% Duty Cycle.')}
+          </div>
+          <div class="gloss-item">
+            <strong>🛠️ ${trEn('Gerçekçi Fiziksel Tezgâh', 'Physical Workbench')}</strong>
+            ${trEn('Antensiz PA yanma koruması, U.FL→SMA vs RP-SMA, koaksiyel kablo kaybı, NanoVNA-H4 SWR ölçeri, UART TX↔RX ve JST polarite kontrolü.', 'PA burn protection, U.FL→SMA vs RP-SMA, coax loss, NanoVNA-H4 SWR analyzer, UART TX↔RX, and JST polarity verification.')}
+          </div>
+          <div class="gloss-item">
+            <strong>🔋 ${trEn('72s Kış & Solar Modeli', '72h Winter & Solar Model')}</strong>
+            ${trEn('Wh bazlı pil/solar dengesi, -10°C soğuk hava kapasite düşüşü, LiFePO4 3.65V MPPT ve 7 görevlik 3 yıldızlı bütçe modu.', 'Wh-based battery/solar balance, -10°C cold derating, LiFePO4 3.65V MPPT, and 7-mission 3-star budget progression.')}
+          </div>
+          <div class="gloss-item">
+            <strong>🔒 ${trEn('Gizlilik & Açık Kaynak', 'Privacy & Open Source')}</strong>
+            ${trEn('%100 tarayıcı içi çalışır; takip veya çerez yoktur. İlerleme yalnızca yerel localStorage\'da saklanır. Web Serial bağlantısı salt okunurdur.', 'Runs 100% client-side with zero tracking or cookies. Progress is saved locally in localStorage. Web Serial is strictly read-only.')}
+          </div>
+        </div>
+
+        <div style="background:var(--bg-dark); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:0.76rem;">
+          <strong style="color:var(--green); display:block; margin-bottom:4px;">${trEn('📋 Sürüm v2.5 Öne Çıkanlar', '📋 Release v2.5 Highlights')}</strong>
+          ${trEn(
+            '• 25 bileşen ürün görseli • 7 görev + 3 yıldızlı bütçe modu • Çevrimiçi Harita (Beta: Leaflet + SRTM) • Frequency Slot (0–8) & Channel Hash • 40+ mühendislik tooltipi & TR/EN arayüz.',
+            '• 25 component product visuals • 7 missions + 3-star budget mode • Online Map (Beta: Leaflet + SRTM) • Frequency Slot (0–8) & Channel Hash • 40+ engineering tooltips & TR/EN UI.'
+          )}
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:10px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="icon-link-btn" href="https://github.com/mserman90/meshtastic-node-oyunu" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="icon-link-btn" href="https://notebook.google.com/notebook/a6410c08-1264-4b1e-9e0a-b22b432afe34" target="_blank" rel="noopener noreferrer">${trEn('SSS (NotebookLM)', 'FAQ (NotebookLM)')}</a>
+            <a class="icon-link-btn" href="https://meshtastic.org/docs/introduction/" target="_blank" rel="noopener noreferrer">Meshtastic Docs</a>
+          </div>
+          <span style="font-family:var(--mono); font-size:0.72rem;">MIT License • mserman90</span>
+        </div>
+      `;
+    }
+
     function initEducationalLayer() {
       attachTooltips();
       updateEduTipBar();
       renderGlossaryModal();
+      renderAboutModal();
 
       const tipEl = document.getElementById('eduTooltip');
       let activeTarget = null;
@@ -5890,6 +6004,21 @@
       });
       document.getElementById('closeGlossaryBtn').addEventListener('click', () => modal.classList.remove('open'));
       modal.addEventListener('click', ev => { if (ev.target === modal) modal.classList.remove('open'); });
+
+      const aboutModal = document.getElementById('aboutModal');
+      document.getElementById('aboutBtn').addEventListener('click', () => {
+        renderAboutModal();
+        aboutModal.classList.add('open');
+        playClickSnap();
+      });
+      document.getElementById('closeAboutBtn').addEventListener('click', () => aboutModal.classList.remove('open'));
+      aboutModal.addEventListener('click', ev => { if (ev.target === aboutModal) aboutModal.classList.remove('open'); });
+      document.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') {
+          modal.classList.remove('open');
+          aboutModal.classList.remove('open');
+        }
+      });
     }
 
     // Başlangıç
