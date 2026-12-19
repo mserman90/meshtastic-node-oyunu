@@ -1,0 +1,3994 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meshtastic Node Hazırlama Oyunu</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-dark: #090e1a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.15);
+      --blue: #38bdf8;
+      --blue-dim: rgba(56, 189, 248, 0.15);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.15);
+      --yellow: #f59e0b;
+      --yellow-dim: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(34, 197, 94, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--green-dim);
+      border: 1px solid var(--green);
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      font-weight: 800;
+      font-family: var(--mono);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.2);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .steps {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .step-pill.active {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.15);
+    }
+
+    .step-pill.done {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Mission Bar */
+    .mission-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mission-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mission-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mission-tab {
+      background: var(--bg-dark);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .mission-tab.active {
+      background: var(--purple-dim);
+      border-color: var(--purple);
+      color: #ddd6fe;
+    }
+
+    .mission-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      padding-top: 9px;
+    }
+
+    .mission-goals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .goal-chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .goal-chip.ok {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+
+    .goal-chip.fail {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: #fecaca;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--sans);
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 9px 14px;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #052e16;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: #16a34a; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--bg-dark);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--card-hover); border-color: var(--blue); }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #082f49;
+    }
+    .btn-blue:hover:not(:disabled) { background: #0ea5e9; transform: translateY(-1px); }
+
+    .btn-danger {
+      background: var(--red-dim);
+      color: #fecaca;
+      border: 1px solid var(--red);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .budget-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-dark);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+      display: none;
+    }
+
+    .budget-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.2s, background 0.2s;
+    }
+
+    .c-green { color: var(--green) !important; }
+    .c-blue { color: var(--blue) !important; }
+    .c-yellow { color: var(--yellow) !important; }
+    .c-red { color: var(--red) !important; }
+    .c-purple { color: var(--purple) !important; }
+
+    /* Stage Containers */
+    .stage { display: none; }
+    .stage.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stage Layouts */
+    .workbench-layout, .config-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 16px;
+    }
+
+    .assembly-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* PCB Board (Stage 1A) */
+    .pcb-board {
+      background: linear-gradient(135deg, #0b1f18 0%, #0d281f 100%);
+      border: 2px solid #166534;
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .pcb-label {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(34, 197, 94, 0.55);
+      letter-spacing: 1px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .slot {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .slot:hover, .slot.selected-slot, .slot:focus-visible {
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+      outline: none;
+    }
+
+    .slot.drag-over {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.14);
+      transform: scale(1.02);
+    }
+
+    .slot.drag-invalid {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: var(--green);
+      background: rgba(15, 23, 42, 0.92);
+    }
+
+    .slot.warning {
+      border-color: var(--red);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
+    }
+
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .slot-content {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .slot-empty {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .slot-meta {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--blue);
+    }
+
+    /* Stage 1B: Physical Workbench Visual & Stepper */
+    .bench-visual {
+      background: #07111e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bench-svg-wrap {
+      width: 100%;
+      background: radial-gradient(circle at 50% 45%, #0d2236 0%, #050a14 100%);
+      border-radius: 10px;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      padding: 8px;
+    }
+
+    .bench-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bench-status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .bench-chip {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bench-chip strong {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+
+    /* NanoVNA SWR Analyzer */
+    .vna-card {
+      background: #040914;
+      border: 1px solid #1e3a5f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vna-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vna-title {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vna-readout {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .vna-svg-wrap {
+      width: 100%;
+      background: #02050c;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .vna-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Interactive Field Controls (AGL + Yagi Azimuth) */
+    .field-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .slider-head strong {
+      font-family: var(--mono);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .canvas-wrap canvas {
+      touch-action: none;
+    }
+
+    /* Config 2-col row & CLI Box */
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cli-box {
+      background: #040914;
+      border: 1px solid #1e3a5f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cli-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .cli-code {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background: #02050c;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      padding: 8px;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    /* 72h Battery & Solar Chart Card */
+    .chart72-card {
+      background: #040914;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chart72-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chart72-svg-wrap {
+      width: 100%;
+      background: #02050c;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .chart72-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .asm-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .asm-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.2s;
+    }
+
+    .asm-card.done {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .asm-card.warn {
+      border-color: var(--yellow);
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    .asm-card.danger {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .asm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .asm-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .asm-badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .asm-badge.ok { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+    .asm-badge.warn { border-color: var(--yellow); color: var(--yellow); background: var(--yellow-dim); }
+    .asm-badge.err { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+
+    .asm-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .asm-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .choice-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+    }
+
+    .choice-btn.selected-ok {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+
+    .choice-btn.selected-bad {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: #fecaca;
+    }
+
+    .check-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      user-select: none;
+    }
+
+    .check-toggle input {
+      accent-color: var(--green);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Warning container & banners */
+    .warnings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .warnings-stack:empty { display: none; }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .alert-warn {
+      background: var(--yellow-dim);
+      border-color: var(--yellow);
+      color: #fde68a;
+    }
+
+    .alert-err {
+      background: var(--red-dim);
+      border-color: var(--red);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      background: var(--green-dim);
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+
+    /* Category Tabs */
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-tab {
+      background: var(--bg-dark);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .cat-tab.active {
+      background: var(--blue-dim);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    /* Part Cards */
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .part-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: grab;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .part-card:hover, .part-card:focus-visible {
+      border-color: var(--green);
+      background: #142033;
+      transform: translateX(2px);
+      outline: none;
+    }
+
+    .part-card.equipped {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .part-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .part-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .part-price {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--yellow);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .part-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .part-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .tag-bad { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+    .tag-good { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+    .tag-purple { border-color: var(--purple); color: #ddd6fe; background: var(--purple-dim); }
+
+    /* Stage 3: Firmware & Config */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--blue);
+    }
+
+    .psk-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .psk-row input { font-family: var(--mono); }
+
+    .rf-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .rf-pill {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+
+    .rf-pill span {
+      display: block;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      margin-bottom: 2px;
+    }
+
+    .console-box {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #86efac;
+      min-height: 220px;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-dark);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    /* Stage 4: Field Test */
+    .field-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+
+    .scenario-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #07101f;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tele-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .tele-box .k {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .tele-box .v {
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .badge-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mission-result-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .score-circle {
+      font-family: var(--mono);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .eval-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.81rem;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .eval-list li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      border-left: 3px solid var(--blue);
+    }
+
+    .eval-list li.good { border-left-color: var(--green); }
+    .eval-list li.warn { border-left-color: var(--yellow); }
+    .eval-list li.bad { border-left-color: var(--red); }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1060px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+      .workbench-layout, .assembly-layout, .config-layout, .field-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .telemetry-grid, .rf-summary-grid, .bench-status-grid { grid-template-columns: repeat(2, 1fr); }
+      .slots-grid { grid-template-columns: 1fr; }
+      .canvas-wrap { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Üst Başlık ve Aşama Göstergesi -->
+    <header>
+      <div class="brand">
+        <div class="logo-box">M^</div>
+        <div>
+          <h1>Meshtastic Node Hazırlama Oyunu</h1>
+          <p>Off-grid haberleşme ağı için parça seç, tezgâhta fiziksel montajı yap, flashla ve sahada test et.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step-pill active" id="pill-1">1A. Malzeme (BOM)</div>
+        <div class="step-pill" id="pill-2">1B. Tezgâh Montajı</div>
+        <div class="step-pill" id="pill-3">2. Firmware & Config</div>
+        <div class="step-pill" id="pill-4">3. Saha Testi</div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-secondary" id="soundToggleBtn" title="Sesi Aç/Kapat">🔊 Ses: Açık</button>
+        <button class="btn-secondary" id="resetBtn">↺ Sıfırla</button>
+      </div>
+    </header>
+
+    <!-- Görev & Bütçe Seçim Çubuğu -->
+    <section class="mission-bar">
+      <div class="mission-top">
+        <span style="font-size:0.82rem; font-weight:700; color:var(--purple);">🎯 Görev & Bütçe Modu</span>
+        <div class="mission-tabs" id="missionTabs"></div>
+      </div>
+      <div class="mission-meta">
+        <span id="missionDesc"></span>
+        <div class="mission-goals" id="missionGoals"></div>
+      </div>
+    </section>
+
+    <!-- Anlık İstatistik Göstergeleri -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Pil / Solar Ömrü</span>
+        <span class="stat-value c-green" id="stat-battery">0.0 gün</span>
+        <span class="stat-sub" id="stat-battery-sub">Güç seçilmedi</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">RF Menzil (FSPL)</span>
+        <span class="stat-value c-blue" id="stat-range">0.0 km</span>
+        <span class="stat-sub" id="stat-range-sub">Link bütçesi: -- dB</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Maliyet / Bütçe</span>
+        <span class="stat-value c-yellow" id="stat-cost">0 ₺</span>
+        <span class="stat-sub" id="stat-cost-sub">Toplam donanım</span>
+        <div class="budget-bar" id="budgetBar"><div class="budget-fill" id="budgetFill"></div></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Dayanıklılık</span>
+        <span class="stat-value" id="stat-durability">0%</span>
+        <span class="stat-sub">Dış ortam koruması</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Güç Tüketimi</span>
+        <span class="stat-value" id="stat-power">0 mA</span>
+        <span class="stat-sub" id="stat-power-sub">0.00 Wh/gün</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Toplam Ağırlık</span>
+        <span class="stat-value c-purple" id="stat-weight">0 g</span>
+        <span class="stat-sub" id="stat-weight-sub">Taşınabilirlik</span>
+      </div>
+    </div>
+
+    <!-- AŞAMA 1A: MALZEME SEÇİMİ (BOM) -->
+    <section class="stage active" id="stage-1">
+      <div class="workbench-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🧾 Malzeme Listesi (BOM) & Yuvalar</div>
+            <span style="font-size:0.78rem; color:var(--muted);" id="slotCountText">0 / 6 yuva dolu</span>
+          </div>
+
+          <div class="pcb-board">
+            <div class="pcb-label" id="pcbLabel">MESHTASTIC DIY REV 4.2 • EU_868</div>
+            <div class="slots-grid" id="slotsGrid"></div>
+          </div>
+
+          <div id="hwWarnings" class="warnings-stack"></div>
+
+          <div class="footer-actions">
+            <button class="btn-secondary" id="autoFillBtn">⚡ Göreve Uygun Öneri</button>
+            <button class="btn-primary" id="toStage2Btn" disabled>Tezgâh Montajına Geç (1B) →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📦 Bileşen Kutusu</div>
+            <span style="font-size:0.75rem; color:var(--muted);">Sürükle-bırak veya tıkla</span>
+          </div>
+
+          <div class="cat-tabs" id="catTabs"></div>
+          <div class="parts-list" id="partsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 1B: ADIM ADIM FİZİKSEL TEZGÂH MONTAJI -->
+    <section class="stage" id="stage-2">
+      <div class="assembly-layout">
+        <!-- Sol: Canlı Fiziksel Montaj Şeması -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🛠️ Canlı Montaj Tezgâhı</div>
+            <span class="tag" id="asmProgressTag">0 / 4 adım</span>
+          </div>
+
+          <div class="bench-visual">
+            <div class="bench-svg-wrap" id="benchSvgWrap"></div>
+            <div class="bench-status-grid" id="benchStatusGrid"></div>
+
+            <!-- NanoVNA-H4 SWR Ölçeri -->
+            <div class="vna-card">
+              <div class="vna-head">
+                <div class="vna-title">📟 NanoVNA-H4 • SWR (800–950 MHz)</div>
+                <div class="vna-readout" id="vnaReadout">SWR: ∞ (Açık)</div>
+              </div>
+              <div class="vna-svg-wrap" id="vnaSvgWrap"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.72rem; color:var(--muted);" id="vnaSubText">Marker 1: 868.0 MHz</span>
+                <button type="button" class="btn-secondary btn-sm" id="vnaSweepBtn">📊 NanoVNA Tarama Yap</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="asmWarnings" class="warnings-stack"></div>
+
+          <div class="footer-actions" style="margin-top:auto;">
+            <button class="btn-secondary" id="backToStage1Btn">← Malzemeye Dön</button>
+            <button class="btn-secondary" id="quickAssembleBtn">⚡ Hızlı Doğru Montaj</button>
+          </div>
+        </div>
+
+        <!-- Sağ: 4 Sıralı Fiziksel Montaj Adımı -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📋 Fiziksel Montaj Prosedürü</div>
+            <span style="font-size:0.75rem; color:var(--yellow);">Kural: Önce Anten, En Son Güç!</span>
+          </div>
+
+          <div class="asm-steps" id="asmStepsContainer"></div>
+
+          <div class="footer-actions" style="justify-content:flex-end;">
+            <button class="btn-primary" id="toStage3Btn" disabled>Firmware & Config Aşamasına Geç →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 2: FIRMWARE & YAPILANDIRMA -->
+    <section class="stage" id="stage-3">
+      <div class="config-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">⚙️ Firmware & Radyo Yapılandırması</div>
+          </div>
+
+          <div class="form-group">
+            <label for="cfgRegion">Bölge (Region) — Türkiye / Avrupa için EU_868</label>
+            <select id="cfgRegion">
+              <option value="EU_868">EU_868 (Doğru - Türkiye / Avrupa Standardı)</option>
+              <option value="US_915">US_915 (ABD - Türkiye'de yasadışı / yanlış frekans)</option>
+              <option value="JP_920">JP_920 (Japonya - Ağ uyumsuzluğu / düşük puan)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cfgPreset">Modem Preset (SF / Bant Genişliği / Hassasiyet)</label>
+            <select id="cfgPreset">
+              <option value="LongFast">LongFast (SF11 / 250kHz • -131 dBm — Standart ağ)</option>
+              <option value="LongModerate">LongModerate (SF11 / 125kHz • -134 dBm — Geniş menzil)</option>
+              <option value="LongSlow">LongSlow (SF12 / 125kHz • -137 dBm — Maks. menzil)</option>
+              <option value="ShortTurbo">ShortTurbo (SF7 / 500kHz • -118 dBm — Hızlı, kısa menzil)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cfgRole">Cihaz Rolü (Device Role)</label>
+            <select id="cfgRole">
+              <option value="CLIENT">CLIENT (Önerilen - Genel kullanım & röle desteği)</option>
+              <option value="ROUTER">ROUTER (Yüksek tepe / sabit solar röle istasyonu)</option>
+              <option value="CLIENT_MUTE">CLIENT_MUTE (Pil dostu - mesaj tekrarlamaz, -%15 mA)</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfgHopLimit">Max Hop Limit (1–7)</label>
+              <select id="cfgHopLimit">
+                <option value="1">1 Hop (Sadece doğrudan bağlantı)</option>
+                <option value="2">2 Hop (Kısa röle zinciri)</option>
+                <option value="3" selected>3 Hop (Meshtastic Standart ✓)</option>
+                <option value="5">5 Hop (Geniş alan — yüksek trafik)</option>
+                <option value="7">7 Hop (Maksimum — ağ tıkanma riski!)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cfgGpsInterval">GPS Yayın Aralığı</label>
+              <select id="cfgGpsInterval">
+                <option value="smart" selected>Smart / 15 dk (Düşük Airtime ✓)</option>
+                <option value="fast">30 sn Sık Yayın (+8 mA, yüksek Airtime)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="check-toggle" style="width:100%;">
+              <input type="checkbox" id="cfgDisableBtWifi" />
+              Bluetooth / Wi-Fi Kapalı (Güç Tasarrufu: ESP32 -16 mA, nRF -2 mA)
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="cfgChannel">Kanal Adı (Channel Name)</label>
+            <input type="text" id="cfgChannel" value="TR_Acil_Mesh" maxlength="16" />
+          </div>
+
+          <div class="form-group">
+            <label for="cfgPsk">PSK Şifreleme Anahtarı (AES-256 Base64)</label>
+            <div class="psk-row">
+              <input type="text" id="cfgPsk" readonly />
+              <button class="btn-secondary" id="genPskBtn" type="button">🔑 Anahtar Üret</button>
+            </div>
+          </div>
+
+          <div id="cfgWarnings" class="warnings-stack"></div>
+
+          <div class="footer-actions">
+            <button class="btn-secondary" id="backToStage2Btn">← Tezgâha Dön (1B)</button>
+            <button class="btn-blue" id="flashBtn">⚡ Firmware Flashla</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">💻 Seri Konsol & RF Bütçesi</div>
+            <span id="flashStatusText" style="font-size:0.78rem; color:var(--muted);">Hazır</span>
+          </div>
+
+          <div class="rf-summary-grid">
+            <div class="rf-pill"><span>EIRP (Çıkış + Anten)</span><strong id="rf-eirp">-- dBm</strong></div>
+            <div class="rf-pill"><span>LoRa Hassasiyet</span><strong id="rf-sens">-- dBm</strong></div>
+            <div class="rf-pill"><span>Toplam Link Bütçesi</span><strong id="rf-budget">-- dB</strong></div>
+            <div class="rf-pill"><span>Hava Süresi (ToA)</span><strong id="rf-toa">-- ms</strong></div>
+            <div class="rf-pill"><span>EU_868 Duty Cycle</span><strong id="rf-duty">--%</strong></div>
+            <div class="rf-pill"><span>Kanal Doluluğu (ChUtil)</span><strong id="rf-chutil">--%</strong></div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar" id="flashProgress"></div>
+          </div>
+
+          <div class="console-box" id="serialConsole"></div>
+
+          <div class="cli-box">
+            <div class="cli-head">
+              <span>⌨️ Gerçek Cihaz İçin Meshtastic CLI Komutu</span>
+              <button type="button" class="btn-secondary btn-sm" id="copyCliBtn">📋 CLI Kopyala</button>
+            </div>
+            <div class="cli-code" id="cliCommandBox"></div>
+          </div>
+
+          <div class="footer-actions" style="justify-content:flex-end;">
+            <button class="btn-primary" id="toStage4Btn" disabled>Saha Testine Geç →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 3: SAHA TESTİ & SİNYAL SİMÜLASYONU -->
+    <section class="stage" id="stage-4">
+      <div class="field-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu</div>
+            <span class="tag" id="scenarioTag">Senaryo: Yükleniyor...</span>
+          </div>
+
+          <div class="scenario-desc">
+            <span id="scenarioDesc"></span>
+            <span class="tag" id="scenarioDistTag">Mesafe: -- km</span>
+          </div>
+
+          <div class="field-controls">
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>🗼 Anten Direği Yüksekliği (AGL)</span>
+                <strong id="aglValueLabel">2.0 m (El / Masa)</strong>
+              </div>
+              <input type="range" id="aglSlider" min="1.5" max="20" step="0.5" value="2.0" />
+            </div>
+
+            <div class="slider-group" id="yagiControlGroup" style="display:none;">
+              <div class="slider-head">
+                <span>🧭 Yagi Azimut (Yön Açısı)</span>
+                <strong id="yagiAngleLabel">45°</strong>
+              </div>
+              <input type="range" id="yagiSlider" min="0" max="359" step="1" value="45" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>🌡️ Mevsim & Ortam Sıcaklığı</span>
+                <strong id="seasonLabel">Ilıman (+12°C)</strong>
+              </div>
+              <select id="seasonSelect" style="padding:6px 8px; font-size:0.78rem;">
+                <option value="summer">☀️ Yaz (+25°C • 5.0h Güneş)</option>
+                <option value="mild" selected>🍂 Ilıman (+12°C • 3.5h Güneş)</option>
+                <option value="winter">❄️ Kış / Dağ (-10°C • 1.8h Güneş)</option>
+              </select>
+            </div>
+
+            <div class="slider-group" style="justify-content:center;">
+              <div class="slider-head">
+                <span>📐 1. Fresnel Temizliği</span>
+                <strong id="fresnelClearLabel">--%</strong>
+              </div>
+              <div style="font-size:0.72rem; color:var(--muted);" id="fresnelSubLabel">Haritada SENİN NODE'u sürükleyebilirsiniz</div>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="fieldCanvas"></canvas>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-box">
+              <div class="k">RSSI (Alınan Sinyal)</div>
+              <div class="v c-blue" id="tele-rssi">-- dBm</div>
+            </div>
+            <div class="tele-box">
+              <div class="k">SNR (Sinyal / Gürültü)</div>
+              <div class="v c-green" id="tele-snr">-- dB</div>
+            </div>
+            <div class="tele-box">
+              <div class="k">Link Marjı (Margin)</div>
+              <div class="v c-purple" id="tele-margin">-- dB</div>
+            </div>
+            <div class="tele-box">
+              <div class="k">FSPL + Engel Kaybı</div>
+              <div class="v" id="tele-loss">-- dB</div>
+            </div>
+            <div class="tele-box">
+              <div class="k">Paket İletimi (HOP)</div>
+              <div class="v" id="tele-hops">Bekleniyor</div>
+            </div>
+            <div class="tele-box">
+              <div class="k">Teslimat Durumu</div>
+              <div class="v" id="tele-status">Test Başlatılmadı</div>
+            </div>
+          </div>
+
+          <div class="footer-actions">
+            <button class="btn-secondary" id="backToStage3Btn">← Config'e Dön</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" id="newScenarioBtn">🔄 Senaryo Değiştir</button>
+              <button class="btn-primary" id="pingBtn">📡 Ping Gönder / Testi Başlat</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🏆 Test Sonucu & Görev Değerlendirmesi</div>
+          </div>
+
+          <div class="badge-box" id="resultBox">
+            <div style="font-size:0.8rem; color:var(--muted);">SAHA TESTİ PUANI</div>
+            <div class="score-circle" id="finalScore">-- / 100</div>
+            <div style="font-weight:700; color:var(--blue);" id="finalBadge">Test bekleniyor...</div>
+          </div>
+
+          <div class="mission-result-banner" id="missionResultBanner"></div>
+
+          <!-- 72 Saatlik Batarya & Solar Simülasyon Grafiği -->
+          <div class="chart72-card">
+            <div class="chart72-head">
+              <span>🔋 72 Saatlik Pil & Solar Simülasyonu</span>
+              <span style="font-family:var(--mono); font-size:0.74rem;" id="chart72Status">--</span>
+            </div>
+            <div class="chart72-svg-wrap" id="chart72SvgWrap"></div>
+            <div style="font-size:0.7rem; color:var(--muted);" id="chart72Sub">Gece/gündüz döngüsü, sıcaklık ve solar şarj dengesi</div>
+          </div>
+
+          <ul class="eval-list" id="evalList"></ul>
+
+          <div class="footer-actions" style="margin-top:auto;">
+            <button class="btn-primary" id="newNodeBtn" style="width:100%;">✨ Yeni Node Hazırla</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- RF SABİTLERİ (GERÇEK SEMTECH SX1262 & EU_868) ---
+    const PRESET_RF = {
+      LongFast:     { sf: 11, bw: 250, sensDbm: -131, snrFloor: -17.5, toaMs: 590,  cliName: 'LONG_FAST',     label: 'SF11 / 250kHz' },
+      LongModerate: { sf: 11, bw: 125, sensDbm: -134, snrFloor: -17.5, toaMs: 1180, cliName: 'LONG_MODERATE', label: 'SF11 / 125kHz' },
+      LongSlow:     { sf: 12, bw: 125, sensDbm: -137, snrFloor: -20.0, toaMs: 2150, cliName: 'LONG_SLOW',     label: 'SF12 / 125kHz' },
+      ShortTurbo:   { sf: 7,  bw: 500, sensDbm: -118, snrFloor: -7.5,  toaMs: 38,   cliName: 'SHORT_TURBO',   label: 'SF7 / 500kHz'  }
+    };
+
+    const COAX_CABLES = {
+      pigtail: { name: '0.2m Kısa Pigtail', lossDb: 0.5, price: 0 },
+      rg58:    { name: '5m RG58 Kablo',     lossDb: 3.2, price: 120 },
+      lmr400:  { name: '5m LMR-400 Kablo',  lossDb: 0.9, price: 450 }
+    };
+
+    const SEASONS = {
+      summer: { name: 'Yaz (+25°C)',       tempC: 25,  sunHours: 5.0, liionFactor: 1.00, lifepo4Factor: 1.00 },
+      mild:   { name: 'Ilıman (+12°C)',    tempC: 12,  sunHours: 3.5, liionFactor: 0.96, lifepo4Factor: 0.98 },
+      winter: { name: 'Kış / Dağ (-10°C)', tempC: -10, sunHours: 1.8, liionFactor: 0.65, lifepo4Factor: 0.88 }
+    };
+
+    const ROUTER_RX_GAIN_DBI = 5.8;
+
+    // --- VERİ TABANI: GERÇEKÇİ MESHTASTIC BİLEŞENLERİ ---
+    const CATEGORIES = [
+      { id: 'mcu', label: 'MCU / LoRa' },
+      { id: 'antenna', label: 'Anten' },
+      { id: 'power', label: 'Güç' },
+      { id: 'gps', label: 'GPS' },
+      { id: 'screen', label: 'Ekran' },
+      { id: 'case', label: 'Kasa' }
+    ];
+
+    const PARTS = {
+      mcu: [
+        {
+          id: 'heltec_v3', name: 'Heltec V3 (ESP32-S3)', price: 950, powerMa: 62, txDbm: 22, durability: 10, weightG: 35, hasBuiltinGps: false, mountType: 'solder',
+          desc: 'Ekonomik, Wi-Fi/BLE destekli SX1262 kart; pin header lehim gerektirir, yüksek güç tüketir.',
+          tags: ['ESP32-S3', '62 mA', '22 dBm', '35g']
+        },
+        {
+          id: 'xiao_nrf', name: 'Seeed Xiao nRF52840 + Wio-SX1262', price: 1150, powerMa: 9, txDbm: 22, durability: 14, weightG: 12, hasBuiltinGps: false, mountType: 'solder',
+          desc: 'Ultra hafif, bütçe dostu ve en düşük güç tüketimli cep/solar node favorisi (lehimli pin header).',
+          tags: ['nRF52840', '9 mA', 'Ultra Düşük Güç', '12g']
+        },
+        {
+          id: 'rak4631', name: 'RAK4631 WisBlock (nRF52840)', price: 1850, powerMa: 11, txDbm: 22, durability: 22, weightG: 22, hasBuiltinGps: false, mountType: 'wisblock',
+          desc: 'Modüler WisBlock soketiyle lehimsiz, vidalı kurulum ve ultra düşük tüketimli solar röle standardı.',
+          tags: ['nRF52840', '11 mA', 'Lehimsiz ✓', '22g']
+        },
+        {
+          id: 'tbeam', name: 'LilyGO T-Beam (Entegre GPS)', price: 1600, powerMa: 52, txDbm: 20, durability: 15, weightG: 55, hasBuiltinGps: true, mountType: 'solder',
+          desc: 'Entegre u-blox GPS ve 18650 pil yuvalı sahaya hazır pratik çözüm (ek GPS gerektirmez).',
+          tags: ['ESP32', '52 mA', 'Entegre GPS ✓', '55g']
+        },
+        {
+          id: 'station_g2', name: 'Station G2 (Yüksek Güç PA)', price: 3200, powerMa: 115, txDbm: 30, durability: 25, weightG: 95, hasBuiltinGps: false, mountType: 'wisblock',
+          desc: 'Harici PA + LNA ile 30 dBm (1W) çıkış gücü; uzun mesafe vadi köprüleri için (EU_868 ERP limitine dikkat).',
+          tags: ['30 dBm PA', '115 mA', 'LNA ✓', '95g']
+        }
+      ],
+      antenna: [
+        {
+          id: 'ant_58', name: '868 MHz 5.8 dBi Fiberglass', price: 650, powerMa: 0, gainDbi: 5.8, durability: 20, weightG: 120,
+          desc: 'EU/TR 868 MHz uyumlu, yüksek kazançlı dış mekân fiberglass anten.',
+          tags: ['868 MHz ✓', '5.8 dBi', 'Dış Mekân', '120g'], freq: '868'
+        },
+        {
+          id: 'ant_30', name: '868 MHz 3.0 dBi Gizont Whip', price: 320, powerMa: 0, gainDbi: 3.0, durability: 16, weightG: 28,
+          desc: 'Esnek kırılmaz yapılı, taşınabilir düğümler için en iyi performans/boyut oranı.',
+          tags: ['868 MHz ✓', '3.0 dBi', 'Taşınabilir', '28g'], freq: '868'
+        },
+        {
+          id: 'ant_2', name: '868 MHz 2.0 dBi Stubby', price: 180, powerMa: 0, gainDbi: 2.0, durability: 12, weightG: 15,
+          desc: 'Çok kompakt ve ekonomik; şehir içi kısa mesafe için uygundur.',
+          tags: ['868 MHz ✓', '2.0 dBi', 'Kompakt', '15g'], freq: '868'
+        },
+        {
+          id: 'ant_80', name: '868 MHz 8.0 dBi Yagi (Yönlü)', price: 890, powerMa: 0, gainDbi: 8.0, durability: 18, weightG: 210,
+          desc: 'Noktadan noktaya (P2P) dağ/vadi geçişleri için yüksek yönlü kazanç.',
+          tags: ['868 MHz ✓', '8.0 dBi Yönlü', 'Uzun Menzil', '210g'], freq: '868'
+        },
+        {
+          id: 'ant_433', name: '433 MHz Anten', price: 120, powerMa: 0, gainDbi: -3.0, durability: 8, weightG: 20,
+          desc: 'DİKKAT: 868/915 MHz bandıyla yanlış frekans! Yüksek SWR (~18 dB kayıp) ve PA hasar riski.',
+          tags: ['433 MHz ⚠', 'Yüksek SWR', '20g'], freq: '433'
+        }
+      ],
+      power: [
+        {
+          id: 'lipo_1200', name: 'LiPo Pouch (1200 mAh)', price: 160, mah: 1200, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 8, weightG: 24,
+          desc: 'Ultra hafif ve ince cep boyu pil; nRF52840 kartlarla günlerce dayanır.',
+          tags: ['1200 mAh', 'Ultra Hafif', '24g']
+        },
+        {
+          id: 'liion_18650', name: '18650 Li-Ion (3000 mAh)', price: 240, mah: 3000, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 10, weightG: 48,
+          desc: 'Kolay bulunan, taşınabilir ve güvenilir lityum-iyon hücre.',
+          tags: ['3000 mAh', '11.1 Wh', '48g']
+        },
+        {
+          id: 'liion_21700', name: '21700 Li-Ion (5000 mAh)', price: 390, mah: 5000, voltage: 3.7, solarWhDay: 0, usb: false, isLifepo4: false, durability: 12, weightG: 70,
+          desc: 'Yüksek enerji yoğunluğu; uzun süreli taşınabilir görevler için ideal.',
+          tags: ['5000 mAh', '18.5 Wh', '70g']
+        },
+        {
+          id: 'lifepo4_solar', name: 'LiFePO4 (6000 mAh) + 5W Solar', price: 1250, mah: 6000, voltage: 3.2, solarWhDay: 11.4, usb: false, isLifepo4: true, durability: 20, weightG: 260,
+          desc: 'Zorlu sıcak/soğuk hava dayanımı (-20°C/+60°C) ve 5W güneş paneli (3.65V MPPT regülatör gerektirir).',
+          tags: ['6000 mAh', '5W Güneş ✓', 'LiFePO4 3.2V', '260g']
+        },
+        {
+          id: 'usb_cable', name: 'USB Kablo (Sabit Güç)', price: 90, mah: 0, voltage: 5.0, solarWhDay: 0, usb: true, isLifepo4: false, durability: 2, weightG: 25,
+          desc: 'Yalnızca sabit priz/powerbank ile çalışır; saha kesintisinde kapanır.',
+          tags: ['Saha Dışı', 'Priz Bağımlı', '25g']
+        }
+      ],
+      gps: [
+        {
+          id: 'gps_m10s', name: 'u-blox MAX-M10S (Düşük Güç)', price: 680, powerMa: 6, durability: 8, weightG: 10,
+          desc: 'Çok düşük tüketimli, hızlı uydu kilidi sağlayan yeni nesil GNSS modülü (UART TX↔RX).',
+          tags: ['Konum ✓', '+6 mA', 'UART', '10g']
+        },
+        {
+          id: 'gps_neo6m', name: 'u-blox NEO-6M GPS', price: 320, powerMa: 14, durability: 5, weightG: 18,
+          desc: 'Ekonomik konum paylaşımı ve harita üzerinde düğüm takibi sağlar (UART TX↔RX).',
+          tags: ['Konum ✓', '+14 mA', 'UART', '18g']
+        },
+        {
+          id: 'gps_none', name: 'Harici GPS Yok', price: 0, powerMa: 0, durability: 5, weightG: 0,
+          desc: 'Pil ve ağırlık tasarrufu sağlar; sabit istasyonlar veya T-Beam için idealdir.',
+          tags: ['0 mA', 'Pil Tasarrufu', '0g']
+        }
+      ],
+      screen: [
+        {
+          id: 'scr_oled', name: '0.96" OLED Ekran', price: 160, powerMa: 10, durability: 0, weightG: 8,
+          desc: 'I2C üzerinden mesaj ve telemetriyi net gösterir (+10 mA).',
+          tags: ['I2C', '+10 mA', '8g']
+        },
+        {
+          id: 'scr_eink', name: '2.13" E-Ink Ekran', price: 480, powerMa: 2, durability: 5, weightG: 16,
+          desc: 'Çok düşük güç tüketimi ve güneş ışığında mükemmel okunabilirlik.',
+          tags: ['SPI/I2C', '+2 mA', 'Güneşte Okunur', '16g']
+        },
+        {
+          id: 'scr_none', name: 'Ekran Yok (Headless)', price: 0, powerMa: 0, durability: 8, weightG: 0,
+          desc: 'Telefon uygulaması (BLE) ile yönetilir; maksimum pil ömrü ve dayanıklılık.',
+          tags: ['0 mA', 'Maks. Pil', '0g']
+        }
+      ],
+      case: [
+        {
+          id: 'case_ip67', name: 'IP67 Su Geçirmez Kutu', price: 420, durability: 35, weatherResist: 1.0, weightG: 140,
+          desc: 'Dış mekân, yağmur, toz ve çatı/direk kurulumu için tam koruma (O-ring + nem alıcı önerilir).',
+          tags: ['IP67 ✓', 'Yağmura Dayanıklı', '140g']
+        },
+        {
+          id: 'case_alu', name: 'Alüminyum RF Kasa (IP66)', price: 680, durability: 42, weatherResist: 0.95, weightG: 185,
+          desc: 'Aşırı rüzgâr, darbe, UV ve RF parazitine karşı üst düzey koruma.',
+          tags: ['IP66 ✓', 'RF Kalkanlı', '185g']
+        },
+        {
+          id: 'case_3d', name: '3D Baskı Kasa (PETG)', price: 180, durability: 18, weatherResist: 0.55, weightG: 45,
+          desc: 'Hafif ve taşınabilir; sıçramalara dayanır ama yoğun fırtınada riskli.',
+          tags: ['Hafif', 'Orta Koruma', '45g']
+        },
+        {
+          id: 'case_open', name: 'Açıkta (Kasasız)', price: 0, durability: 0, weatherResist: 0.1, weightG: 0,
+          desc: 'Yağmur ve kısa devre riski çok yüksek! Yalnızca masa testi içindir.',
+          tags: ['Koruma Yok ⚠', 'Hasar Riski', '0g']
+        }
+      ]
+    };
+
+    // --- SAHA SENARYOLARI ---
+    const SCENARIOS = [
+      {
+        id: 'rain',
+        name: 'Yağmur / Fırtına',
+        desc: 'Ağır yağış altında 6.5 km mesafede IP67 koruma, bütil bant sızdırmazlığı ve yoğuşma direnci test ediliyor.',
+        distanceKm: 6.5,
+        attenDb: 6,
+        needIp67: true,
+        weather: 'rain',
+        terrainProfile: [0.18, 0.25, 0.32, 0.44, 0.56, 0.72, 0.62, 0.45, 0.34, 0.26, 0.22]
+      },
+      {
+        id: 'night',
+        name: 'Gece / Güneşsiz Günler',
+        desc: '3 günlük güneşsiz/bulutlu koşullarda 8.0 km menzil ve batarya yedek süresi kritik.',
+        distanceKm: 8.0,
+        attenDb: 3,
+        needBattery: true,
+        weather: 'night',
+        terrainProfile: [0.22, 0.28, 0.30, 0.36, 0.48, 0.68, 0.54, 0.40, 0.31, 0.25, 0.24]
+      },
+      {
+        id: 'urban',
+        name: 'Yüksek Binalar (Kentsel)',
+        desc: 'Yoğun betonarme yapılaşmada 4.5 km mesafede yüksek engel zayıflatması ve çoklu yansıma.',
+        distanceKm: 4.5,
+        attenDb: 14,
+        needRange: true,
+        weather: 'urban',
+        terrainProfile: [0.16, 0.42, 0.38, 0.52, 0.36, 0.76, 0.44, 0.50, 0.35, 0.28, 0.20]
+      },
+      {
+        id: 'valley',
+        name: 'Dağ / Vadi Engeli (Fresnel)',
+        desc: '14.0 km uzun mesafeli dağ/vadi geçişi! Yüksek link bütçesi ve temiz Fresnel hattı şart.',
+        distanceKm: 14.0,
+        attenDb: 9,
+        needRange: true,
+        weather: 'valley',
+        terrainProfile: [0.20, 0.34, 0.56, 0.64, 0.48, 0.84, 0.52, 0.60, 0.42, 0.30, 0.22]
+      }
+    ];
+
+    // --- GÖREV & BÜTÇE MODLARI ---
+    const MISSIONS = [
+      {
+        id: 'sandbox',
+        name: 'Serbest Mod',
+        desc: 'Bütçe veya donanım kısıtı yok. İstediğin Meshtastic düğümünü toplayıp tezgâhta kur ve sahada test et.',
+        budget: null,
+        scenarioIndex: null,
+        minScore: null,
+        recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_eink', case: 'case_ip67' },
+        checks: []
+      },
+      {
+        id: 'urban_budget',
+        name: '🏙️ Şehir İçi Acil (2.200 ₺)',
+        desc: 'Sınırlı bütçeyle kentsel afet haberleşmesi için taşınabilir, uzun ömürlü bir düğüm kur.',
+        budget: 2200,
+        scenarioIndex: 2,
+        minScore: 80,
+        recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_21700', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
+        checks: [
+          { label: 'Bütçe ≤ 2.200 ₺', test: s => s.cost <= 2200 },
+          { label: 'Pil ≥ 4 gün', test: s => s.backupDays >= 4 },
+          { label: 'Menzil ≥ 8 km', test: s => s.rangeKm >= 8 }
+        ]
+      },
+      {
+        id: 'solar_relay',
+        name: '🏔️ Dağ Solar Röle (4.400 ₺)',
+        desc: 'Zorlu fırtına şartlarında kendi enerjisini üreten, IP66/IP67 korumalı sabit tepe rölesi tasarla.',
+        budget: 4400,
+        scenarioIndex: 0,
+        minScore: 85,
+        allowRouterRole: true,
+        recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
+        checks: [
+          { label: 'Bütçe ≤ 4.400 ₺', test: s => s.cost <= 4400 },
+          { label: 'Güneşle Sürdürülebilir', test: s => s.solarSustainable },
+          { label: 'IP66/IP67 Kasa', test: (_, e) => e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') },
+          { label: 'Rol: ROUTER', test: (_, __, cfg) => cfg.role === 'ROUTER' }
+        ]
+      },
+      {
+        id: 'quake_bag',
+        name: '🎒 Deprem Çantası (2.600 ₺)',
+        desc: 'Hafif (≤ 180 g), çalışan GPS konumu paylaşabilen ve güneşsiz günlerde en az 3 gün dayanan cep düğümü.',
+        budget: 2600,
+        scenarioIndex: 1,
+        minScore: 80,
+        recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_18650', gps: 'gps_m10s', screen: 'scr_none', case: 'case_3d' },
+        checks: [
+          { label: 'Bütçe ≤ 2.600 ₺', test: s => s.cost <= 2600 },
+          { label: 'Ağırlık ≤ 180 g', test: s => s.weightG > 0 && s.weightG <= 180 },
+          {
+            label: 'GPS Aktif & Doğru UART',
+            test: (_, e, __, asm) => {
+              if (e.mcu && e.mcu.hasBuiltinGps) return true;
+              if (e.gps && e.gps.id !== 'gps_none') return asm.gpsWiring !== 'straight';
+              return false;
+            }
+          },
+          { label: 'Yedek Pil ≥ 3 gün', test: s => s.backupDays >= 3 }
+        ]
+      },
+      {
+        id: 'valley_bridge',
+        name: '📡 Vadi Köprüsü 14 km (4.600 ₺)',
+        desc: '14 km dağ/vadi engelini aşabilecek yüksek link bütçeli uzun menzil istasyonu kur.',
+        budget: 4600,
+        scenarioIndex: 3,
+        minScore: 85,
+        recommended: { mcu: 'rak4631', antenna: 'ant_80', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
+        checks: [
+          { label: 'Bütçe ≤ 4.600 ₺', test: s => s.cost <= 4600 },
+          { label: 'Menzil ≥ 14 km', test: s => s.rangeKm >= 14 },
+          { label: 'LongSlow / LongModerate', test: (_, __, cfg) => cfg.preset === 'LongSlow' || cfg.preset === 'LongModerate' }
+        ]
+      }
+    ];
+
+    const DEFAULT_CONSOLE_TEXT =
+      '[BEKLENİYOR] Cihaz USB seri portuna bağlı.\n[BİLGİ] Ayarları kontrol edip "Firmware Flashla" butonuna basın.';
+
+    function createDefaultAssembly() {
+      return {
+        boardMounted: false,      // Adım 1: Kart montajı / lehim / kasa sabitleme
+        desiccant: false,         // Adım 1 opsiyonel: IP66/67 nem alıcı + vent
+        i2cConnected: false,      // Adım 2: Ekran I2C bağlantısı
+        gpsWiring: null,          // Adım 2: 'cross' (TX<->RX) veya 'straight' (TX->TX)
+        rfConnector: null,        // Adım 3: 'sma' (doğru) veya 'rpsma' (pin uyumsuz)
+        coaxCable: 'pigtail',     // Adım 3: 'pigtail' (0.5dB), 'rg58' (3.2dB), 'lmr400' (0.9dB)
+        butylTape: false,         // Adım 3 opsiyonel: Dış mekân bütil bant
+        polarityMode: null,       // Adım 4: 'checked' (multimetre) veya 'blind' (direkt)
+        mpptInstalled: false,     // Adım 4: LiFePO4 3.65V MPPT şarj kontrolcüsü
+        smokeTested: false,       // Adım 4: İlk enerji verildi mi?
+        paDamaged: false          // Antensiz enerji verildiyse PA hasarı!
+      };
+    }
+
+    // --- OYUN DURUMU ---
+    const state = {
+      stage: 1, // 1: 1A BOM, 2: 1B Tezgâh, 3: 2 Firmware, 4: 3 Saha Testi
+      missionId: 'sandbox',
+      selectedCat: 'mcu',
+      equipped: { mcu: null, antenna: null, power: null, gps: null, screen: null, case: null },
+      assembly: createDefaultAssembly(),
+      config: {
+        region: 'EU_868',
+        preset: 'LongFast',
+        role: 'CLIENT',
+        hopLimit: 3,
+        gpsInterval: 'smart',
+        disableBtWifi: false,
+        channel: 'TR_Acil_Mesh',
+        psk: ''
+      },
+      flashed: false,
+      soundOn: true,
+      scenarioIndex: 0,
+      animFrame: null,
+      flashTimers: [],
+      canvasLogicalWidth: 640,
+      canvasLogicalHeight: 430,
+      field: {
+        playerNormX: 0.14,
+        playerNormY: 0.72,
+        mastHeightM: 2.0,
+        yagiAzimuthDeg: 45,
+        season: 'mild',
+        dragging: false
+      }
+    };
+
+    function getMission() {
+      return MISSIONS.find(m => m.id === state.missionId) || MISSIONS[0];
+    }
+
+    // --- WEB AUDIO API SES MOTORU ---
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSolderSound() {
+      playTone(520, 0.06, 'triangle', 0.09);
+      setTimeout(() => playTone(780, 0.07, 'sine', 0.06), 45);
+    }
+
+    function playClickSnap() {
+      playTone(880, 0.04, 'triangle', 0.07);
+      setTimeout(() => playTone(1120, 0.04, 'sine', 0.05), 35);
+    }
+
+    function playErrorSound() {
+      playTone(210, 0.14, 'sawtooth', 0.07);
+      setTimeout(() => playTone(165, 0.18, 'sawtooth', 0.06), 120);
+    }
+
+    function playZapSound() {
+      playTone(150, 0.12, 'sawtooth', 0.1);
+      setTimeout(() => playTone(95, 0.25, 'square', 0.09), 90);
+    }
+
+    function playPingSound() {
+      playTone(680, 0.12, 'sine', 0.08);
+      setTimeout(() => playTone(920, 0.22, 'sine', 0.06), 110);
+    }
+
+    function playSuccessSound() {
+      playTone(523.25, 0.1, 'triangle', 0.08);
+      setTimeout(() => playTone(659.25, 0.1, 'triangle', 0.08), 100);
+      setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.09), 200);
+    }
+
+    // --- YARDIMCI TEMİZLEME FONKSİYONLARI ---
+    function cancelFlash(resetUI = false) {
+      state.flashTimers.forEach(id => clearTimeout(id));
+      state.flashTimers = [];
+      document.getElementById('flashBtn').disabled = false;
+
+      if (resetUI) {
+        state.flashed = false;
+        document.getElementById('toStage4Btn').disabled = true;
+        document.getElementById('flashProgress').style.width = '0%';
+        document.getElementById('flashStatusText').textContent = 'Hazır';
+        document.getElementById('serialConsole').textContent = DEFAULT_CONSOLE_TEXT;
+      }
+    }
+
+    function invalidateFlash(reasonText) {
+      cancelFlash(false);
+      state.flashed = false;
+      document.getElementById('toStage4Btn').disabled = true;
+      document.getElementById('flashProgress').style.width = '0%';
+      document.getElementById('flashStatusText').textContent = reasonText || 'Tekrar flash gerekli';
+    }
+
+    function resetAssembly(reasonText) {
+      state.assembly = createDefaultAssembly();
+      invalidateFlash(reasonText || 'Donanım değişti — tekrar montaj ve flash gerekli');
+    }
+
+    function cancelFieldAnimation() {
+      if (state.animFrame) {
+        cancelAnimationFrame(state.animFrame);
+        state.animFrame = null;
+      }
+      document.getElementById('pingBtn').disabled = false;
+    }
+
+    function resetFieldTestUI() {
+      cancelFieldAnimation();
+      document.getElementById('tele-rssi').textContent = '-- dBm';
+      document.getElementById('tele-snr').textContent = '-- dB';
+      document.getElementById('tele-margin').textContent = '-- dB';
+      document.getElementById('tele-loss').textContent = '-- dB';
+      document.getElementById('tele-hops').textContent = 'Bekleniyor';
+
+      const stEl = document.getElementById('tele-status');
+      stEl.textContent = 'Test Başlatılmadı';
+      stEl.className = 'v';
+
+      const scoreEl = document.getElementById('finalScore');
+      scoreEl.textContent = '-- / 100';
+      scoreEl.style.color = 'var(--green)';
+      document.getElementById('finalBadge').textContent = 'Test bekleniyor...';
+
+      const mBanner = document.getElementById('missionResultBanner');
+      mBanner.style.display = 'none';
+      mBanner.textContent = '';
+
+      document.getElementById('evalList').innerHTML =
+        '<li>Sinyal simülasyonunu başlatmak için <strong>Ping Gönder / Testi Başlat</strong> butonuna tıklayın.</li>';
+    }
+
+    // --- GERÇEKÇİ RF (FSPL) & PİL / SOLAR HESAPLAMA MOTORU ---
+    function calcStats() {
+      const e = state.equipped;
+      const a = state.assembly;
+      const preset = PRESET_RF[state.config.preset] || PRESET_RF.LongFast;
+      const mission = getMission();
+
+      let cost = 0;
+      let powerMa = 0;
+      let durability = 0;
+      let weightG = 0;
+      const warnings = [];
+
+      Object.values(e).forEach(p => {
+        if (!p) return;
+        cost += p.price || 0;
+        powerMa += p.powerMa || 0;
+        durability += p.durability || 0;
+        weightG += p.weightG || 0;
+      });
+
+      const coax = COAX_CABLES[a.coaxCable] || COAX_CABLES.pigtail;
+      cost += coax.price;
+
+      // Bluetooth / Wi-Fi kapatma güç tasarrufu + Sık GPS yayını ek akımı
+      if (state.config.disableBtWifi && e.mcu) {
+        const isEsp = e.mcu.id === 'heltec_v3' || e.mcu.id === 'tbeam';
+        powerMa = Math.max(4, powerMa - (isEsp ? 16 : 2));
+      }
+      if (state.config.gpsInterval === 'fast' && ((e.gps && e.gps.id !== 'gps_none') || (e.mcu && e.mcu.hasBuiltinGps))) {
+        powerMa += 8;
+      }
+
+      if (powerMa > 0 && state.config.role === 'CLIENT_MUTE') {
+        powerMa = Math.max(1, Math.round(powerMa * 0.85));
+      } else if (powerMa > 0 && state.config.role === 'ROUTER') {
+        powerMa = Math.round(powerMa * 1.12);
+      }
+
+      // Pil & Solar Enerji Dengesi (Wh) + Mevsim / Soğuk Hava Etkisi
+      const season = SEASONS[state.field.season] || SEASONS.mild;
+      const dailyWh = (powerMa * 3.7 * 24) / 1000;
+      const seasonalSolarWh = e.power && e.power.solarWhDay > 0 ? e.power.solarWhDay * (season.sunHours / 3.5) : 0;
+      let backupDays = 0;
+      let solarSustainable = false;
+
+      if (e.power && e.power.usb) {
+        backupDays = 0;
+        warnings.push({ type: 'warn', text: 'USB Güç Kaynağı: Priz kesintisinde veya arazide düğüm kapanır.' });
+      } else if (e.power && powerMa > 0) {
+        const tempFactor = e.power.isLifepo4 ? season.lifepo4Factor : season.liionFactor;
+        const usableWh = ((e.power.mah * e.power.voltage) / 1000) * 0.85 * tempFactor;
+        backupDays = usableWh / dailyWh;
+        if (seasonalSolarWh > 0) {
+          if (seasonalSolarWh >= dailyWh) {
+            solarSustainable = true;
+          } else {
+            const netDailyWh = dailyWh - seasonalSolarWh;
+            backupDays = Math.min(99, usableWh / netDailyWh);
+          }
+        }
+      }
+
+      // Airtime (ToA), EU_868 Duty Cycle (%) & Kanal Doluluğu (ChUtil %)
+      const toaMs = preset.toaMs;
+      let pktsPerHour = 18; // Temel telemetri + sohbet trafiği
+      if (state.config.role === 'ROUTER') pktsPerHour += 42;
+      else if (state.config.role === 'CLIENT') pktsPerHour += 16;
+      if (state.config.gpsInterval === 'fast') pktsPerHour += 90;
+      else pktsPerHour += 4;
+      pktsPerHour = Math.round(pktsPerHour * (0.7 + state.config.hopLimit * 0.14));
+
+      const dutyCyclePct = Number(((pktsPerHour * (toaMs / 1000)) / 3600 * 100).toFixed(2));
+      const chUtilPct = Number(Math.min(95, dutyCyclePct * (SCENARIOS[state.scenarioIndex].id === 'urban' ? 3.8 : 2.1) + state.config.hopLimit * 2.2).toFixed(1));
+
+      // RF Link Bütçesi & Fiziksel Montaj Kayıpları
+      const isBadFreq = Boolean(e.antenna && e.antenna.freq === '433');
+      const swrLossDb = isBadFreq ? 18.0 : 0.0;
+      const connectorLossDb = a.rfConnector === 'rpsma' ? 14.0 : 0.0;
+      const paDamageLossDb = a.paDamaged ? 12.0 : 0.0;
+
+      let eirpDbm = 0;
+      let linkBudgetDb = 0;
+      let rangeKm = 0;
+
+      if (e.mcu && e.antenna) {
+        eirpDbm = e.mcu.txDbm + e.antenna.gainDbi - coax.lossDb - swrLossDb - connectorLossDb - paDamageLossDb;
+        linkBudgetDb = eirpDbm + ROUTER_RX_GAIN_DBI - preset.sensDbm;
+        const fsplAllowance = linkBudgetDb - 36.0;
+        rangeKm = Math.max(0.2, Math.min(45, Math.pow(10, (fsplAllowance - 91.21) / 20)));
+      }
+
+      // Montaj bonus dayanıklılığı
+      if (a.desiccant && e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu')) durability += 6;
+      if (a.butylTape) durability += 5;
+
+      // Donanım Uyarıları
+      if (isBadFreq) {
+        warnings.push({
+          type: 'err',
+          text: `SWR UYARISI: 433 MHz anten ile ${state.config.region} bandı uyumsuz! ~18 dB SWR kaybı ve PA hasar riski.`
+        });
+      }
+      if (e.mcu && e.mcu.txDbm >= 30 && state.config.region === 'EU_868') {
+        warnings.push({
+          type: 'warn',
+          text: 'EU_868 ERP Uyarısı: 30 dBm (1W) çıkış gücü Türkiye/Avrupa bandı limitini (500 mW / 27 dBm ERP) aşabilir.'
+        });
+      }
+      if (e.mcu && e.mcu.hasBuiltinGps && e.gps && e.gps.id !== 'gps_none') {
+        warnings.push({
+          type: 'warn',
+          text: 'Çift GPS: LilyGO T-Beam zaten entegre GPS içeriyor; harici GPS gereksiz maliyet ve akım tüketir.'
+        });
+      }
+      if (e.case && e.case.id === 'case_open') {
+        warnings.push({ type: 'warn', text: 'Kasa Korunmasız: Yağmur ve nem koşullarında kısa devre riski var.' });
+      }
+      if (mission.budget && cost > mission.budget) {
+        warnings.push({
+          type: 'err',
+          text: `Bütçe Aşıldı: Toplam maliyet (${cost.toLocaleString('tr-TR')} ₺), görev bütçesini (${mission.budget.toLocaleString('tr-TR')} ₺) aşıyor!`
+        });
+      }
+
+      durability = Math.min(100, Math.max(0, durability));
+
+      return {
+        cost,
+        powerMa,
+        dailyWh,
+        seasonalSolarWh,
+        backupDays,
+        solarSustainable,
+        toaMs,
+        dutyCyclePct,
+        chUtilPct,
+        coaxLossDb: coax.lossDb,
+        rangeKm,
+        eirpDbm,
+        sensDbm: preset.sensDbm,
+        linkBudgetDb,
+        durability,
+        weightG,
+        warnings,
+        isBadFreq
+      };
+    }
+
+    // --- GÖREV ÇUBUĞU ---
+    function renderMissionBar() {
+      const tabs = document.getElementById('missionTabs');
+      tabs.innerHTML = '';
+      MISSIONS.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `mission-tab ${state.missionId === m.id ? 'active' : ''}`;
+        btn.textContent = m.name;
+        btn.addEventListener('click', () => selectMission(m.id));
+        tabs.appendChild(btn);
+      });
+      updateMissionGoalsUI();
+    }
+
+    function selectMission(missionId) {
+      if (state.missionId === missionId) return;
+      state.missionId = missionId;
+      const m = getMission();
+      if (m.scenarioIndex !== null) state.scenarioIndex = m.scenarioIndex;
+      playTone(580, 0.06, 'sine', 0.05);
+      renderMissionBar();
+      updateStatsUI();
+      updateCfgWarnings(false);
+      if (state.stage === 4) {
+        resetFieldTestUI();
+        updateScenarioUI();
+        drawField(0, false);
+      }
+    }
+
+    function updateMissionGoalsUI() {
+      const m = getMission();
+      const s = calcStats();
+      document.getElementById('missionDesc').textContent = m.desc;
+
+      const goalsEl = document.getElementById('missionGoals');
+      if (!m.checks.length) {
+        goalsEl.innerHTML = '<span class="goal-chip">∞ Serbest Tasarım</span>';
+        return;
+      }
+
+      goalsEl.innerHTML = m.checks.map(ch => {
+        const ok = ch.test(s, state.equipped, state.config, state.assembly);
+        return `<span class="goal-chip ${ok ? 'ok' : 'fail'}">${ok ? '✓' : '○'} ${ch.label}</span>`;
+      }).join('');
+    }
+
+    function updateStatsUI() {
+      const s = calcStats();
+      const m = getMission();
+
+      const batEl = document.getElementById('stat-battery');
+      const batSub = document.getElementById('stat-battery-sub');
+      if (!state.equipped.power) {
+        batEl.textContent = '0.0 gün';
+        batEl.className = 'stat-value';
+        batSub.textContent = 'Güç seçilmedi';
+      } else if (state.equipped.power.usb) {
+        batEl.textContent = 'Prizli';
+        batEl.className = 'stat-value c-yellow';
+        batSub.textContent = 'Saha dışı / sabit';
+      } else if (s.powerMa === 0) {
+        batEl.textContent = '--';
+        batEl.className = 'stat-value';
+        batSub.textContent = 'MCU bekleniyor';
+      } else if (s.solarSustainable) {
+        batEl.textContent = '∞ Solar';
+        batEl.className = 'stat-value c-green';
+        batSub.textContent = `Güneşsiz yedek: ${s.backupDays.toFixed(1)} gün`;
+      } else {
+        batEl.textContent = `${s.backupDays.toFixed(1)} gün`;
+        batEl.className = s.backupDays >= 4 ? 'stat-value c-green' : s.backupDays >= 2 ? 'stat-value c-yellow' : 'stat-value c-red';
+        batSub.textContent = state.equipped.power.solarWhDay > 0 ? 'Solar kısmi destekli' : `${state.equipped.power.mah} mAh`;
+      }
+
+      const rangeEl = document.getElementById('stat-range');
+      rangeEl.textContent = `${s.rangeKm.toFixed(1)} km`;
+      rangeEl.className = (s.isBadFreq || state.assembly.paDamaged || state.assembly.rfConnector === 'rpsma') ? 'stat-value c-red' : 'stat-value c-blue';
+      document.getElementById('stat-range-sub').textContent =
+        s.linkBudgetDb > 0 ? `Link bütçesi: ${s.linkBudgetDb.toFixed(0)} dB` : 'MCU + Anten gerekli';
+
+      const costEl = document.getElementById('stat-cost');
+      const costSub = document.getElementById('stat-cost-sub');
+      const bBar = document.getElementById('budgetBar');
+      const bFill = document.getElementById('budgetFill');
+
+      if (m.budget) {
+        const ratio = Math.min(100, (s.cost / m.budget) * 100);
+        const over = s.cost > m.budget;
+        costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
+        costEl.className = over ? 'stat-value c-red' : 'stat-value c-yellow';
+        costSub.textContent = `Limit: ${m.budget.toLocaleString('tr-TR')} ₺`;
+        bBar.style.display = 'block';
+        bFill.style.width = `${ratio}%`;
+        bFill.style.background = over ? 'var(--red)' : ratio > 85 ? 'var(--yellow)' : 'var(--green)';
+      } else {
+        costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
+        costEl.className = 'stat-value c-yellow';
+        costSub.textContent = 'Toplam donanım';
+        bBar.style.display = 'none';
+      }
+
+      const durEl = document.getElementById('stat-durability');
+      durEl.textContent = `${s.durability}%`;
+      durEl.className = s.durability >= 70 ? 'stat-value c-green' : s.durability >= 40 ? 'stat-value c-yellow' : 'stat-value c-red';
+
+      document.getElementById('stat-power').textContent = `${s.powerMa} mA`;
+      document.getElementById('stat-power-sub').textContent = `${s.dailyWh.toFixed(2)} Wh/gün`;
+
+      document.getElementById('stat-weight').textContent = `${s.weightG} g`;
+      document.getElementById('stat-weight-sub').textContent =
+        s.weightG === 0 ? 'Taşınabilirlik' : s.weightG <= 180 ? 'Cep / Çanta Dostu' : s.weightG <= 350 ? 'Orta Ağırlık' : 'Sabit İstasyon';
+
+      document.getElementById('rf-eirp').textContent = state.equipped.mcu && state.equipped.antenna ? `${s.eirpDbm.toFixed(1)} dBm` : '-- dBm';
+      document.getElementById('rf-sens').textContent = `${s.sensDbm} dBm`;
+      document.getElementById('rf-budget').textContent = s.linkBudgetDb > 0 ? `${s.linkBudgetDb.toFixed(1)} dB` : '-- dB';
+      document.getElementById('rf-toa').textContent = `${s.toaMs} ms`;
+
+      const dutyEl = document.getElementById('rf-duty');
+      dutyEl.textContent = `${s.dutyCyclePct.toFixed(2)}%`;
+      dutyEl.style.color = s.dutyCyclePct > 10 ? 'var(--red)' : s.dutyCyclePct > 6 ? 'var(--yellow)' : 'var(--green)';
+
+      const chEl = document.getElementById('rf-chutil');
+      chEl.textContent = `${s.chUtilPct.toFixed(1)}%`;
+      chEl.style.color = s.chUtilPct > 40 ? 'var(--red)' : s.chUtilPct > 25 ? 'var(--yellow)' : 'var(--blue)';
+
+      updateCliBox();
+      document.getElementById('pcbLabel').textContent = `MESHTASTIC DIY REV 4.2 • ${state.config.region}`;
+
+      const warnDiv = document.getElementById('hwWarnings');
+      warnDiv.innerHTML = s.warnings.map(w =>
+        `<div class="alert-box ${w.type === 'err' ? 'alert-err' : 'alert-warn'}">${w.type === 'err' ? '⛔' : '⚠️'} <div>${w.text}</div></div>`
+      ).join('');
+
+      const filledCount = Object.values(state.equipped).filter(Boolean).length;
+      document.getElementById('slotCountText').textContent = `${filledCount} / 6 yuva dolu`;
+      document.getElementById('toStage2Btn').disabled = filledCount < 6;
+
+      updateMissionGoalsUI();
+    }
+
+    // --- AŞAMA 1A RENDER ---
+    function renderSlots() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+
+      CATEGORIES.forEach(cat => {
+        const part = state.equipped[cat.id];
+        const isWarn = Boolean(part && cat.id === 'antenna' && part.freq === '433');
+        const div = document.createElement('div');
+        div.className = `slot ${part ? 'filled' : ''} ${state.selectedCat === cat.id ? 'selected-slot' : ''} ${isWarn ? 'warning' : ''}`;
+        div.dataset.cat = cat.id;
+        div.tabIndex = 0;
+
+        div.innerHTML = `
+          <div class="slot-head">
+            <span>${cat.label}</span>
+            <span>${part ? (isWarn ? '⚠ SWR' : '✓ SEÇİLİ') : 'BOŞ'}</span>
+          </div>
+          ${part
+            ? `<div class="slot-content">${part.name}</div><div class="slot-meta">${part.price} ₺ • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>`
+            : `<div class="slot-empty">Parça sürükle veya tıkla</div>`
+          }
+        `;
+
+        const selectSlot = () => {
+          state.selectedCat = cat.id;
+          renderCategories();
+          renderParts();
+          renderSlots();
+        };
+
+        div.addEventListener('click', selectSlot);
+        div.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectSlot(); }
+        });
+
+        div.addEventListener('dragover', e => { e.preventDefault(); div.classList.add('drag-over'); });
+        div.addEventListener('dragleave', () => { div.classList.remove('drag-over', 'drag-invalid'); });
+        div.addEventListener('drop', e => {
+          e.preventDefault();
+          div.classList.remove('drag-over');
+          const partId = e.dataTransfer.getData('text/plain');
+          const dragCat = e.dataTransfer.getData('text/cat');
+          if (dragCat === cat.id) equipPart(cat.id, partId);
+          else {
+            div.classList.add('drag-invalid');
+            setTimeout(() => div.classList.remove('drag-invalid'), 350);
+            playErrorSound();
+          }
+        });
+
+        grid.appendChild(div);
+      });
+    }
+
+    function renderCategories() {
+      const tabs = document.getElementById('catTabs');
+      tabs.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-tab ${state.selectedCat === cat.id ? 'active' : ''}`;
+        btn.textContent = cat.label + (state.equipped[cat.id] ? ' ✓' : '');
+        btn.addEventListener('click', () => {
+          state.selectedCat = cat.id;
+          renderCategories();
+          renderParts();
+          renderSlots();
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderParts() {
+      const list = document.getElementById('partsList');
+      list.innerHTML = '';
+      const cat = state.selectedCat;
+
+      PARTS[cat].forEach(p => {
+        const isEq = state.equipped[cat] && state.equipped[cat].id === p.id;
+        const card = document.createElement('div');
+        card.className = `part-card ${isEq ? 'equipped' : ''}`;
+        card.draggable = true;
+        card.tabIndex = 0;
+
+        card.innerHTML = `
+          <div class="part-top">
+            <div class="part-name">${p.name}</div>
+            <div class="part-price">${p.price.toLocaleString('tr-TR')} ₺</div>
+          </div>
+          <div class="part-desc">${p.desc}</div>
+          <div class="part-tags">
+            ${p.tags.map(t => {
+              const cls = t.includes('⚠') ? 'tag-bad' : (t.includes('✓') || t.includes('Ultra') ? 'tag-good' : (t.includes('PA') || t.includes('Yönlü') ? 'tag-purple' : ''));
+              return `<span class="tag ${cls}">${t}</span>`;
+            }).join('')}
+          </div>
+        `;
+
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', p.id);
+          e.dataTransfer.setData('text/cat', cat);
+        });
+
+        card.addEventListener('click', () => equipPart(cat, p.id));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); equipPart(cat, p.id); }
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function equipPart(cat, partId) {
+      const found = PARTS[cat].find(x => x.id === partId);
+      if (!found) return;
+      if (state.equipped[cat] && state.equipped[cat].id === found.id) return;
+
+      state.equipped[cat] = found;
+      resetAssembly('Donanım değişti — tezgâh montajı ve flash yenilenmeli');
+
+      if (cat === 'antenna' && found.freq === '433') playErrorSound();
+      else playSolderSound();
+
+      renderSlots();
+      renderCategories();
+      renderParts();
+      updateStatsUI();
+    }
+
+    // --- AŞAMA 1B: ADIM ADIM FİZİKSEL MONTAJ TEZGÂHI ---
+    function getAssemblyChecks() {
+      const e = state.equipped;
+      const a = state.assembly;
+      const hasExtGps = Boolean(e.gps && e.gps.id !== 'gps_none');
+      const hasScreen = Boolean(e.screen && e.screen.id !== 'scr_none');
+      const isSealedCase = Boolean(e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu'));
+      const isBattery = Boolean(e.power && !e.power.usb);
+      const isLifepo4 = Boolean(e.power && e.power.isLifepo4);
+
+      const step1Done = a.boardMounted;
+      const step2Done = (!hasScreen || a.i2cConnected) && (!hasExtGps || a.gpsWiring !== null);
+      const step3Done = a.rfConnector !== null;
+      const step4Done = a.smokeTested;
+
+      const doneCount = [step1Done, step2Done, step3Done, step4Done].filter(Boolean).length;
+      return { hasExtGps, hasScreen, isSealedCase, isBattery, isLifepo4, step1Done, step2Done, step3Done, step4Done, doneCount };
+    }
+
+    function renderAssemblyStage() {
+      const e = state.equipped;
+      const a = state.assembly;
+      const c = getAssemblyChecks();
+
+      document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 adım`;
+      document.getElementById('toStage3Btn').disabled = !c.step4Done;
+
+      // 1. SVG Görsel Tezgâh
+      const caseStroke = !e.case || e.case.id === 'case_open' ? '#475569' : (c.step1Done ? '#22c55e' : '#64748b');
+      const caseDash = !e.case || e.case.id === 'case_open' ? '6 4' : 'none';
+      const rfColor = a.rfConnector === 'sma' ? '#22c55e' : a.rfConnector === 'rpsma' ? '#ef4444' : '#475569';
+      const powerColor = a.smokeTested ? (a.paDamaged ? '#ef4444' : '#22c55e') : '#475569';
+      const ledColor = a.smokeTested ? (a.paDamaged ? '#ef4444' : '#22c55e') : '#334155';
+      const gpsColor = !c.hasExtGps ? '#334155' : (a.gpsWiring === 'cross' ? '#22c55e' : a.gpsWiring === 'straight' ? '#ef4444' : '#64748b');
+      const scrColor = !c.hasScreen ? '#334155' : (a.i2cConnected ? '#38bdf8' : '#64748b');
+
+      document.getElementById('benchSvgWrap').innerHTML = `
+        <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+          <!-- Kasa -->
+          <rect x="24" y="34" width="276" height="174" rx="14" fill="rgba(15,23,42,0.75)" stroke="${caseStroke}" stroke-width="2.5" stroke-dasharray="${caseDash}" />
+          <text x="36" y="52" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace">${e.case ? e.case.name : 'Kasa'}</text>
+
+          <!-- Silika Jel / Nem Alıcı -->
+          ${c.isSealedCase ? `
+            <rect x="38" y="168" width="54" height="24" rx="5" fill="${a.desiccant ? 'rgba(56,189,248,0.2)' : 'rgba(51,65,85,0.25)'}" stroke="${a.desiccant ? '#38bdf8' : '#475569'}" stroke-dasharray="${a.desiccant ? 'none' : '3 3'}" />
+            <text x="65" y="183" text-anchor="middle" fill="${a.desiccant ? '#bae6fd' : '#64748b'}" font-size="8.5" font-family="ui-monospace, monospace">SILIKA</text>
+          ` : ''}
+
+          <!-- Ana MCU PCB -->
+          <rect x="106" y="72" width="120" height="86" rx="8" fill="${c.step1Done ? '#0d2b1f' : '#111827'}" stroke="${c.step1Done ? '#22c55e' : '#475569'}" stroke-width="2" />
+          <text x="166" y="96" text-anchor="middle" fill="#f1f5f9" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">${e.mcu ? e.mcu.id.toUpperCase() : 'MCU'}</text>
+          <text x="166" y="110" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="ui-monospace, monospace">SX1262 • ${e.mcu ? e.mcu.txDbm : 0} dBm</text>
+
+          <!-- Durum LED'i -->
+          <circle cx="212" cy="86" r="5" fill="${ledColor}" />
+          ${a.smokeTested && !a.paDamaged ? '<circle cx="212" cy="86" r="9" fill="none" stroke="#22c55e" stroke-opacity="0.45" stroke-width="2" />' : ''}
+          ${a.paDamaged ? '<text x="166" y="146" text-anchor="middle" fill="#ef4444" font-size="9" font-weight="700" font-family="ui-monospace, monospace">⚠ PA HASARLI!</text>' : ''}
+
+          <!-- I2C Ekran -->
+          <rect x="38" y="68" width="52" height="36" rx="5" fill="rgba(15,23,42,0.9)" stroke="${scrColor}" stroke-width="1.8" />
+          <text x="64" y="89" text-anchor="middle" fill="${c.hasScreen ? '#e2e8f0' : '#475569'}" font-size="8.5" font-family="ui-monospace, monospace">${c.hasScreen ? 'I2C EKRAN' : 'HEADLESS'}</text>
+          ${c.hasScreen ? `<line x1="90" y1="86" x2="106" y2="86" stroke="${scrColor}" stroke-width="2" stroke-dasharray="${a.i2cConnected ? 'none' : '3 3'}" />` : ''}
+
+          <!-- UART GPS -->
+          <rect x="38" y="116" width="52" height="36" rx="5" fill="rgba(15,23,42,0.9)" stroke="${gpsColor}" stroke-width="1.8" />
+          <text x="64" y="133" text-anchor="middle" fill="${c.hasExtGps ? '#e2e8f0' : '#475569'}" font-size="8.5" font-family="ui-monospace, monospace">${c.hasExtGps ? 'GPS UART' : (e.mcu && e.mcu.hasBuiltinGps ? 'DAHİLİ GPS' : 'GPS YOK')}</text>
+          <text x="64" y="144" text-anchor="middle" fill="${gpsColor}" font-size="7.5" font-family="ui-monospace, monospace">${a.gpsWiring === 'cross' ? 'TX↔RX ✓' : a.gpsWiring === 'straight' ? 'TX→TX ✗' : ''}</text>
+          ${c.hasExtGps ? `<line x1="90" y1="134" x2="106" y2="134" stroke="${gpsColor}" stroke-width="2" stroke-dasharray="${a.gpsWiring ? 'none' : '3 3'}" />` : ''}
+
+          <!-- Güç / Pil & JST -->
+          <rect x="118" y="172" width="114" height="28" rx="6" fill="rgba(15,23,42,0.9)" stroke="${powerColor}" stroke-width="1.8" />
+          <text x="175" y="189" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-family="ui-monospace, monospace">${e.power ? (e.power.usb ? 'USB 5V' : (e.power.isLifepo4 ? 'LiFePO4+MPPT' : 'JST PİL')) : 'GÜÇ'}</text>
+          <line x1="166" y1="158" x2="166" y2="172" stroke="${powerColor}" stroke-width="2.2" stroke-dasharray="${a.smokeTested ? 'none' : '3 3'}" />
+
+          <!-- RF Hattı: U.FL -> Bulkhead -> Dış Anten -->
+          <path d="M 226 105 C 255 105, 260 88, 300 88" fill="none" stroke="${rfColor}" stroke-width="3" stroke-dasharray="${a.rfConnector ? 'none' : '4 4'}" />
+          <rect x="294" y="79" width="14" height="18" rx="2" fill="${a.butylTape ? '#f59e0b' : '#64748b'}" stroke="#0f172a" />
+          <line x1="308" y1="88" x2="346" y2="88" stroke="${rfColor}" stroke-width="4" />
+          <line x1="346" y1="88" x2="346" y2="26" stroke="${rfColor}" stroke-width="5" stroke-linecap="round" />
+          <text x="356" y="54" fill="${rfColor}" font-size="9" font-weight="700" font-family="ui-monospace, monospace">${a.rfConnector === 'sma' ? 'SMA ✓' : a.rfConnector === 'rpsma' ? 'RP-SMA ⚠' : 'ANTEN'}</text>
+          <text x="356" y="68" fill="#94a3b8" font-size="8" font-family="ui-monospace, monospace">${a.butylTape ? 'Bütil Bant ✓' : 'Bantsız'}</text>
+        </svg>
+      `;
+
+      // 2. Tezgâh Durum Çipleri
+      document.getElementById('benchStatusGrid').innerHTML = `
+        <div class="bench-chip"><span>Montaj:</span><strong class="${c.step1Done ? 'c-green' : ''}">${c.step1Done ? 'Sabit ✓' : 'Bekliyor'}</strong></div>
+        <div class="bench-chip"><span>RF Hattı:</span><strong class="${a.rfConnector === 'sma' ? 'c-green' : a.rfConnector === 'rpsma' ? 'c-red' : ''}">${a.rfConnector === 'sma' ? 'U.FL→SMA ✓' : a.rfConnector === 'rpsma' ? 'RP-SMA ⚠' : 'Bağlı Değil'}</strong></div>
+        <div class="bench-chip"><span>PA Sağlığı:</span><strong class="${a.paDamaged ? 'c-red' : 'c-green'}">${a.paDamaged ? 'HASARLI (-12dB)' : 'Sağlıklı ✓'}</strong></div>
+        <div class="bench-chip"><span>Smoke Test:</span><strong class="${a.smokeTested ? (a.paDamaged ? 'c-red' : 'c-green') : ''}">${a.smokeTested ? (a.paDamaged ? 'Arızalı Açılış' : 'Başarılı ✓') : 'Yapılmadı'}</strong></div>
+      `;
+
+      // 3. Uyarılar
+      const asmWarns = [];
+      if (a.paDamaged) {
+        asmWarns.push({ type: 'err', text: 'PA HASARI: Anten bağlı değilken cihaza enerji verildi! RF çıkış gücü -12 dB düştü. "Tezgâhı Sıfırla" ile yeni kart takabilirsiniz.' });
+      }
+      if (a.rfConnector === 'rpsma') {
+        asmWarns.push({ type: 'err', text: 'RP-SMA Uyumsuzluğu: Wi-Fi tipi RP-SMA konnektörde orta pin boşta kalır (~14 dB RF kaybı!). SMA-Female seçin.' });
+      }
+      if (c.hasExtGps && a.gpsWiring === 'straight') {
+        asmWarns.push({ type: 'err', text: 'UART Hatası: TX→TX düz bağlantıda GPS veri gönderemez! Çapraz (TX↔RX) bağlayın.' });
+      }
+      if (a.polarityMode === 'blind') {
+        asmWarns.push({ type: 'warn', text: 'Polarite Doğrulanmadı: Multimetre kontrolü atlandı; ters JST pin riski nedeniyle puan cezası uygulanır.' });
+      }
+      document.getElementById('asmWarnings').innerHTML = asmWarns.map(w =>
+        `<div class="alert-box ${w.type === 'err' ? 'alert-err' : 'alert-warn'}">${w.type === 'err' ? '⛔' : '⚠️'} <div>${w.text}</div></div>`
+      ).join('');
+
+      // 4. Sağ Panel: 4 Sıralı Adım Kartı
+      const stepsEl = document.getElementById('asmStepsContainer');
+      const mountLabel = e.mcu && e.mcu.mountType === 'wisblock'
+        ? 'WisBlock Base Board’a vidala (lehimsiz)'
+        : 'Pin header lehimle & kasaya sabitle';
+
+      stepsEl.innerHTML = `
+        <!-- ADIM 1 -->
+        <div class="asm-card ${c.step1Done ? 'done' : ''}">
+          <div class="asm-head">
+            <div class="asm-title">1. Kasa & Kart Mekanik Montajı</div>
+            <span class="asm-badge ${c.step1Done ? 'ok' : ''}">${c.step1Done ? 'TAMAM ✓' : 'ADIM 1'}</span>
+          </div>
+          <div class="asm-desc">${e.mcu ? e.mcu.name : ''} kartını ${e.case ? e.case.name : ''} içine yerleştirin.</div>
+          <div class="asm-controls">
+            <button type="button" class="choice-btn ${c.step1Done ? 'selected-ok' : ''}" id="asmBtnMount">
+              ${c.step1Done ? '✓ ' : '🔩 '}${mountLabel}
+            </button>
+            ${c.isSealedCase ? `
+              <label class="check-toggle">
+                <input type="checkbox" id="asmChkDesiccant" ${a.desiccant ? 'checked' : ''} />
+                Silika Jel + Nefes Alan Vent Ekle (Yoğuşma Koruması)
+              </label>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- ADIM 2 -->
+        <div class="asm-card ${c.step2Done ? (a.gpsWiring === 'straight' ? 'danger' : 'done') : ''}">
+          <div class="asm-head">
+            <div class="asm-title">2. Çevre Birimleri (I2C Ekran & UART GPS)</div>
+            <span class="asm-badge ${c.step2Done ? (a.gpsWiring === 'straight' ? 'err' : 'ok') : ''}">
+              ${c.step2Done ? (a.gpsWiring === 'straight' ? 'UART HATA ⚠' : 'TAMAM ✓') : 'ADIM 2'}
+            </span>
+          </div>
+          <div class="asm-desc">
+            ${(!c.hasScreen && !c.hasExtGps)
+              ? 'Harici ekran veya GPS seçilmedi; bu adım otomatik hazır.'
+              : 'Seçili çevre birimlerini doğru veri hatlarına bağlayın.'}
+          </div>
+          <div class="asm-controls">
+            ${c.hasScreen ? `
+              <button type="button" class="choice-btn ${a.i2cConnected ? 'selected-ok' : ''}" id="asmBtnI2c">
+                ${a.i2cConnected ? '✓ I2C (3.3V/GND/SDA/SCL) Bağlı' : '🔌 Ekran I2C Hattını Bağla'}
+              </button>
+            ` : ''}
+            ${c.hasExtGps ? `
+              <button type="button" class="choice-btn ${a.gpsWiring === 'cross' ? 'selected-ok' : ''}" id="asmBtnGpsCross">
+                🔀 GPS UART: TX ↔ RX (Çapraz)
+              </button>
+              <button type="button" class="choice-btn ${a.gpsWiring === 'straight' ? 'selected-bad' : ''}" id="asmBtnGpsStraight">
+                ➡️ GPS UART: TX → TX (Düz)
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- ADIM 3 -->
+        <div class="asm-card ${a.rfConnector === 'sma' ? 'done' : a.rfConnector === 'rpsma' ? 'danger' : ''}">
+          <div class="asm-head">
+            <div class="asm-title">3. RF Hattı (U.FL Pigtail → Anten) — GÜÇTEN ÖNCE!</div>
+            <span class="asm-badge ${a.rfConnector === 'sma' ? 'ok' : a.rfConnector === 'rpsma' ? 'err' : ''}">
+              ${a.rfConnector === 'sma' ? 'RF HAZIR ✓' : a.rfConnector === 'rpsma' ? 'PIN HATA ⚠' : 'KRİTİK'}
+            </span>
+          </div>
+          <div class="asm-desc">LoRa kartının U.FL soketinden dış antene doğru bulkhead konnektörünü takın.</div>
+          <div class="asm-controls">
+            <button type="button" class="choice-btn ${a.rfConnector === 'sma' ? 'selected-ok' : ''}" id="asmBtnSma">
+              📡 U.FL → SMA-Female + Anten Tak
+            </button>
+            <button type="button" class="choice-btn ${a.rfConnector === 'rpsma' ? 'selected-bad' : ''}" id="asmBtnRpSma">
+              ⚠️ RP-SMA (Wi-Fi Adaptörü) Tak
+            </button>
+            <label class="check-toggle">
+              <input type="checkbox" id="asmChkButyl" ${a.butylTape ? 'checked' : ''} />
+              Konnektöre Bütil Su Yalıtım Bandı Sar
+            </label>
+          </div>
+          <div class="asm-controls">
+            <span style="font-size:0.74rem; color:var(--muted);">Koaksiyel Kablo:</span>
+            <button type="button" class="choice-btn ${a.coaxCable === 'pigtail' ? 'selected-ok' : ''}" id="asmBtnCoaxPigtail">0.2m Pigtail (-0.5 dB)</button>
+            <button type="button" class="choice-btn ${a.coaxCable === 'rg58' ? 'selected-bad' : ''}" id="asmBtnCoaxRg58">5m RG58 (-3.2 dB • +120₺)</button>
+            <button type="button" class="choice-btn ${a.coaxCable === 'lmr400' ? 'selected-ok' : ''}" id="asmBtnCoaxLmr">5m LMR-400 (-0.9 dB • +450₺)</button>
+          </div>
+        </div>
+
+        <!-- ADIM 4 -->
+        <div class="asm-card ${a.smokeTested ? (a.paDamaged ? 'danger' : 'done') : ''}">
+          <div class="asm-head">
+            <div class="asm-title">4. Güç Bağlantısı, JST Polarite & Smoke Test</div>
+            <span class="asm-badge ${a.smokeTested ? (a.paDamaged ? 'err' : 'ok') : ''}">
+              ${a.smokeTested ? (a.paDamaged ? 'PA HASARLI' : 'ENERJİ OK ✓') : 'SON ADIM'}
+            </span>
+          </div>
+          <div class="asm-desc">
+            ${c.isBattery
+              ? 'JST konnektörlerde + / - pin yönü markaya göre değişebilir! Enerji vermeden önce polariteyi doğrulayın.'
+              : 'USB 5V sabit güç bağlantısını yapıp ilk açılış (Smoke Test) kontrolünü başlatın.'}
+          </div>
+          <div class="asm-controls">
+            ${c.isBattery ? `
+              <button type="button" class="choice-btn ${a.polarityMode === 'checked' ? 'selected-ok' : ''}" id="asmBtnPolCheck">
+                🧪 Multimetre ile JST (+/-) Doğrula
+              </button>
+              <button type="button" class="choice-btn ${a.polarityMode === 'blind' ? 'selected-bad' : ''}" id="asmBtnPolBlind">
+                ⚡ Kontrol Etmeden Direkt Tak
+              </button>
+            ` : ''}
+            ${c.isLifepo4 ? `
+              <label class="check-toggle">
+                <input type="checkbox" id="asmChkMppt" ${a.mpptInstalled ? 'checked' : ''} />
+                LiFePO4 3.65V Solar MPPT Regülatör Bağla
+              </label>
+            ` : ''}
+          </div>
+          <div class="asm-controls" style="margin-top:4px;">
+            <button type="button" class="${c.step3Done ? 'btn-primary' : 'btn-danger'} btn-sm" id="asmBtnSmokeTest"
+              ${(!c.step1Done || (c.isBattery && !a.polarityMode)) ? 'disabled' : ''}>
+              ${c.step3Done ? '⚡ İlk Enerjiyi Ver (Smoke Test)' : '🔥 Antensiz Enerji Ver (PA Yanma Riski!)'}
+            </button>
+            ${a.paDamaged ? '<button type="button" class="btn-secondary btn-sm" id="asmBtnResetBench">🔧 Yeni Kartla Tezgâhı Sıfırla</button>' : ''}
+          </div>
+        </div>
+      `;
+
+      // Adım Dinleyicilerini Bağla
+      const bind = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+
+      bind('asmBtnMount', 'click', () => {
+        state.assembly.boardMounted = true;
+        playSolderSound();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmChkDesiccant', 'change', ev => {
+        state.assembly.desiccant = ev.target.checked;
+        playClickSnap();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnI2c', 'click', () => {
+        state.assembly.i2cConnected = true;
+        playClickSnap();
+        renderAssemblyStage();
+      });
+
+      bind('asmBtnGpsCross', 'click', () => {
+        state.assembly.gpsWiring = 'cross';
+        playClickSnap();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnGpsStraight', 'click', () => {
+        state.assembly.gpsWiring = 'straight';
+        playErrorSound();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnSma', 'click', () => {
+        state.assembly.rfConnector = 'sma';
+        playClickSnap();
+        invalidateFlash('RF konnektör güncellendi — tekrar flashlayın');
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnRpSma', 'click', () => {
+        state.assembly.rfConnector = 'rpsma';
+        playErrorSound();
+        invalidateFlash('RF konnektör değişti — tekrar flashlayın');
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmChkButyl', 'change', ev => {
+        state.assembly.butylTape = ev.target.checked;
+        playClickSnap();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnCoaxPigtail', 'click', () => {
+        state.assembly.coaxCable = 'pigtail';
+        playClickSnap();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnCoaxRg58', 'click', () => {
+        state.assembly.coaxCable = 'rg58';
+        playErrorSound();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnCoaxLmr', 'click', () => {
+        state.assembly.coaxCable = 'lmr400';
+        playClickSnap();
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnPolCheck', 'click', () => {
+        state.assembly.polarityMode = 'checked';
+        playClickSnap();
+        renderAssemblyStage();
+      });
+
+      bind('asmBtnPolBlind', 'click', () => {
+        state.assembly.polarityMode = 'blind';
+        playErrorSound();
+        renderAssemblyStage();
+      });
+
+      bind('asmChkMppt', 'change', ev => {
+        state.assembly.mpptInstalled = ev.target.checked;
+        playClickSnap();
+        renderAssemblyStage();
+      });
+
+      bind('asmBtnSmokeTest', 'click', () => {
+        state.assembly.smokeTested = true;
+        if (!state.assembly.rfConnector) {
+          state.assembly.paDamaged = true;
+          playZapSound();
+        } else {
+          playSuccessSound();
+        }
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      bind('asmBtnResetBench', 'click', () => {
+        resetAssembly('Yeni kart takıldı — montajı tamamlayın');
+        playTone(460, 0.08, 'sine', 0.06);
+        renderAssemblyStage();
+        updateStatsUI();
+      });
+
+      renderNanoVNA(false);
+    }
+
+    // --- NANOVNA-H4 SWR ÖLÇERİ (800–950 MHz) ---
+    function getVnaMetrics() {
+      const e = state.equipped;
+      const a = state.assembly;
+      if (!a.rfConnector || !e.antenna) {
+        return { swr: 99, rlDb: 0, centerMhz: 868, q: 1, status: 'AÇIK DEVRE (Anten Yok!)', color: '#ef4444' };
+      }
+      if (a.rfConnector === 'rpsma') {
+        return { swr: 6.8, rlDb: -2.6, centerMhz: 935, q: 0.25, status: 'KRİTİK: RP-SMA Pin Temassız!', color: '#ef4444' };
+      }
+      if (e.antenna.freq === '433') {
+        return { swr: 5.4, rlDb: -3.3, centerMhz: 790, q: 0.35, status: 'TEHLİKE: 433 MHz Bant Dışı!', color: '#ef4444' };
+      }
+      if (e.antenna.id === 'ant_58' || e.antenna.id === 'ant_80') {
+        return { swr: 1.18, rlDb: -21.7, centerMhz: 868.5, q: 1.0, status: 'MÜKEMMEL (868 MHz Rezonans ✓)', color: '#22c55e' };
+      }
+      if (e.antenna.id === 'ant_30') {
+        return { swr: 1.35, rlDb: -16.5, centerMhz: 869.5, q: 0.88, status: 'İYİ (868 MHz Uyumlu ✓)', color: '#22c55e' };
+      }
+      return { swr: 1.65, rlDb: -12.2, centerMhz: 873, q: 0.72, status: 'KABUL EDİLEBİLİR (Dar Bant)', color: '#38bdf8' };
+    }
+
+    function renderNanoVNA(withBeep = false) {
+      const wrap = document.getElementById('vnaSvgWrap');
+      if (!wrap) return;
+      const m = getVnaMetrics();
+      const readout = document.getElementById('vnaReadout');
+      const sub = document.getElementById('vnaSubText');
+
+      readout.textContent = m.swr > 20 ? 'SWR: ∞' : `SWR: ${m.swr.toFixed(2)}:1`;
+      readout.style.color = m.color;
+      sub.textContent = `M1: 868 MHz • RL: ${m.rlDb.toFixed(1)} dB • ${m.status}`;
+
+      if (withBeep) {
+        playTone(m.swr <= 2.0 ? 880 : 240, 0.08, 'sine', 0.06);
+        setTimeout(() => playTone(m.swr <= 2.0 ? 1140 : 190, 0.1, 'sine', 0.05), 75);
+      }
+
+      // SVG 360x104 grafik (800 MHz -> 950 MHz, SWR 1.0 -> 5.5)
+      const W = 360, H = 104, padL = 26, padR = 10, padT = 10, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const swrToY = v => {
+        const clamped = Math.max(1.0, Math.min(5.5, v));
+        return padT + plotH - ((clamped - 1.0) / 4.5) * plotH;
+      };
+      const freqToX = f => padL + ((f - 800) / 150) * plotW;
+
+      let pts = [];
+      for (let i = 0; i <= 60; i++) {
+        const f = 800 + (150 * i) / 60;
+        let swrVal;
+        if (m.swr > 20) {
+          swrVal = 5.35;
+        } else {
+          const dist = (f - m.centerMhz) / (22 / m.q);
+          const dip = (5.2 - m.swr) / (1 + dist * dist);
+          swrVal = 5.2 - dip;
+        }
+        pts.push(`${freqToX(f).toFixed(1)},${swrToY(swrVal).toFixed(1)}`);
+      }
+
+      const x868 = freqToX(868);
+      const y868 = swrToY(m.swr);
+      const y20 = swrToY(2.0);
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+          <!-- Güvenli SWR <= 2.0 bölgesi -->
+          <rect x="${padL}" y="${y20}" width="${plotW}" height="${padT + plotH - y20}" fill="rgba(34,197,94,0.08)" />
+          <!-- Yatay SWR ızgarası -->
+          ${[1, 2, 3, 4, 5].map(v => {
+            const y = swrToY(v);
+            return `
+              <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 2 ? 'rgba(34,197,94,0.35)' : 'rgba(51,65,85,0.45)'}" stroke-width="1" stroke-dasharray="${v === 2 ? '3 3' : 'none'}" />
+              <text x="${padL - 4}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="8" font-family="ui-monospace, monospace">${v}.0</text>
+            `;
+          }).join('')}
+          <!-- Dikey frekans ızgarası -->
+          ${[800, 868, 915, 950].map(f => {
+            const x = freqToX(f);
+            return `
+              <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${f === 868 ? 'rgba(56,189,248,0.45)' : 'rgba(51,65,85,0.35)'}" stroke-width="1" />
+              <text x="${x}" y="${H - 4}" text-anchor="middle" fill="${f === 868 ? '#38bdf8' : '#64748b'}" font-size="8" font-family="ui-monospace, monospace">${f}</text>
+            `;
+          }).join('')}
+          <!-- SWR Eğrisi -->
+          <polyline fill="none" stroke="${m.color}" stroke-width="2.2" points="${pts.join(' ')}" />
+          <!-- 868 MHz Marker -->
+          <circle cx="${x868}" cy="${y868}" r="4" fill="${m.color}" stroke="#0f172a" stroke-width="1.5" />
+          <text x="${x868 + 6}" y="${Math.max(18, y868 - 4)}" fill="${m.color}" font-size="8.5" font-weight="700" font-family="ui-monospace, monospace">▼ 868</text>
+        </svg>
+      `;
+    }
+
+    // --- AŞAMA GEÇİŞLERİ (1: 1A, 2: 1B, 3: 2 Config, 4: 3 Saha Testi) ---
+    function goToStage(num) {
+      if (state.stage === 3 && num !== 3 && state.flashTimers.length > 0) {
+        cancelFlash(true);
+      }
+      if (state.stage === 4 && num !== 4) {
+        cancelFieldAnimation();
+      }
+
+      state.stage = num;
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById(`stage-${num}`).classList.add('active');
+
+      for (let i = 1; i <= 4; i++) {
+        const pill = document.getElementById(`pill-${i}`);
+        pill.className = 'step-pill';
+        if (i === num) pill.classList.add('active');
+        else if (i < num) pill.classList.add('done');
+      }
+
+      if (num === 2) renderAssemblyStage();
+      if (num === 3) updateCfgWarnings(false);
+      if (num === 4) {
+        const m = getMission();
+        if (m.scenarioIndex !== null) state.scenarioIndex = m.scenarioIndex;
+        resetFieldTestUI();
+        resizeCanvas();
+        updateScenarioUI();
+        drawField(0, false);
+      }
+    }
+
+    // --- AŞAMA 2 (STAGE-3): FIRMWARE & CONFIG ---
+    function generatePsk(invalidate = true) {
+      const bytes = new Uint8Array(32);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      const key = btoa(bin);
+      state.config.psk = key;
+      document.getElementById('cfgPsk').value = key;
+      if (invalidate && state.flashed) invalidateFlash('PSK değişti — tekrar flashlayın');
+      if (invalidate) playTone(660, 0.05, 'sine', 0.06);
+    }
+
+    function updateCliBox() {
+      const box = document.getElementById('cliCommandBox');
+      if (!box) return;
+      const c = state.config;
+      const rf = PRESET_RF[c.preset] || PRESET_RF.LongFast;
+      const posSec = c.gpsInterval === 'fast' ? 30 : 900;
+      const btFlag = c.disableBtWifi ? ' --set bluetooth.enabled false --set network.wifi_enabled false' : '';
+      box.textContent =
+        `meshtastic --set lora.region ${c.region} --set lora.modem_preset ${rf.cliName} ` +
+        `--set lora.hop_limit ${c.hopLimit} --set device.role ${c.role} ` +
+        `--set position.position_broadcast_secs ${posSec}${btFlag} ` +
+        `--ch-set name "${c.channel}" --ch-set psk "base64:${c.psk}"`;
+    }
+
+    function updateCfgWarnings(shouldInvalidate = true) {
+      const reg = document.getElementById('cfgRegion').value;
+      const preset = document.getElementById('cfgPreset').value;
+      const role = document.getElementById('cfgRole').value;
+      const hopLimit = parseInt(document.getElementById('cfgHopLimit').value, 10) || 3;
+      const gpsInterval = document.getElementById('cfgGpsInterval').value;
+      const disableBtWifi = document.getElementById('cfgDisableBtWifi').checked;
+      const channel = document.getElementById('cfgChannel').value.trim() || 'TR_Acil_Mesh';
+
+      const changed =
+        state.config.region !== reg ||
+        state.config.preset !== preset ||
+        state.config.role !== role ||
+        state.config.hopLimit !== hopLimit ||
+        state.config.gpsInterval !== gpsInterval ||
+        state.config.disableBtWifi !== disableBtWifi ||
+        state.config.channel !== channel;
+
+      state.config.region = reg;
+      state.config.preset = preset;
+      state.config.role = role;
+      state.config.hopLimit = hopLimit;
+      state.config.gpsInterval = gpsInterval;
+      state.config.disableBtWifi = disableBtWifi;
+      state.config.channel = channel;
+
+      if (shouldInvalidate && changed && (state.flashed || state.flashTimers.length > 0)) {
+        invalidateFlash('Ayarlar değişti — tekrar flashlayın');
+      }
+
+      const m = getMission();
+      const s = calcStats();
+      const warns = [];
+      if (reg !== 'EU_868') {
+        warns.push({ type: 'err', text: `Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.` });
+      }
+      if (state.equipped.antenna && state.equipped.antenna.freq === '433') {
+        warns.push({ type: 'err', text: `Donanım/Yazılım Uyumsuzluğu: Takılı anten 433 MHz ama bölge ${reg} seçili!` });
+      }
+      if (state.assembly.paDamaged) {
+        warns.push({ type: 'err', text: 'Tezgâhta antensiz güç verildiği için PA katı hasarlı (-12 dB)! Tezgâha dönüp kartı yenileyebilirsiniz.' });
+      }
+      if (s.dutyCyclePct > 10.0) {
+        warns.push({ type: 'err', text: `EU_868 %10 Duty Cycle Aşıldı (${s.dutyCyclePct}%): Uzun hava süresi (ToA) veya sık GPS yayını nedeniyle cihaz TX kısıtlamasına girer!` });
+      }
+      if (hopLimit === 1) {
+        warns.push({ type: 'warn', text: 'Hop Limit = 1: Mesajlar röleden (2. hop) alıcıya aktarılamaz! En az 2–3 önerilir.' });
+      } else if (hopLimit >= 5) {
+        warns.push({ type: 'warn', text: `Yüksek Hop Limit (${hopLimit}): Ağda gereksiz paket tekrarı ve kanal tıkanıklığı (ChUtil ${s.chUtilPct}%) oluşturur.` });
+      }
+      if (preset === 'ShortTurbo') {
+        warns.push({ type: 'warn', text: 'ShortTurbo (-118 dBm hassasiyet) yüksek hız sunar ancak menzili ciddi oranda düşürür.' });
+      }
+      if (role === 'ROUTER' && !m.allowRouterRole) {
+        warns.push({ type: 'warn', text: 'ROUTER rolü yalnızca yüksek tepe/çatı solar röle istasyonlarında kullanılmalıdır.' });
+      }
+
+      document.getElementById('cfgWarnings').innerHTML = warns.map(w =>
+        `<div class="alert-box ${w.type === 'err' ? 'alert-err' : 'alert-warn'}">${w.type === 'err' ? '⛔' : '⚠️'} <div>${w.text}</div></div>`
+      ).join('');
+      updateStatsUI();
+    }
+
+    function flashFirmware() {
+      if (!state.equipped.mcu) return;
+      cancelFlash(false);
+      updateCfgWarnings(false);
+
+      const btn = document.getElementById('flashBtn');
+      const nextBtn = document.getElementById('toStage4Btn');
+      const con = document.getElementById('serialConsole');
+      const bar = document.getElementById('flashProgress');
+      const status = document.getElementById('flashStatusText');
+
+      btn.disabled = true;
+      nextBtn.disabled = true;
+      bar.style.width = '0%';
+      con.textContent = '';
+      status.textContent = 'Flashlanıyor...';
+
+      const mcuName = state.equipped.mcu.name;
+      const rf = PRESET_RF[state.config.preset];
+      const lines = [
+        { p: 15, t: '[OK] Seri port açıldı: /dev/ttyACM0 @ 115200 baud' },
+        { p: 32, t: `[OK] Hedef MCU algılandı: ${mcuName} (${state.equipped.mcu.txDbm} dBm)` },
+        { p: 52, t: '[OK] Meshtastic firmware yazılıyor... (0x10000)' },
+        { p: 72, t: `[OK] Region=${state.config.region} • Preset=${state.config.preset} (${rf.label})` },
+        { p: 84, t: `[OK] DeviceRole=${state.config.role} • Hassasiyet=${rf.sensDbm} dBm` },
+        { p: 94, t: `[OK] Channel "${state.config.channel}" & AES-256 PSK kaydedildi` },
+        { p: 100, t: '[BAŞARILI] Cihaz yeniden başlatıldı. Saha testine hazır!' }
+      ];
+
+      lines.forEach((step, idx) => {
+        const timerId = setTimeout(() => {
+          bar.style.width = step.p + '%';
+          con.textContent += step.t + '\n';
+          con.scrollTop = con.scrollHeight;
+          playTone(420 + idx * 55, 0.05, 'square', 0.04);
+
+          if (idx === lines.length - 1) {
+            state.flashTimers = [];
+            state.flashed = true;
+            status.textContent = 'Tamamlandı ✓';
+            btn.disabled = false;
+            nextBtn.disabled = false;
+            playSuccessSound();
+          }
+        }, (idx + 1) * 300);
+        state.flashTimers.push(timerId);
+      });
+    }
+
+    // --- AŞAMA 3 (STAGE-4): İNTERAKTİF 2D HARİTA, AGL, FRESNEL & YAGİ ---
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = Math.max(300, Math.floor(rect.width));
+      const cssH = Math.max(280, Math.floor(rect.height));
+
+      state.canvasLogicalWidth = cssW;
+      state.canvasLogicalHeight = cssH;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.stage === 4) {
+        resizeCanvas();
+        drawField(0, false);
+      }
+    });
+
+    function sampleTerrain(profile, tNorm) {
+      const clamped = Math.max(0, Math.min(1, tNorm));
+      const scaled = clamped * (profile.length - 1);
+      const i0 = Math.floor(scaled);
+      const i1 = Math.min(profile.length - 1, i0 + 1);
+      const frac = scaled - i0;
+      return profile[i0] + (profile[i1] - profile[i0]) * frac;
+    }
+
+    function calcFieldGeometry() {
+      const sc = SCENARIOS[state.scenarioIndex];
+      const f = state.field;
+      const isYagi = Boolean(state.equipped.antenna && state.equipped.antenna.id === 'ant_80');
+
+      // Harita üzerindeki göreli mesafe (Röle = 0.50, 0.34; Alıcı = 0.86, 0.68)
+      const baseDx = 0.50 - 0.14;
+      const baseDy = 0.34 - 0.72;
+      const baseNormDist = Math.hypot(baseDx, baseDy);
+
+      const curDx = 0.50 - f.playerNormX;
+      const curDy = 0.34 - f.playerNormY;
+      const curNormDist = Math.hypot(curDx, curDy);
+
+      const leg1Km = Math.max(0.6, sc.distanceKm * 0.52 * (curNormDist / baseNormDist));
+      const leg2Km = sc.distanceKm * 0.48;
+      const totalKm = leg1Km + leg2Km;
+
+      // Gerçekçi 1. Fresnel Bölgesi ve Kırınım (Knife-Edge) Hesabı
+      // Arazi yüksekliğini 0..80 metre ölçeğinde, röleyi +12m kulede, oyuncuyu mastHeightM (1.5..20m) yüksekliğinde modelliyoruz
+      const maxElevM = sc.weather === 'valley' ? 110 : sc.weather === 'urban' ? 55 : 70;
+      const tStart = Math.max(0, Math.min(0.42, (f.playerNormX - 0.06) / 0.88));
+      const tMid = 0.50;
+      const hStartM = sampleTerrain(sc.terrainProfile, tStart) * maxElevM + f.mastHeightM;
+      const hMidM = sampleTerrain(sc.terrainProfile, tMid) * maxElevM + 12.0;
+
+      // 868 MHz (0.868 GHz) orta nokta 1. Fresnel yarıçapı (metre): r1 = 17.32 * sqrt(d1*d2 / (f_GHz * D))
+      const f1MaxM = 17.32 * Math.sqrt((leg1Km * 0.25) / 0.868);
+
+      let minClearancePct = 100;
+      let worstT = 0.5;
+      for (let i = 1; i < 20; i++) {
+        const frac = i / 20;
+        const t = tStart + (tMid - tStart) * frac;
+        const terrainM = sampleTerrain(sc.terrainProfile, t) * maxElevM;
+        const losM = hStartM + (hMidM - hStartM) * frac;
+        const localF1M = Math.max(2, f1MaxM * Math.sqrt(4 * frac * (1 - frac)));
+        const clearancePct = ((losM - terrainM) / localF1M) * 100;
+        if (clearancePct < minClearancePct) {
+          minClearancePct = clearancePct;
+          worstT = t;
+        }
+      }
+
+      let diffractionDb = 0;
+      if (minClearancePct >= 60) {
+        diffractionDb = 0;
+      } else if (minClearancePct >= 0) {
+        diffractionDb = ((60 - minClearancePct) / 60) * 6.0;
+      } else {
+        diffractionDb = 6.0 + Math.min(18.0, Math.abs(minClearancePct) * 0.18);
+      }
+
+      // Yagi yönlü anten azimut hesabı (0° = Kuzey/Yukarı, 90° = Doğu/Sağ)
+      const bearingRad = Math.atan2(curDx, -curDy); // x=Doğu, -y=Kuzey
+      const targetBearingDeg = (Math.round((bearingRad * 180) / Math.PI) + 360) % 360;
+      let yagiDeltaDeg = 0;
+      let yagiLossDb = 0;
+      if (isYagi) {
+        let diff = Math.abs(f.yagiAzimuthDeg - targetBearingDeg);
+        if (diff > 180) diff = 360 - diff;
+        yagiDeltaDeg = Math.round(diff);
+        if (yagiDeltaDeg > 15) {
+          yagiLossDb = Math.min(16.0, ((yagiDeltaDeg - 15) / 65) * 16.0);
+        }
+      }
+
+      return {
+        leg1Km,
+        leg2Km,
+        totalKm,
+        tStart,
+        hStartM,
+        hMidM,
+        maxElevM,
+        minClearancePct: Math.round(minClearancePct),
+        worstT,
+        diffractionDb: Number(diffractionDb.toFixed(1)),
+        isYagi,
+        targetBearingDeg,
+        yagiDeltaDeg,
+        yagiLossDb: Number(yagiLossDb.toFixed(1))
+      };
+    }
+
+    function updateFieldControlsUI() {
+      const g = calcFieldGeometry();
+      const season = SEASONS[state.field.season] || SEASONS.mild;
+      document.getElementById('seasonLabel').textContent = season.name;
+
+      const agl = state.field.mastHeightM;
+      const aglTag = agl <= 2.5 ? 'El / Masa' : agl <= 7 ? 'Balkon' : agl <= 14 ? 'Çatı Direği' : 'Yüksek Kule';
+      document.getElementById('aglValueLabel').textContent = `${agl.toFixed(1)} m (${aglTag})`;
+      document.getElementById('scenarioDistTag').textContent = `Mesafe: ${g.totalKm.toFixed(1)} km`;
+
+      const yagiGroup = document.getElementById('yagiControlGroup');
+      if (g.isYagi) {
+        yagiGroup.style.display = 'flex';
+        const alignTxt = g.yagiLossDb === 0 ? 'Hizalı ✓' : `-${g.yagiLossDb} dB`;
+        document.getElementById('yagiAngleLabel').textContent = `${state.field.yagiAzimuthDeg}° (Röle: ${g.targetBearingDeg}° • ${alignTxt})`;
+      } else {
+        yagiGroup.style.display = 'none';
+      }
+
+      const fLabel = document.getElementById('fresnelClearLabel');
+      const fSub = document.getElementById('fresnelSubLabel');
+      if (g.minClearancePct >= 60) {
+        fLabel.textContent = `${g.minClearancePct}% Temiz ✓`;
+        fLabel.style.color = 'var(--green)';
+        fSub.textContent = 'Fresnel kırınım kaybı: 0.0 dB (Haritada sürükleyebilirsin)';
+      } else if (g.minClearancePct >= 0) {
+        fLabel.textContent = `${g.minClearancePct}% Kısmi ⚠`;
+        fLabel.style.color = 'var(--yellow)';
+        fSub.textContent = `Fresnel kaybı: -${g.diffractionDb} dB • Direği yükseltin veya konumu değiştirin`;
+      } else {
+        fLabel.textContent = `ENGELLİ (${g.minClearancePct}%)`;
+        fLabel.style.color = 'var(--red)';
+        fSub.textContent = `Kırınım kaybı: -${g.diffractionDb} dB • Görüş hattı kesiliyor!`;
+      }
+
+      render72hChart();
+    }
+
+    // --- 72 SAATLİK PİL & SOLAR SİMÜLASYONU (KIŞ / YAZ / GECE) ---
+    function simulate72Hours() {
+      const s = calcStats();
+      const e = state.equipped;
+      const sc = SCENARIOS[state.scenarioIndex];
+      const season = SEASONS[state.field.season] || SEASONS.mild;
+
+      if (!e.power || e.power.usb || s.powerMa <= 0) {
+        return { points: Array(73).fill(0), deadHour: 0, endPct: 0, usb: Boolean(e.power && e.power.usb), coldChargeHazard: false };
+      }
+
+      const tempFactor = e.power.isLifepo4 ? season.lifepo4Factor : season.liionFactor;
+      const maxWh = ((e.power.mah * e.power.voltage) / 1000) * 0.85 * tempFactor;
+      const drainPerHourWh = s.dailyWh / 24;
+      const hasSun = sc.id !== 'night' && e.power.solarWhDay > 0;
+      const dailySolarWh = hasSun ? s.seasonalSolarWh : 0;
+      const coldChargeHazard = season.tempC < 0 && hasSun && !e.power.isLifepo4;
+
+      // 0..72 saat simülasyonu (gündüz penceresi 08:00 - 16:00 arası sinüs dalgası)
+      let curWh = maxWh;
+      let deadHour = null;
+      const points = [100];
+
+      for (let h = 1; h <= 72; h++) {
+        const hourOfDay = h % 24;
+        let solarIn = 0;
+        if (dailySolarWh > 0 && hourOfDay >= 8 && hourOfDay <= 16) {
+          const sunShape = Math.sin(((hourOfDay - 8) / 8) * Math.PI);
+          solarIn = (dailySolarWh / 5.1) * sunShape;
+        }
+        curWh = Math.max(0, Math.min(maxWh, curWh - drainPerHourWh + solarIn));
+        const pct = (curWh / maxWh) * 100;
+        points.push(pct);
+        if (curWh <= 0 && deadHour === null) deadHour = h;
+      }
+
+      return { points, deadHour, endPct: Math.round(points[72]), usb: false, coldChargeHazard };
+    }
+
+    function render72hChart() {
+      const wrap = document.getElementById('chart72SvgWrap');
+      if (!wrap) return;
+      const sim = simulate72Hours();
+      const statusEl = document.getElementById('chart72Status');
+      const subEl = document.getElementById('chart72Sub');
+      const season = SEASONS[state.field.season] || SEASONS.mild;
+
+      if (sim.usb) {
+        statusEl.textContent = 'Priz Bağımlı (0s Yedek)';
+        statusEl.style.color = 'var(--yellow)';
+        subEl.textContent = 'Elektrik kesintisinde düğüm anında kapanır.';
+      } else if (sim.deadHour !== null) {
+        statusEl.textContent = `✕ ${sim.deadHour}. saatte kapandı`;
+        statusEl.style.color = 'var(--red)';
+        subEl.textContent = `${season.name} • 72 saati tamamlayamadı! Daha büyük pil veya nRF52840 seçin.`;
+      } else {
+        statusEl.textContent = `72s sonu: %${sim.endPct} ✓`;
+        statusEl.style.color = sim.endPct >= 50 ? 'var(--green)' : 'var(--yellow)';
+        subEl.textContent = `${season.name} • ${sim.coldChargeHazard ? '⚠ 0°C altında Li-Ion şarj hasarı riski!' : '72 saat kesintisiz çalışma sağlandı.'}`;
+      }
+
+      const W = 340, H = 96, padL = 26, padR = 8, padT = 8, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xOf = hr => padL + (hr / 72) * plotW;
+      const yOf = pct => padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
+
+      // Gece/gündüz şeritleri (3 gün)
+      const dayBands = [0, 1, 2].map(d => {
+        const x1 = xOf(d * 24 + 8);
+        const x2 = xOf(d * 24 + 16);
+        return `<rect x="${x1.toFixed(1)}" y="${padT}" width="${(x2 - x1).toFixed(1)}" height="${plotH}" fill="rgba(245,158,11,0.08)" />`;
+      }).join('');
+
+      const poly = sim.points.map((pct, hr) => `${xOf(hr).toFixed(1)},${yOf(pct).toFixed(1)}`).join(' ');
+      const lineColor = sim.deadHour !== null ? '#ef4444' : sim.endPct >= 50 ? '#22c55e' : '#f59e0b';
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+          ${dayBands}
+          ${[0, 50, 100].map(p => `
+            <line x1="${padL}" y1="${yOf(p)}" x2="${W - padR}" y2="${yOf(p)}" stroke="rgba(51,65,85,0.45)" stroke-width="1" />
+            <text x="${padL - 4}" y="${yOf(p) + 3}" text-anchor="end" fill="#64748b" font-size="7.5" font-family="ui-monospace, monospace">${p}%</text>
+          `).join('')}
+          ${[0, 24, 48, 72].map(hr => `
+            <line x1="${xOf(hr)}" y1="${padT}" x2="${xOf(hr)}" y2="${padT + plotH}" stroke="rgba(51,65,85,0.35)" stroke-width="1" />
+            <text x="${xOf(hr)}" y="${H - 4}" text-anchor="middle" fill="#64748b" font-size="7.5" font-family="ui-monospace, monospace">${hr}s</text>
+          `).join('')}
+          <polyline fill="none" stroke="${lineColor}" stroke-width="2.2" points="${poly}" />
+          ${sim.deadHour !== null && !sim.usb ? `<circle cx="${xOf(sim.deadHour)}" cy="${yOf(0)}" r="4" fill="#ef4444" />` : ''}
+        </svg>
+      `;
+    }
+
+    function updateScenarioUI() {
+      const sc = SCENARIOS[state.scenarioIndex];
+      document.getElementById('scenarioTag').textContent = `Senaryo: ${sc.name}`;
+      document.getElementById('scenarioDesc').textContent = sc.desc;
+      updateFieldControlsUI();
+    }
+
+    function drawField(progress = 0, success = false) {
+      const w = state.canvasLogicalWidth;
+      const h = state.canvasLogicalHeight;
+      const mapH = Math.floor(h * 0.66);
+      const profY = mapH;
+      const profH = h - mapH;
+      const sc = SCENARIOS[state.scenarioIndex];
+      const g = calcFieldGeometry();
+
+      ctx.fillStyle = sc.weather === 'night' ? '#040814' : '#081226';
+      ctx.fillRect(0, 0, w, mapH);
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, mapH); ctx.stroke(); }
+      for (let y = 0; y < mapH; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.14)';
+      ctx.lineWidth = 1.4;
+      for (let i = 1; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.ellipse(w * 0.50, mapH * 0.34, w * 0.085 * i, mapH * 0.085 * i, -0.1, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (sc.weather === 'valley') {
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.16)';
+        for (let i = 1; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.ellipse(w * 0.32, mapH * 0.55, w * 0.05 * i, mapH * 0.09 * i, 0.3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      const nPlayer = { x: w * state.field.playerNormX, y: mapH * state.field.playerNormY, label: `SENİN NODE (${state.field.mastHeightM}m)`, color: '#22c55e' };
+      const nRouter = { x: w * 0.50, y: mapH * 0.34, label: 'RÖLE (TEPE)', color: '#38bdf8' };
+      const nClient = { x: w * 0.86, y: mapH * 0.68, label: 'ALICI (CLIENT)', color: '#f59e0b' };
+
+      // Yagi yönlü ışınım konisi (beamwidth ±25°)
+      if (g.isYagi) {
+        const azRad = ((state.field.yagiAzimuthDeg - 90) * Math.PI) / 180;
+        const coneLen = Math.min(w, mapH) * 0.52;
+        const halfBeam = (25 * Math.PI) / 180;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(nPlayer.x, nPlayer.y);
+        ctx.arc(nPlayer.x, nPlayer.y, coneLen, azRad - halfBeam, azRad + halfBeam);
+        ctx.closePath();
+        ctx.fillStyle = g.yagiLossDb === 0 ? 'rgba(34, 197, 94, 0.16)' : 'rgba(245, 158, 11, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = g.yagiLossDb === 0 ? 'rgba(34, 197, 94, 0.55)' : 'rgba(245, 158, 11, 0.6)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (sc.weather === 'urban') {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.fillRect(w * 0.28, mapH * 0.44, 24, mapH * 0.42);
+        ctx.fillRect(w * 0.32, mapH * 0.52, 20, mapH * 0.34);
+        ctx.fillRect(w * 0.64, mapH * 0.40, 28, mapH * 0.44);
+        ctx.fillRect(w * 0.69, mapH * 0.50, 18, mapH * 0.34);
+      } else if (sc.weather === 'rain') {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 38; i++) {
+          const rx = (i * 47 + progress * 120) % w;
+          const ry = (i * 31 + progress * 220) % mapH;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 11); ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${g.leg1Km.toFixed(1)} km`, (nPlayer.x + nRouter.x) / 2 - 14, (nPlayer.y + nRouter.y) / 2 - 8);
+      ctx.fillText(`${g.leg2Km.toFixed(1)} km`, (nRouter.x + nClient.x) / 2 + 14, (nRouter.y + nClient.y) / 2 - 8);
+
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.65)';
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('N ▲', w - 14, 20);
+      ctx.textAlign = 'left';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(14, 20); ctx.lineTo(64, 20); ctx.stroke();
+      ctx.fillText(`${(g.totalKm / 4).toFixed(1)} km`, 14, 15);
+
+      if (progress > 0) {
+        const maxHop1 = success ? 1 : 0.60;
+        const ring1 = Math.min(maxHop1, progress * 2);
+        const dist1 = Math.hypot(nRouter.x - nPlayer.x, nRouter.y - nPlayer.y);
+        const r1 = ring1 * dist1;
+
+        ctx.strokeStyle = success ? `rgba(34, 197, 94, ${1 - ring1 * 0.65})` : `rgba(239, 68, 68, ${1 - ring1 * 0.7})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(nPlayer.x, nPlayer.y, r1, 0, Math.PI * 2); ctx.stroke();
+
+        const endX = nPlayer.x + (nRouter.x - nPlayer.x) * ring1;
+        const endY = nPlayer.y + (nRouter.y - nPlayer.y) * ring1;
+        ctx.strokeStyle = success ? '#22c55e' : '#ef4444';
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(nPlayer.x, nPlayer.y); ctx.lineTo(endX, endY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (progress <= 0.5 || !success) {
+          ctx.fillStyle = success ? '#86efac' : '#fca5a5';
+          ctx.beginPath(); ctx.arc(endX, endY, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (!success && ring1 >= maxHop1) {
+          ctx.fillStyle = '#ef4444';
+          ctx.font = 'bold 12px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('✕ SİNYAL KOPTU', endX, endY - 12);
+        }
+
+        if (success && progress > 0.5) {
+          const ring2 = (progress - 0.5) * 2;
+          const r2 = ring2 * Math.hypot(nClient.x - nRouter.x, nClient.y - nRouter.y);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${1 - ring2 * 0.65})`;
+          ctx.beginPath(); ctx.arc(nRouter.x, nRouter.y, r2, 0, Math.PI * 2); ctx.stroke();
+
+          const p2x = nRouter.x + (nClient.x - nRouter.x) * ring2;
+          const p2y = nRouter.y + (nClient.y - nRouter.y) * ring2;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.moveTo(nRouter.x, nRouter.y); ctx.lineTo(p2x, p2y); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#bae6fd';
+          ctx.beginPath(); ctx.arc(p2x, p2y, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Düğümler (SENİN NODE sürüklenebilir halka ile)
+      [nPlayer, nRouter, nClient].forEach((n, idx) => {
+        ctx.fillStyle = n.color;
+        ctx.beginPath(); ctx.arc(n.x, n.y, idx === 0 ? 9 : 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = idx === 0 ? 'rgba(34, 197, 94, 0.85)' : 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = idx === 0 ? 2.2 : 2;
+        if (idx === 0) ctx.setLineDash([3, 2]);
+        ctx.beginPath(); ctx.arc(n.x, n.y, idx === 0 ? 15 : 13, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.x, n.y + 28);
+      });
+
+      // Alt Panel: Arazi Kesiti & Dinamik 1. Fresnel Bölgesi
+      ctx.fillStyle = '#050b16';
+      ctx.fillRect(0, profY, w, profH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, profY); ctx.lineTo(w, profY); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`ARAZİ KESİTİ & 1. FRESNEL (AGL: ${state.field.mastHeightM.toFixed(1)}m • Temizlik: ${g.minClearancePct}%)`, 12, profY + 15);
+
+      const padX = 28;
+      const baseBottom = profY + profH - 12;
+      const usableH = profH - 36;
+      const pts = sc.terrainProfile;
+      const plotW = w - padX * 2;
+      const stepX = plotW / (pts.length - 1);
+
+      ctx.beginPath();
+      ctx.moveTo(padX, baseBottom);
+      pts.forEach((v, idx) => ctx.lineTo(padX + idx * stepX, baseBottom - v * usableH * 0.82));
+      ctx.lineTo(padX + plotW, baseBottom);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const mastLiftPx = (state.field.mastHeightM / 20) * (usableH * 0.34);
+      const startGroundY = baseBottom - sampleTerrain(pts, g.tStart) * usableH * 0.82;
+      const midGroundY = baseBottom - pts[5] * usableH * 0.82;
+      const endGroundY = baseBottom - pts[pts.length - 1] * usableH * 0.82;
+
+      const pStart = { x: padX + g.tStart * plotW, y: Math.max(profY + 20, startGroundY - 3 - mastLiftPx) };
+      const pMid   = { x: padX + 0.5 * plotW, y: Math.max(profY + 20, midGroundY - 12) };
+      const pEnd   = { x: padX + plotW, y: Math.max(profY + 20, endGroundY - 6) };
+
+      // Anten direği çizgisi (AGL)
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pStart.x, startGroundY); ctx.lineTo(pStart.x, pStart.y); ctx.stroke();
+
+      const fresnelColor = g.minClearancePct >= 60
+        ? 'rgba(56, 189, 248, 0.18)'
+        : g.minClearancePct >= 0
+          ? 'rgba(245, 158, 11, 0.24)'
+          : 'rgba(239, 68, 68, 0.28)';
+
+      const drawFresnel = (aPt, bPt, activeColor) => {
+        const cx = (aPt.x + bPt.x) / 2;
+        const cy = (aPt.y + bPt.y) / 2;
+        const dist = Math.hypot(bPt.x - aPt.x, bPt.y - aPt.y);
+        const angle = Math.atan2(bPt.y - aPt.y, bPt.x - aPt.x);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.fillStyle = activeColor;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, dist / 2, Math.max(8, Math.min(18, profH * 0.13)), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(241, 245, 249, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(aPt.x, aPt.y); ctx.lineTo(bPt.x, bPt.y); ctx.stroke();
+        ctx.setLineDash([]);
+      };
+
+      drawFresnel(pStart, pMid, fresnelColor);
+      drawFresnel(pMid, pEnd, 'rgba(56, 189, 248, 0.14)');
+
+      // Engel uyarısı işareti (Fresnel kesiliyorsa)
+      if (g.minClearancePct < 60) {
+        const ox = padX + g.worstT * plotW;
+        const oy = baseBottom - sampleTerrain(pts, g.worstT) * usableH * 0.82;
+        ctx.fillStyle = g.minClearancePct < 0 ? '#ef4444' : '#f59e0b';
+        ctx.font = 'bold 9.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('▲ ENGEL', ox, oy + 10);
+      }
+
+      [{ p: pStart, c: '#22c55e' }, { p: pMid, c: '#38bdf8' }, { p: pEnd, c: '#f59e0b' }].forEach(item => {
+        ctx.fillStyle = item.c;
+        ctx.beginPath(); ctx.arc(item.p.x, item.p.y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // Haritada SENİN NODE sürükleme (Pointer Events: Mouse + Touch)
+    function getCanvasPos(ev) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    }
+
+    canvas.addEventListener('pointerdown', ev => {
+      if (state.stage !== 4 || state.animFrame) return;
+      const pos = getCanvasPos(ev);
+      const mapH = Math.floor(state.canvasLogicalHeight * 0.66);
+      const px = state.canvasLogicalWidth * state.field.playerNormX;
+      const py = mapH * state.field.playerNormY;
+      if (Math.hypot(pos.x - px, pos.y - py) <= 26) {
+        state.field.dragging = true;
+        canvas.setPointerCapture(ev.pointerId);
+        canvas.style.cursor = 'grabbing';
+      }
+    });
+
+    canvas.addEventListener('pointermove', ev => {
+      if (state.stage !== 4) return;
+      const pos = getCanvasPos(ev);
+      const mapH = Math.floor(state.canvasLogicalHeight * 0.66);
+      if (state.field.dragging) {
+        state.field.playerNormX = Math.max(0.07, Math.min(0.42, pos.x / state.canvasLogicalWidth));
+        state.field.playerNormY = Math.max(0.16, Math.min(0.86, pos.y / mapH));
+        updateFieldControlsUI();
+        drawField(0, false);
+      } else if (!state.animFrame) {
+        const px = state.canvasLogicalWidth * state.field.playerNormX;
+        const py = mapH * state.field.playerNormY;
+        canvas.style.cursor = Math.hypot(pos.x - px, pos.y - py) <= 26 ? 'grab' : 'default';
+      }
+    });
+
+    const endDrag = () => {
+      if (state.field.dragging) {
+        state.field.dragging = false;
+        canvas.style.cursor = 'default';
+      }
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    function runFieldTest() {
+      const s = calcStats();
+      const sc = SCENARIOS[state.scenarioIndex];
+      const e = state.equipped;
+      const a = state.assembly;
+      const m = getMission();
+      const rf = PRESET_RF[state.config.preset];
+      const g = calcFieldGeometry();
+
+      let score = 100;
+      const notes = [];
+
+      const moistureLossDb = (sc.needIp67 && !a.butylTape) ? 4 : 0;
+      const fsplDb = 91.21 + 20 * Math.log10(Math.max(0.1, g.leg1Km));
+      const totalLossDb = fsplDb + sc.attenDb + moistureLossDb + g.diffractionDb + g.yagiLossDb;
+      const rssi = Math.round(s.eirpDbm + ROUTER_RX_GAIN_DBI - totalLossDb);
+      const linkMarginDb = Number((rssi - rf.sensDbm).toFixed(1));
+      const snr = Number(Math.max(-22, Math.min(12, linkMarginDb * 0.45 - 6)).toFixed(1));
+
+      // Fresnel & Yagi Değerlendirmesi
+      if (g.diffractionDb >= 6) {
+        score -= 14;
+        notes.push({ cls: 'bad', txt: `Fresnel Engeli (${g.minClearancePct}%): Görüş hattı araziye takıldı (-${g.diffractionDb} dB / -14 puan). Direk yüksekliğini artırın!` });
+      } else if (g.diffractionDb > 0) {
+        score -= 5;
+        notes.push({ cls: 'warn', txt: `Kısmi Fresnel Kesintisi (${g.minClearancePct}%): -${g.diffractionDb} dB kırınım kaybı (-5 puan).` });
+      } else {
+        notes.push({ cls: 'good', txt: `1. Fresnel bölgesi %${g.minClearancePct} temiz (AGL ${state.field.mastHeightM.toFixed(1)} m).` });
+      }
+
+      if (g.isYagi) {
+        if (g.yagiLossDb > 0) {
+          const yPen = Math.min(18, Math.round(g.yagiLossDb));
+          score -= yPen;
+          notes.push({ cls: 'bad', txt: `Yagi Hizalama Hatası: Röle ${g.targetBearingDeg}° yönünde, anten ${state.field.yagiAzimuthDeg}°'ye bakıyor (-${g.yagiLossDb} dB / -${yPen} puan).` });
+        } else {
+          notes.push({ cls: 'good', txt: `Yagi yönlü anten röleye (${g.targetBearingDeg}°) tam hizalandı (+8.0 dBi tam kazanç!).` });
+        }
+      }
+
+      // Fiziksel Montaj Değerlendirmesi (1B etkileri)
+      if (a.paDamaged) {
+        score -= 25;
+        notes.push({ cls: 'bad', txt: 'Tezgâh Hatası: Antensiz enerji verildiği için PA katı hasarlı (-12 dB / -25 puan).' });
+      }
+      if (a.rfConnector === 'rpsma') {
+        score -= 20;
+        notes.push({ cls: 'bad', txt: 'Konnektör Hatası: RP-SMA Wi-Fi adaptörü yüzünden orta pin temas etmiyor (-14 dB / -20 puan).' });
+      }
+      if (e.gps && e.gps.id !== 'gps_none' && a.gpsWiring === 'straight') {
+        score -= 10;
+        notes.push({ cls: 'bad', txt: 'UART Hatası: Harici GPS düz (TX→TX) bağlandığı için uydu kilidi alamadı (-10 puan).' });
+      }
+      if (a.polarityMode === 'blind') {
+        score -= 8;
+        notes.push({ cls: 'warn', txt: 'JST pil polaritesi multimetre ile doğrulanmadan takıldı (-8 puan).' });
+      }
+      if (e.power && e.power.isLifepo4 && !a.mpptInstalled) {
+        score -= 10;
+        notes.push({ cls: 'warn', txt: 'LiFePO4 pil için 3.65V Solar MPPT regülatörü bağlanmadı; hücre ömrü riskli (-10 puan).' });
+      }
+      if (sc.needIp67 && !a.butylTape) {
+        score -= 8;
+        notes.push({ cls: 'warn', txt: 'Anten konnektöründe bütil bant yok; yağmurda +4 dB nem kaybı oluştu (-8 puan).' });
+      } else if (sc.needIp67 && a.butylTape) {
+        notes.push({ cls: 'good', txt: 'Bütil bantlı SMA konnektörü yağmurda tam su yalıtımı sağladı.' });
+      }
+      if (sc.needIp67 && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') && !a.desiccant) {
+        score -= 5;
+        notes.push({ cls: 'warn', txt: 'Kapalı kasada silika jel / vent eksik; yoğuşma riski (-5 puan).' });
+      }
+
+      // Bölge kontrolü
+      if (state.config.region !== 'EU_868') {
+        score -= 35;
+        notes.push({ cls: 'bad', txt: `Yanlış bölge (${state.config.region}): Türkiye/EU_868 ağı ile uyumsuz (-35 puan).` });
+      } else {
+        notes.push({ cls: 'good', txt: 'EU_868 bölgesi doğru yapılandırıldı.' });
+      }
+
+      // RF Link Marjı
+      if (s.isBadFreq) {
+        score -= 30;
+        notes.push({ cls: 'bad', txt: '433 MHz anten ile ~18 dB SWR kaybı (-30 puan).' });
+      } else if (linkMarginDb >= 12) {
+        notes.push({ cls: 'good', txt: `Güçlü RF link marjı (+${linkMarginDb} dB) ile temiz sinyal iletimi sağlandı.` });
+      } else if (linkMarginDb >= 2) {
+        score -= 10;
+        notes.push({ cls: 'warn', txt: `Sınırda RF link marjı (+${linkMarginDb} dB) (-10 puan).` });
+      } else {
+        score -= 28;
+        notes.push({ cls: 'bad', txt: `Yetersiz RF link marjı (${linkMarginDb} dB): Sinyal ${sc.distanceKm} km engeli aşamadı (-28 puan).` });
+      }
+
+      // Güç / Pil
+      if (e.power.usb) {
+        score -= 22;
+        notes.push({ cls: 'bad', txt: 'Sabit USB güç kaynağı saha testinde kesintiye açık (-22 puan).' });
+      } else if (sc.needBattery && s.backupDays < 3) {
+        score -= 18;
+        notes.push({ cls: 'warn', txt: `Güneşsiz gün senaryosunda batarya yedeği (${s.backupDays.toFixed(1)} gün) yetersiz (-18 puan).` });
+      } else if (s.solarSustainable) {
+        notes.push({ cls: 'good', txt: `Solar sistem günlük tüketimi (${s.dailyWh.toFixed(2)} Wh) karşılıyor (+${s.backupDays.toFixed(1)} gün yedek)!` });
+      } else if (s.backupDays >= 4) {
+        notes.push({ cls: 'good', txt: `Harika pil ömrü (${s.backupDays.toFixed(1)} gün)!` });
+      }
+
+      // Kasa
+      if (e.case.id === 'case_open') {
+        const pen = sc.needIp67 ? 28 : 15;
+        score -= pen;
+        notes.push({ cls: 'bad', txt: `Kasasız donanım dış ortamda hasar riski taşıdı (-${pen} puan).` });
+      } else if (sc.needIp67 && e.case.id !== 'case_ip67' && e.case.id !== 'case_alu') {
+        score -= 12;
+        notes.push({ cls: 'warn', txt: 'Fırtına senaryosunda IP66/IP67 korumalı kasa önerilir (-12 puan).' });
+      }
+
+      // Rol
+      if (state.config.role === 'ROUTER' && !m.allowRouterRole) {
+        score -= 5;
+        notes.push({ cls: 'warn', txt: 'Taşınabilir düğümde ROUTER rolü ağ trafiğini zorlayabilir (-5 puan).' });
+      } else if (state.config.role === 'ROUTER' && m.allowRouterRole) {
+        notes.push({ cls: 'good', txt: 'Sabit tepe istasyonu için ROUTER rolü doğru seçildi.' });
+      }
+
+      // Airtime / EU_868 Duty Cycle / Hop Limit / Kış 72s Değerlendirmesi
+      const sim72 = simulate72Hours();
+      if (state.config.hopLimit < 2) {
+        score -= 22;
+        notes.push({ cls: 'bad', txt: 'Hop Limit = 1: Paket röleye ulaştı ama 2. hop ile alıcıya aktarılamadı (-22 puan).' });
+      }
+      if (s.dutyCyclePct > 10.0) {
+        score -= 16;
+        notes.push({ cls: 'bad', txt: `EU_868 %10 Duty Cycle Aşıldı (${s.dutyCyclePct}%): Cihaz yasal TX kısıtlamasına girdi (-16 puan).` });
+      } else if (s.chUtilPct > 40) {
+        score -= 8;
+        notes.push({ cls: 'warn', txt: `Yüksek Kanal Doluluğu (ChUtil %${s.chUtilPct}): Yoğun ağda paket çarpışma riski (-8 puan).` });
+      }
+      if (a.coaxCable === 'rg58') {
+        score -= 6;
+        notes.push({ cls: 'warn', txt: '5m RG58 kablo 868 MHz’de -3.2 dB RF gücü kaybettirdi (-6 puan).' });
+      }
+      if (sim72.deadHour !== null && !sim72.usb) {
+        score -= 14;
+        notes.push({ cls: 'bad', txt: `72 Saat Simülasyonu: Pil ${sim72.deadHour}. saatte tükendi (-14 puan).` });
+      } else if (!sim72.usb) {
+        notes.push({ cls: 'good', txt: `72 Saat Simülasyonu: ${SEASONS[state.field.season].name} şartlarında %${sim72.endPct} pil ile tamamlandı.` });
+      }
+      if (sim72.coldChargeHazard) {
+        score -= 10;
+        notes.push({ cls: 'bad', txt: 'Soğuk Hava Şarj Hasarı: -10°C’de standart Li-Ion şarj edildi (LiFePO4 kullanın, -10 puan).' });
+      }
+
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      const success = linkMarginDb >= 0 && !s.isBadFreq && state.config.region === 'EU_868' && state.config.hopLimit >= 2 && score >= 45;
+
+      const missionChecksOk = m.checks.every(ch => ch.test(s, e, state.config, a));
+      const missionPassed = m.id !== 'sandbox' && success && missionChecksOk && score >= (m.minScore || 80);
+
+      playPingSound();
+      cancelFieldAnimation();
+      document.getElementById('pingBtn').disabled = true;
+      const stEl = document.getElementById('tele-status');
+      stEl.textContent = 'İletiliyor...';
+      stEl.className = 'v';
+      document.getElementById('tele-hops').textContent = 'HOP 0 → 1';
+
+      const start = performance.now();
+      const duration = 1750;
+
+      function animate(now) {
+        const p = Math.min(1, (now - start) / duration);
+        drawField(p, success);
+        if (p < 1) {
+          state.animFrame = requestAnimationFrame(animate);
+        } else {
+          state.animFrame = null;
+          document.getElementById('pingBtn').disabled = false;
+          document.getElementById('tele-rssi').textContent = `${rssi} dBm`;
+          document.getElementById('tele-snr').textContent = `${snr > 0 ? '+' : ''}${snr} dB`;
+          document.getElementById('tele-margin').textContent = `${linkMarginDb > 0 ? '+' : ''}${linkMarginDb} dB`;
+          document.getElementById('tele-loss').textContent = `${totalLossDb.toFixed(1)} dB`;
+          document.getElementById('tele-hops').textContent = success ? '2 HOP (Başarılı)' : 'HOP 1 (Koptu)';
+
+          stEl.textContent = success ? 'ACK Alındı ✓' : 'Zaman Aşımı ✗';
+          stEl.className = success ? 'v c-green' : 'v c-red';
+
+          let badge = 'Saha Node Adayı';
+          if (a.paDamaged) badge = '🔥 PA Hasarlı Kart';
+          else if (s.isBadFreq) badge = '⚠ Yanlış Frekans Uyarısı';
+          else if (score >= 92 && success) badge = '🏅 Kusursuz Off-Grid Uzmanı';
+          else if (s.solarSustainable && score >= 80) badge = '☀️ Solar Röle Mühendisi';
+          else if (s.backupDays >= 7 && score >= 75) badge = '🔋 Pil Canavarı';
+          else if (score >= 70 && success) badge = '✅ Başarılı Saha Node’u';
+          else badge = '🔧 Geliştirilmeli';
+
+          const scoreEl = document.getElementById('finalScore');
+          scoreEl.textContent = `${score} / 100`;
+          scoreEl.style.color = score >= 75 ? 'var(--green)' : score >= 50 ? 'var(--yellow)' : 'var(--red)';
+          document.getElementById('finalBadge').textContent = badge;
+
+          const mBanner = document.getElementById('missionResultBanner');
+          if (m.id !== 'sandbox') {
+            mBanner.style.display = 'block';
+            if (missionPassed) {
+              mBanner.className = 'mission-result-banner alert-ok';
+              mBanner.textContent = `🎉 GÖREV TAMAMLANDI: ${m.name} (Min. ${m.minScore} puan ve tüm hedefler sağlandı!)`;
+            } else {
+              mBanner.className = 'mission-result-banner alert-err';
+              mBanner.textContent = `⚠️ GÖREV BAŞARISIZ: Tüm görev hedeflerini ve en az ${m.minScore} puanı karşılayın.`;
+            }
+          } else {
+            mBanner.style.display = 'none';
+          }
+
+          document.getElementById('evalList').innerHTML = notes.map(n => `<li class="${n.cls}">${n.txt}</li>`).join('');
+          if (success) playSuccessSound(); else playErrorSound();
+        }
+      }
+      state.animFrame = requestAnimationFrame(animate);
+    }
+
+    // --- OLAY DİNLEYİCİLERİ ---
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      cancelFlash(true);
+      resetFieldTestUI();
+
+      state.equipped = { mcu: null, antenna: null, power: null, gps: null, screen: null, case: null };
+      state.assembly = createDefaultAssembly();
+      state.selectedCat = 'mcu';
+      state.field = { playerNormX: 0.14, playerNormY: 0.72, mastHeightM: 2.0, yagiAzimuthDeg: 45, season: 'mild', dragging: false };
+      document.getElementById('aglSlider').value = '2.0';
+      document.getElementById('yagiSlider').value = '45';
+      document.getElementById('seasonSelect').value = 'mild';
+
+      document.getElementById('cfgRegion').value = 'EU_868';
+      document.getElementById('cfgPreset').value = 'LongFast';
+      document.getElementById('cfgRole').value = 'CLIENT';
+      document.getElementById('cfgHopLimit').value = '3';
+      document.getElementById('cfgGpsInterval').value = 'smart';
+      document.getElementById('cfgDisableBtWifi').checked = false;
+      document.getElementById('cfgChannel').value = 'TR_Acil_Mesh';
+      state.config = { region: 'EU_868', preset: 'LongFast', role: 'CLIENT', hopLimit: 3, gpsInterval: 'smart', disableBtWifi: false, channel: 'TR_Acil_Mesh', psk: '' };
+      generatePsk(false);
+
+      renderSlots();
+      renderCategories();
+      renderParts();
+      updateCfgWarnings(false);
+      goToStage(1);
+    });
+
+    document.getElementById('autoFillBtn').addEventListener('click', () => {
+      const rec = getMission().recommended;
+      CATEGORIES.forEach(cat => {
+        state.equipped[cat.id] = PARTS[cat.id].find(p => p.id === rec[cat.id]) || PARTS[cat.id][0];
+      });
+
+      document.getElementById('cfgRole').value = state.missionId === 'solar_relay' ? 'ROUTER' : 'CLIENT';
+      if (state.missionId === 'valley_bridge') document.getElementById('cfgPreset').value = 'LongSlow';
+
+      resetAssembly('Donanım güncellendi — tezgâh montajına geçin');
+      updateCfgWarnings(false);
+      playSuccessSound();
+      renderSlots();
+      renderCategories();
+      renderParts();
+      updateStatsUI();
+    });
+
+    document.getElementById('quickAssembleBtn').addEventListener('click', () => {
+      const c = getAssemblyChecks();
+      state.assembly = {
+        boardMounted: true,
+        desiccant: c.isSealedCase,
+        i2cConnected: c.hasScreen,
+        gpsWiring: c.hasExtGps ? 'cross' : null,
+        rfConnector: 'sma',
+        coaxCable: 'pigtail',
+        butylTape: true,
+        polarityMode: c.isBattery ? 'checked' : null,
+        mpptInstalled: c.isLifepo4,
+        smokeTested: true,
+        paDamaged: false
+      };
+      playSuccessSound();
+      renderAssemblyStage();
+      updateStatsUI();
+    });
+
+    document.getElementById('toStage2Btn').addEventListener('click', () => goToStage(2));
+    document.getElementById('backToStage1Btn').addEventListener('click', () => goToStage(1));
+    document.getElementById('toStage3Btn').addEventListener('click', () => goToStage(3));
+    document.getElementById('backToStage2Btn').addEventListener('click', () => goToStage(2));
+    document.getElementById('toStage4Btn').addEventListener('click', () => goToStage(4));
+    document.getElementById('backToStage3Btn').addEventListener('click', () => goToStage(3));
+
+    document.getElementById('genPskBtn').addEventListener('click', () => generatePsk(true));
+    document.getElementById('flashBtn').addEventListener('click', flashFirmware);
+    document.getElementById('pingBtn').addEventListener('click', runFieldTest);
+    document.getElementById('vnaSweepBtn').addEventListener('click', () => renderNanoVNA(true));
+
+    document.getElementById('aglSlider').addEventListener('input', ev => {
+      state.field.mastHeightM = parseFloat(ev.target.value);
+      updateFieldControlsUI();
+      if (!state.animFrame) drawField(0, false);
+    });
+
+    document.getElementById('yagiSlider').addEventListener('input', ev => {
+      state.field.yagiAzimuthDeg = parseInt(ev.target.value, 10);
+      updateFieldControlsUI();
+      if (!state.animFrame) drawField(0, false);
+    });
+
+    document.getElementById('seasonSelect').addEventListener('change', ev => {
+      state.field.season = ev.target.value;
+      updateStatsUI();
+      updateFieldControlsUI();
+      if (!state.animFrame) drawField(0, false);
+    });
+
+    document.getElementById('copyCliBtn').addEventListener('click', () => {
+      const txt = document.getElementById('cliCommandBox').textContent;
+      const btn = document.getElementById('copyCliBtn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      btn.textContent = '✓ Kopyalandı';
+      playClickSnap();
+      setTimeout(() => { btn.textContent = '📋 CLI Kopyala'; }, 1400);
+    });
+
+    document.getElementById('newScenarioBtn').addEventListener('click', () => {
+      state.scenarioIndex = (state.scenarioIndex + 1) % SCENARIOS.length;
+      state.field.playerNormX = 0.14;
+      state.field.playerNormY = 0.72;
+      resetFieldTestUI();
+      updateScenarioUI();
+      drawField(0, false);
+    });
+
+    document.getElementById('newNodeBtn').addEventListener('click', () => {
+      document.getElementById('resetBtn').click();
+    });
+
+    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => updateCfgWarnings(true));
+    });
+    document.getElementById('cfgChannel').addEventListener('input', () => updateCfgWarnings(true));
+
+    // Başlangıç
+    document.getElementById('serialConsole').textContent = DEFAULT_CONSOLE_TEXT;
+    generatePsk(false);
+    renderMissionBar();
+    renderSlots();
+    renderCategories();
+    renderParts();
+    updateStatsUI();
+    updateScenarioUI();
+    resetFieldTestUI();
+  </script>
+</body>
+</html>
