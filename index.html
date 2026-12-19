@@ -1232,6 +1232,49 @@
       text-align: center;
     }
 
+    .corrective-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid var(--yellow);
+      border-radius: 10px;
+      padding: 11px 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .corrective-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .corrective-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.77rem;
+      color: #fef3c7;
+    }
+
+    .corrective-list li {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--yellow);
+      line-height: 1.4;
+    }
+
+    .corrective-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
     .score-circle {
       font-family: var(--mono);
       font-size: 2.2rem;
@@ -1675,6 +1718,7 @@
           </div>
 
           <div class="mission-result-banner" id="missionResultBanner"></div>
+          <div class="corrective-box" id="correctiveTipsBox"></div>
 
           <div class="chart72-card">
             <div class="chart72-head">
@@ -2418,6 +2462,12 @@
       const mBanner = document.getElementById('missionResultBanner');
       mBanner.style.display = 'none';
       mBanner.textContent = '';
+
+      const tipsBox = document.getElementById('correctiveTipsBox');
+      if (tipsBox) {
+        tipsBox.style.display = 'none';
+        tipsBox.innerHTML = '';
+      }
 
       document.getElementById('evalList').innerHTML = L(
         '<li>Sinyal simülasyonunu başlatmak için <strong>Ping Gönder / Testi Başlat</strong> butonuna tıklayın.</li>',
@@ -4240,17 +4290,187 @@
           document.getElementById('finalBadge').textContent = badge;
 
           const mBanner = document.getElementById('missionResultBanner');
+          const tipsBox = document.getElementById('correctiveTipsBox');
+          const mName = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].name : m.name;
+
           if (m.id !== 'sandbox') {
             mBanner.style.display = 'block';
             if (missionPassed) {
               mBanner.className = 'mission-result-banner alert-ok';
-              mBanner.textContent = `🎉 GÖREV TAMAMLANDI: ${m.name} (Min. ${m.minScore} puan ve tüm hedefler sağlandı!)`;
+              mBanner.textContent = L(
+                `🎉 GÖREV TAMAMLANDI: ${mName} (Min. ${m.minScore} puan ve tüm hedefler sağlandı!)`,
+                `🎉 MISSION COMPLETE: ${mName} (Min. ${m.minScore} pts and all objectives met!)`
+              );
             } else {
               mBanner.className = 'mission-result-banner alert-err';
-              mBanner.textContent = `⚠️ GÖREV BAŞARISIZ: Tüm görev hedeflerini ve en az ${m.minScore} puanı karşılayın.`;
+              mBanner.textContent = L(
+                `⚠️ GÖREV BAŞARISIZ: Tüm görev hedeflerini ve en az ${m.minScore} puanı karşılayın.`,
+                `⚠️ MISSION FAILED: Meet all mission objectives and score at least ${m.minScore} pts.`
+              );
             }
           } else {
             mBanner.style.display = 'none';
+          }
+
+          // Düzeltici Öneriler (Görev başarısızsa veya test başarısızsa)
+          const needFixes = (m.id !== 'sandbox' && !missionPassed) || !success;
+          if (needFixes && tipsBox) {
+            const fixes = [];
+            const jumpTargets = new Set();
+
+            if (m.budget && s.cost > m.budget) {
+              const over = (s.cost - m.budget).toLocaleString('tr-TR');
+              fixes.push(L(
+                `Bütçe ${over} ₺ aşıldı → 1A'da daha ekonomik parçalar seçin (örn. Seeed Xiao nRF52840, 3D Baskı Kasa, Ekran Yok).`,
+                `Over budget by ${over} ₺ → Pick cheaper parts in 1A (e.g. Seeed Xiao nRF52840, 3D PETG Case, Headless).`
+              ));
+              jumpTargets.add(1);
+            }
+            if (m.id === 'quake_bag' && s.weightG > 180) {
+              fixes.push(L(
+                `Toplam ağırlık ${s.weightG} g (limit 180 g) → Xiao nRF52840 (12g), Gizont Whip (28g), 18650 (48g) ve 3D Kasa (45g) ile hafifletin.`,
+                `Total weight is ${s.weightG} g (limit 180 g) → Use Xiao nRF52840 (12g), Gizont Whip (28g), 18650 (48g), and 3D Case (45g).`
+              ));
+              jumpTargets.add(1);
+            }
+            if (m.id === 'quake_bag' && (!((e.gps && e.gps.id !== 'gps_none') || (e.mcu && e.mcu.hasBuiltinGps)) || a.gpsWiring === 'straight')) {
+              fixes.push(L(
+                `GPS aktif değil veya UART ters → 1A'da MAX-M10S / T-Beam seçin ve 1B Adım 2'de UART'ı TX ↔ RX (Çapraz) bağlayın.`,
+                `GPS missing or miswired → Select MAX-M10S / T-Beam in 1A and wire UART TX ↔ RX (Crossed) in 1B Step 2.`
+              ));
+              jumpTargets.add(1); jumpTargets.add(2);
+            }
+            if (m.id === 'solar_relay' && !s.solarSustainable) {
+              fixes.push(L(
+                `Güneşle sürdürülebilir değil → 1A'da RAK4631 veya Xiao + LiFePO4 5W Solar + Ekran Yok seçin; Aşama 2'de BT/Wi-Fi kapatın.`,
+                `Not solar-sustainable → Pick RAK4631 or Xiao + LiFePO4 5W Solar + Headless in 1A; disable BT/Wi-Fi in Stage 2.`
+              ));
+              jumpTargets.add(1); jumpTargets.add(3);
+            }
+            if ((m.id === 'solar_relay' || sc.needIp67) && e.case.id !== 'case_ip67' && e.case.id !== 'case_alu') {
+              fixes.push(L(
+                `Fırtına / dış ortam koruması eksik → 1A'da IP67 Su Geçirmez Kutu veya Alüminyum IP66 Kasa seçin.`,
+                `Weatherproofing missing → Choose IP67 Waterproof Enclosure or Aluminum IP66 Case in 1A.`
+              ));
+              jumpTargets.add(1);
+            }
+            if (m.id === 'solar_relay' && state.config.role !== 'ROUTER') {
+              fixes.push(L(
+                `Tepe röle görevi için Aşama 2'de Cihaz Rolünü ROUTER olarak ayarlayın.`,
+                `Set Device Role to ROUTER in Stage 2 for this hilltop relay mission.`
+              ));
+              jumpTargets.add(3);
+            }
+            if (m.id === 'valley_bridge' && state.config.preset !== 'LongSlow' && state.config.preset !== 'LongModerate') {
+              fixes.push(L(
+                `14 km vadi geçişi için Aşama 2'de Modem Preset'i LongSlow veya LongModerate seçin.`,
+                `Select LongSlow or LongModerate preset in Stage 2 for the 14 km valley bridge.`
+              ));
+              jumpTargets.add(3);
+            }
+            if (state.config.region !== 'EU_868') {
+              fixes.push(L(
+                `Yanlış bölge (${state.config.region}) → Aşama 2'de Bölgeyi EU_868 yapıp tekrar flashlayın.`,
+                `Wrong region (${state.config.region}) → Set Region to EU_868 in Stage 2 and re-flash.`
+              ));
+              jumpTargets.add(3);
+            }
+            if (s.isBadFreq) {
+              fixes.push(L(
+                `433 MHz anten takılı → 1A'da 868 MHz uyumlu bir anten (Fiberglass / Gizont / Yagi) seçin.`,
+                `433 MHz antenna installed → Switch to an 868 MHz antenna (Fiberglass / Whip / Yagi) in 1A.`
+              ));
+              jumpTargets.add(1);
+            }
+            if (a.paDamaged) {
+              fixes.push(L(
+                `PA katı hasarlı (-12 dB) → 1B Tezgâha dönüp "Yeni Kartla Tezgâhı Sıfırla"ya basın; önce anteni, en son gücü bağlayın!`,
+                `PA damaged (-12 dB) → Go back to 1B Workbench, click "Replace Board & Reset Bench", and connect antenna BEFORE power!`
+              ));
+              jumpTargets.add(2);
+            }
+            if (a.rfConnector === 'rpsma') {
+              fixes.push(L(
+                `RP-SMA adaptör takılı (-14 dB) → 1B Adım 3'te U.FL → SMA-Female konnektörü seçin.`,
+                `RP-SMA adapter used (-14 dB) → Select U.FL → SMA-Female in 1B Step 3.`
+              ));
+              jumpTargets.add(2);
+            }
+            if (a.coaxCable === 'rg58') {
+              fixes.push(L(
+                `5m RG58 kablo yüksek kayıp (-3.2 dB) yapıyor → 1B Adım 3'te 0.2m Kısa Pigtail veya LMR-400 seçin.`,
+                `5m RG58 coax causes -3.2 dB loss → Switch to 0.2m Pigtail or LMR-400 in 1B Step 3.`
+              ));
+              jumpTargets.add(2);
+            }
+            if (sc.needIp67 && (!a.butylTape || !a.desiccant)) {
+              fixes.push(L(
+                `Sızdırmazlık eksik → 1B'de bütil su yalıtım bandı ve silika jel kutucuklarını işaretleyin.`,
+                `Waterproofing incomplete → Enable butyl tape and silica gel desiccant in 1B Workbench.`
+              ));
+              jumpTargets.add(2);
+            }
+            if (state.config.hopLimit < 2) {
+              fixes.push(L(
+                `Hop Limit = 1 olduğu için 2. hop'a geçilemedi → Aşama 2'de Max Hop Limit'i 3 yapın.`,
+                `Hop Limit = 1 blocked the 2nd hop → Set Max Hop Limit to 3 in Stage 2.`
+              ));
+              jumpTargets.add(3);
+            }
+            if (s.dutyCyclePct > 10.0) {
+              fixes.push(L(
+                `EU_868 %10 Duty Cycle aşıldı → Aşama 2'de GPS yayın aralığını Smart / 15 dk yapın veya LongFast seçin.`,
+                `EU_868 10% Duty Cycle exceeded → Set GPS broadcast to Smart / 15 min or switch to LongFast in Stage 2.`
+              ));
+              jumpTargets.add(3);
+            }
+            if (g.diffractionDb > 0) {
+              fixes.push(L(
+                `Fresnel engeli (-${g.diffractionDb} dB) → Yukarıdaki Anten Direği Yüksekliği (AGL) sürgüsünü 12–20 m'ye çıkarın veya düğümü haritada sürükleyin.`,
+                `Fresnel obstruction (-${g.diffractionDb} dB) → Raise the Antenna Mast Height (AGL) slider to 12–20 m or drag your node on the map.`
+              ));
+            }
+            if (g.isYagi && g.yagiLossDb > 0) {
+              fixes.push(L(
+                `Yagi anten hizasız (-${g.yagiLossDb} dB) → Yagi Azimut sürgüsünü röle yönü olan ${g.targetBearingDeg}° civarına çevirin.`,
+                `Yagi misaligned (-${g.yagiLossDb} dB) → Aim the Yagi Azimuth slider toward the relay at ~${g.targetBearingDeg}°.`
+              ));
+            }
+            if (sim72.deadHour !== null && !sim72.usb) {
+              fixes.push(L(
+                `Pil 72 saatten önce (${sim72.deadHour}. saatte) bitti → nRF52840 kart (RAK4631/Xiao), daha yüksek kapasiteli pil (21700/LiFePO4 Solar) seçin ve BT/Wi-Fi kapatın.`,
+                `Battery died before 72h (at hour ${sim72.deadHour}) → Use nRF52840 (RAK4631/Xiao), larger battery (21700/LiFePO4 Solar), and disable BT/Wi-Fi.`
+              ));
+              jumpTargets.add(1); jumpTargets.add(3);
+            }
+            if (sim72.coldChargeHazard) {
+              fixes.push(L(
+                `Kış (-10°C) şartlarında Li-Ion şarj hasarı → 1A'da LiFePO4 + 5W Solar ve 1B'de 3.65V MPPT seçin.`,
+                `Sub-zero (-10°C) Li-Ion charging hazard → Switch to LiFePO4 + 5W Solar (1A) with 3.65V MPPT (1B).`
+              ));
+              jumpTargets.add(1);
+            }
+            if (fixes.length === 0) {
+              fixes.push(L(
+                `Puanı yükseltmek için Aşama 1B'deki polarite/sızdırmazlık adımlarını tamamlayın ve anten direğini (AGL) yükseltip tekrar test edin.`,
+                `Complete all 1B workbench checks (polarity/sealing) and raise AGL mast height to boost your score.`
+              ));
+            }
+
+            const actionBtns = [];
+            if (jumpTargets.has(1)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(1)">${L('← 1A Malzeme Düzelt', '← Fix Parts (1A)')}</button>`);
+            if (jumpTargets.has(2)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(2)">${L('← 1B Tezgâhı Düzelt', '← Fix Bench (1B)')}</button>`);
+            if (jumpTargets.has(3)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(3)">${L('← 2 Config Düzelt', '← Fix Config (2)')}</button>`);
+
+            tipsBox.style.display = 'flex';
+            tipsBox.innerHTML = `
+              <div class="corrective-title">${L('🛠️ Düzeltici Öneriler (Nasıl Başarılı Olursun?)', '🛠️ Corrective Fixes (How to Pass)')}</div>
+              <ul class="corrective-list">${fixes.map(f => `<li>${f}</li>`).join('')}</ul>
+              ${actionBtns.length ? `<div class="corrective-actions">${actionBtns.join('')}</div>` : ''}
+            `;
+          } else if (tipsBox) {
+            tipsBox.style.display = 'none';
+            tipsBox.innerHTML = '';
           }
 
           document.getElementById('evalList').innerHTML = notes.map(n => `<li class="${n.cls}">${n.txt}</li>`).join('');
