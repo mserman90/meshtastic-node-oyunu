@@ -254,6 +254,27 @@
       font-weight: 700;
     }
 
+    .diff-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .diff-easy { background: var(--green-dim); border-color: var(--green); color: #86efac; }
+    .diff-mid { background: var(--blue-dim); border-color: var(--blue); color: #7dd3fc; }
+    .diff-hard { background: var(--yellow-dim); border-color: var(--yellow); color: #fde68a; }
+    .diff-expert { background: var(--red-dim); border-color: var(--red); color: #fecaca; }
+
+    .budget-delta-chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
     .mission-meta {
       display: flex;
       align-items: center;
@@ -1475,7 +1496,11 @@
         <div class="mission-tabs" id="missionTabs"></div>
       </div>
       <div class="mission-meta">
-        <span id="missionDesc"></span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="diff-pill" id="missionDiffPill" style="display:none;"></span>
+          <span id="missionDesc"></span>
+          <span class="budget-delta-chip" id="missionBudgetDelta" style="display:none;"></span>
+        </div>
         <div class="mission-goals" id="missionGoals"></div>
       </div>
     </section>
@@ -2113,9 +2138,12 @@
     const MISSIONS_EN = {
       sandbox:       { name: 'Free Mode', desc: 'No budget or hardware limits. Build any Meshtastic node, assemble on the bench, and test in the field.', checks: [] },
       urban_budget:  { name: '🏙️ Urban Emergency (2,200 ₺)', desc: 'Build a portable, long-lasting disaster mesh node within a tight urban budget.', checks: ['Budget ≤ 2,200 ₺', 'Battery ≥ 4 days', 'Range ≥ 8 km'] },
-      solar_relay:   { name: '🏔️ Hilltop Solar Relay (4,400 ₺)', desc: 'Design a storm-proof IP66/IP67 solar hilltop relay that sustains its own power.', checks: ['Budget ≤ 4,400 ₺', 'Solar Sustainable', 'IP66/IP67 Case', 'Role: ROUTER'] },
       quake_bag:     { name: '🎒 Quake Go-Bag (2,600 ₺)', desc: 'Lightweight (≤ 180 g) pocket node with working GPS and at least 3 days sunless backup.', checks: ['Budget ≤ 2,600 ₺', 'Weight ≤ 180 g', 'Active GPS & Valid UART', 'Backup ≥ 3 days'] },
-      valley_bridge: { name: '📡 Valley Bridge 14 km (4,600 ₺)', desc: 'Build a high link-budget long-range station to clear a 14 km mountain/valley obstacle.', checks: ['Budget ≤ 4,600 ₺', 'Range ≥ 14 km', 'LongSlow / LongModerate'] }
+      solar_relay:   { name: '🏔️ Hilltop Solar Relay (4,400 ₺)', desc: 'Design a storm-proof IP66/IP67 solar hilltop relay that sustains its own power.', checks: ['Budget ≤ 4,400 ₺', 'Solar Sustainable', 'IP66/IP67 Case', 'Role: ROUTER'] },
+      winter_peak:   { name: '❄️ Winter Peak -10°C (4,600 ₺)', desc: 'Extreme -10°C mountain relay! Must survive 72h winter sun without Li-Ion cold-charge damage.', checks: ['Budget ≤ 4,600 ₺', 'LiFePO4 + Solar', 'IP66/IP67 Case', 'BT/Wi-Fi Off', 'Solar Sustainable (-10°C)'] },
+      valley_bridge: { name: '📡 Valley Bridge 14 km (4,600 ₺)', desc: 'Build a high link-budget long-range station to clear a 14 km mountain/valley obstacle.', checks: ['Budget ≤ 4,600 ₺', 'Range ≥ 14 km', 'LongSlow / LongModerate'] },
+      stealth_scout: { name: '🕵️ Stealth Scout (2,300 ₺)', desc: 'Ultra-light (≤ 160 g), silent CLIENT_MUTE headless node with ≥ 10 days battery life.', checks: ['Budget ≤ 2,300 ₺', 'Weight ≤ 160 g', 'Role: CLIENT_MUTE', 'Headless + BT/Wi-Fi Off', 'Battery ≥ 10 days'] },
+      ultra_budget:  { name: '🚨 Ultra-Budget Mesh (1,750 ₺)', desc: 'Minimum-cost disaster node under 1,750 ₺ on EU_868 Slot #1 with ≥ 8 km range and 3+ days battery.', checks: ['Budget ≤ 1,750 ₺', 'Range ≥ 8 km', 'EU_868 Slot #1', 'Battery ≥ 3 days'] }
     };
 
     function trEn(tr, en) { return state.lang === 'en' ? en : tr; }
@@ -2368,26 +2396,32 @@
       }
     ];
 
-    // --- GÖREV & BÜTÇE MODLARI ---
+    // --- GÖREV & BÜTÇE MODLARI (7 GÖREV + SERBEST MOD + 3 YILDIZ SİSTEMİ) ---
     const MISSIONS = [
       {
         id: 'sandbox',
         name: 'Serbest Mod',
         desc: 'Bütçe veya donanım kısıtı yok. İstediğin Meshtastic düğümünü toplayıp tezgâhta kur ve sahada test et.',
+        difficulty: null,
         budget: null,
         scenarioIndex: null,
+        forcedSeason: null,
         minScore: null,
         recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_eink', case: 'case_ip67' },
+        recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: false },
         checks: []
       },
       {
         id: 'urban_budget',
         name: '🏙️ Şehir İçi Acil (2.200 ₺)',
         desc: 'Sınırlı bütçeyle kentsel afet haberleşmesi için taşınabilir, uzun ömürlü bir düğüm kur.',
+        difficulty: { tr: 'Kolay', en: 'Easy', cls: 'diff-easy' },
         budget: 2200,
         scenarioIndex: 2,
+        forcedSeason: 'mild',
         minScore: 80,
         recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_21700', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
+        recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: false },
         checks: [
           { label: 'Bütçe ≤ 2.200 ₺', test: s => s.cost <= 2200 },
           { label: 'Pil ≥ 4 gün', test: s => s.backupDays >= 4 },
@@ -2395,29 +2429,16 @@
         ]
       },
       {
-        id: 'solar_relay',
-        name: '🏔️ Dağ Solar Röle (4.400 ₺)',
-        desc: 'Zorlu fırtına şartlarında kendi enerjisini üreten, IP66/IP67 korumalı sabit tepe rölesi tasarla.',
-        budget: 4400,
-        scenarioIndex: 0,
-        minScore: 85,
-        allowRouterRole: true,
-        recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
-        checks: [
-          { label: 'Bütçe ≤ 4.400 ₺', test: s => s.cost <= 4400 },
-          { label: 'Güneşle Sürdürülebilir', test: s => s.solarSustainable },
-          { label: 'IP66/IP67 Kasa', test: (_, e) => e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') },
-          { label: 'Rol: ROUTER', test: (_, __, cfg) => cfg.role === 'ROUTER' }
-        ]
-      },
-      {
         id: 'quake_bag',
         name: '🎒 Deprem Çantası (2.600 ₺)',
         desc: 'Hafif (≤ 180 g), çalışan GPS konumu paylaşabilen ve güneşsiz günlerde en az 3 gün dayanan cep düğümü.',
+        difficulty: { tr: 'Orta', en: 'Medium', cls: 'diff-mid' },
         budget: 2600,
         scenarioIndex: 1,
+        forcedSeason: 'mild',
         minScore: 80,
         recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_18650', gps: 'gps_m10s', screen: 'scr_none', case: 'case_3d' },
+        recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: false },
         checks: [
           { label: 'Bütçe ≤ 2.600 ₺', test: s => s.cost <= 2600 },
           { label: 'Ağırlık ≤ 180 g', test: s => s.weightG > 0 && s.weightG <= 180 },
@@ -2433,17 +2454,96 @@
         ]
       },
       {
+        id: 'solar_relay',
+        name: '🏔️ Dağ Solar Röle (4.400 ₺)',
+        desc: 'Zorlu fırtına şartlarında kendi enerjisini üreten, IP66/IP67 korumalı sabit tepe rölesi tasarla.',
+        difficulty: { tr: 'Orta', en: 'Medium', cls: 'diff-mid' },
+        budget: 4400,
+        scenarioIndex: 0,
+        forcedSeason: 'mild',
+        minScore: 85,
+        allowRouterRole: true,
+        recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
+        recommendedConfig: { role: 'ROUTER', preset: 'LongFast', disableBtWifi: true },
+        checks: [
+          { label: 'Bütçe ≤ 4.400 ₺', test: s => s.cost <= 4400 },
+          { label: 'Güneşle Sürdürülebilir', test: s => s.solarSustainable },
+          { label: 'IP66/IP67 Kasa', test: (_, e) => e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') },
+          { label: 'Rol: ROUTER', test: (_, __, cfg) => cfg.role === 'ROUTER' }
+        ]
+      },
+      {
+        id: 'winter_peak',
+        name: '❄️ Kış Zirvesi -10°C (4.600 ₺)',
+        desc: '-10°C kar fırtınasında ve 1.8 saatlik kış güneşinde soğuk şarj hasarı olmadan 72 saat çalışan röle kur.',
+        difficulty: { tr: 'Zor', en: 'Hard', cls: 'diff-hard' },
+        budget: 4600,
+        scenarioIndex: 0,
+        forcedSeason: 'winter',
+        minScore: 85,
+        allowRouterRole: true,
+        recommended: { mcu: 'rak4631', antenna: 'ant_58', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
+        recommendedConfig: { role: 'ROUTER', preset: 'LongFast', disableBtWifi: true },
+        checks: [
+          { label: 'Bütçe ≤ 4.600 ₺', test: s => s.cost <= 4600 },
+          { label: 'LiFePO4 + Solar', test: (_, e) => Boolean(e.power && e.power.isLifepo4) },
+          { label: 'IP66/IP67 Kasa', test: (_, e) => e.case && (e.case.id === 'case_ip67' || e.case.id === 'case_alu') },
+          { label: 'BT/Wi-Fi Kapalı', test: (_, __, cfg) => Boolean(cfg.disableBtWifi) },
+          { label: 'Kışta Sürdürülebilir', test: s => s.solarSustainable }
+        ]
+      },
+      {
         id: 'valley_bridge',
         name: '📡 Vadi Köprüsü 14 km (4.600 ₺)',
         desc: '14 km dağ/vadi engelini aşabilecek yüksek link bütçeli uzun menzil istasyonu kur.',
+        difficulty: { tr: 'Zor', en: 'Hard', cls: 'diff-hard' },
         budget: 4600,
         scenarioIndex: 3,
+        forcedSeason: 'mild',
         minScore: 85,
         recommended: { mcu: 'rak4631', antenna: 'ant_80', power: 'lifepo4_solar', gps: 'gps_none', screen: 'scr_none', case: 'case_ip67' },
+        recommendedConfig: { role: 'CLIENT', preset: 'LongSlow', disableBtWifi: true },
         checks: [
           { label: 'Bütçe ≤ 4.600 ₺', test: s => s.cost <= 4600 },
           { label: 'Menzil ≥ 14 km', test: s => s.rangeKm >= 14 },
           { label: 'LongSlow / LongModerate', test: (_, __, cfg) => cfg.preset === 'LongSlow' || cfg.preset === 'LongModerate' }
+        ]
+      },
+      {
+        id: 'stealth_scout',
+        name: '🕵️ Sessiz Keşif (2.300 ₺)',
+        desc: 'Ultra hafif (≤ 160 g), ekransız, mesaj tekrarlamayan (CLIENT_MUTE) ve en az 10 gün dayanan gizli saha düğümü.',
+        difficulty: { tr: 'Uzman', en: 'Expert', cls: 'diff-expert' },
+        budget: 2300,
+        scenarioIndex: 1,
+        forcedSeason: 'mild',
+        minScore: 88,
+        recommended: { mcu: 'xiao_nrf', antenna: 'ant_30', power: 'liion_18650', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
+        recommendedConfig: { role: 'CLIENT_MUTE', preset: 'LongFast', disableBtWifi: true },
+        checks: [
+          { label: 'Bütçe ≤ 2.300 ₺', test: s => s.cost <= 2300 },
+          { label: 'Ağırlık ≤ 160 g', test: s => s.weightG > 0 && s.weightG <= 160 },
+          { label: 'Rol: CLIENT_MUTE', test: (_, __, cfg) => cfg.role === 'CLIENT_MUTE' },
+          { label: 'Headless + BT/Wi-Fi Kapalı', test: (_, e, cfg) => Boolean(e.screen && e.screen.id === 'scr_none' && cfg.disableBtWifi) },
+          { label: 'Pil ≥ 10 gün', test: s => s.backupDays >= 10 }
+        ]
+      },
+      {
+        id: 'ultra_budget',
+        name: '🚨 Süper Ekonomi (1.750 ₺)',
+        desc: '1.750 ₺ altı en düşük maliyetle EU_868 Slot #1 üzerinde en az 8 km menzilli ve 3+ gün pil ömürlü afet düğümü.',
+        difficulty: { tr: 'Uzman', en: 'Expert', cls: 'diff-expert' },
+        budget: 1750,
+        scenarioIndex: 2,
+        forcedSeason: 'mild',
+        minScore: 85,
+        recommended: { mcu: 'xiao_nrf', antenna: 'ant_2', power: 'lipo_1200', gps: 'gps_none', screen: 'scr_none', case: 'case_3d' },
+        recommendedConfig: { role: 'CLIENT', preset: 'LongFast', disableBtWifi: true },
+        checks: [
+          { label: 'Bütçe ≤ 1.750 ₺', test: s => s.cost <= 1750 },
+          { label: 'Menzil ≥ 8 km', test: s => s.rangeKm >= 8 },
+          { label: 'EU_868 Slot #1', test: (_, __, cfg) => cfg.region === 'EU_868' && getFreqSlotMhz(cfg.freqSlot, cfg.channel).effectiveSlot === 1 },
+          { label: 'Pil ≥ 3 gün', test: s => s.backupDays >= 3 }
         ]
       }
     ];
@@ -2471,6 +2571,7 @@
     const state = {
       lang: (function() { try { return localStorage.getItem('meshtastic_lang') === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } })(),
       completedMissions: (function() { try { return JSON.parse(localStorage.getItem('meshtastic_completed_missions') || '[]'); } catch (e) { return []; } })(),
+      missionStats: (function() { try { return JSON.parse(localStorage.getItem('meshtastic_mission_stats') || '{}'); } catch (e) { return {}; } })(),
       stage: 1, // 1: 1A BOM, 2: 1B Tezgâh, 3: 2 Firmware, 4: 3 Saha Testi
       missionId: 'sandbox',
       selectedCat: 'mcu',
@@ -2783,32 +2884,48 @@
       };
     }
 
-    // --- GÖREV ÇUBUĞU & KALICI ROZET KAYDI ---
-    function markMissionCompleted(missionId) {
-      if (missionId === 'sandbox') return;
+    // --- GÖREV ÇUBUĞU & 3 YILDIZLI KALICI BAŞARI SİSTEMİ ---
+    function markMissionCompleted(missionId, score, cost, budget, cleanBench) {
+      if (missionId === 'sandbox') return 0;
+      const savedRatio = budget ? (budget - cost) / budget : 0;
+      let stars = 1;
+      if (score >= 92 && savedRatio >= 0.05) stars = 2;
+      if (score >= 96 && savedRatio >= 0.10 && cleanBench) stars = 3;
+
       if (!state.completedMissions.includes(missionId)) {
         state.completedMissions.push(missionId);
         try { localStorage.setItem('meshtastic_completed_missions', JSON.stringify(state.completedMissions)); } catch (e) {}
-        renderMissionBar();
       }
+      const prev = state.missionStats[missionId] || { stars: 0, bestScore: 0 };
+      state.missionStats[missionId] = {
+        stars: Math.max(prev.stars, stars),
+        bestScore: Math.max(prev.bestScore, score)
+      };
+      try { localStorage.setItem('meshtastic_mission_stats', JSON.stringify(state.missionStats)); } catch (e) {}
+      renderMissionBar();
+      return stars;
     }
 
     function renderMissionBar() {
       const tabs = document.getElementById('missionTabs');
       tabs.innerHTML = '';
-      const totalMissions = MISSIONS.filter(m => m.id !== 'sandbox').length;
+      const budgetedMissions = MISSIONS.filter(m => m.id !== 'sandbox');
+      const totalStars = budgetedMissions.reduce((acc, m) => acc + ((state.missionStats[m.id] && state.missionStats[m.id].stars) || (state.completedMissions.includes(m.id) ? 1 : 0)), 0);
+      const maxStars = budgetedMissions.length * 3;
       const pill = document.getElementById('missionProgressPill');
       if (pill) {
-        pill.textContent = `🏆 ${state.completedMissions.length} / ${totalMissions} ${trEn('Tamamlandı', 'Cleared')}`;
+        pill.textContent = `🏆 ${state.completedMissions.length}/${budgetedMissions.length} • ⭐ ${totalStars}/${maxStars}`;
       }
 
       MISSIONS.forEach(m => {
-        const isDone = state.completedMissions.includes(m.id);
+        const st = state.missionStats[m.id];
+        const starCount = st ? st.stars : (state.completedMissions.includes(m.id) ? 1 : 0);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `mission-tab ${state.missionId === m.id ? 'active' : ''} ${isDone ? 'completed' : ''}`;
+        btn.className = `mission-tab ${state.missionId === m.id ? 'active' : ''} ${starCount > 0 ? 'completed' : ''}`;
         const title = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].name : m.name;
-        btn.textContent = isDone ? `★ ${title}` : title;
+        btn.textContent = starCount > 0 ? `${'★'.repeat(starCount)} ${title}` : title;
+        if (st && st.bestScore) btn.title = `${trEn('En Yüksek Skor', 'Best Score')}: ${st.bestScore}/100`;
         btn.addEventListener('click', () => selectMission(m.id));
         tabs.appendChild(btn);
       });
@@ -2820,6 +2937,11 @@
       state.missionId = missionId;
       const m = getMission();
       if (m.scenarioIndex !== null) state.scenarioIndex = m.scenarioIndex;
+      if (m.forcedSeason) {
+        state.field.season = m.forcedSeason;
+        const sSel = document.getElementById('seasonSelect');
+        if (sSel) sSel.value = m.forcedSeason;
+      }
       playTone(580, 0.06, 'sine', 0.05);
       renderMissionBar();
       updateStatsUI();
@@ -2835,6 +2957,38 @@
       const m = getMission();
       const s = calcStats();
       document.getElementById('missionDesc').textContent = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].desc : m.desc;
+
+      const diffEl = document.getElementById('missionDiffPill');
+      if (diffEl) {
+        if (m.difficulty) {
+          diffEl.style.display = 'inline-block';
+          diffEl.className = `diff-pill ${m.difficulty.cls}`;
+          diffEl.textContent = `${state.lang === 'en' ? m.difficulty.en : m.difficulty.tr} • Min ${m.minScore}`;
+        } else {
+          diffEl.style.display = 'none';
+        }
+      }
+
+      const deltaEl = document.getElementById('missionBudgetDelta');
+      if (deltaEl) {
+        if (m.budget) {
+          const diff = m.budget - s.cost;
+          deltaEl.style.display = 'inline-block';
+          if (diff >= 0) {
+            deltaEl.style.background = 'var(--green-dim)';
+            deltaEl.style.color = '#86efac';
+            deltaEl.style.border = '1px solid var(--green)';
+            deltaEl.textContent = trEn(`+${diff.toLocaleString('tr-TR')} ₺ kalan`, `+${diff.toLocaleString('tr-TR')} ₺ left`);
+          } else {
+            deltaEl.style.background = 'var(--red-dim)';
+            deltaEl.style.color = '#fecaca';
+            deltaEl.style.border = '1px solid var(--red)';
+            deltaEl.textContent = trEn(`${diff.toLocaleString('tr-TR')} ₺ aşım`, `${diff.toLocaleString('tr-TR')} ₺ over`);
+          }
+        } else {
+          deltaEl.style.display = 'none';
+        }
+      }
 
       const goalsEl = document.getElementById('missionGoals');
       if (!m.checks.length) {
@@ -4647,11 +4801,12 @@
           if (m.id !== 'sandbox') {
             mBanner.style.display = 'block';
             if (missionPassed) {
-              markMissionCompleted(m.id);
+              const cleanBench = !a.paDamaged && a.rfConnector === 'sma' && a.polarityMode !== 'blind';
+              const earnedStars = markMissionCompleted(m.id, score, s.cost, m.budget, cleanBench);
               mBanner.className = 'mission-result-banner alert-ok';
               mBanner.textContent = trEn(
-                `🎉 GÖREV TAMAMLANDI: ${mName} (Min. ${m.minScore} puan ve tüm hedefler sağlandı!)`,
-                `🎉 MISSION COMPLETE: ${mName} (Min. ${m.minScore} pts and all objectives met!)`
+                `🎉 GÖREV TAMAMLANDI (${'★'.repeat(earnedStars)}): ${mName} — ${score}/100 puan!`,
+                `🎉 MISSION COMPLETE (${'★'.repeat(earnedStars)}): ${mName} — ${score}/100 pts!`
               );
             } else {
               mBanner.className = 'mission-result-banner alert-err';
@@ -4913,15 +5068,24 @@
     });
 
     document.getElementById('autoFillBtn').addEventListener('click', () => {
-      const rec = getMission().recommended;
+      const m = getMission();
+      const rec = m.recommended;
       CATEGORIES.forEach(cat => {
         state.equipped[cat.id] = PARTS[cat.id].find(p => p.id === rec[cat.id]) || PARTS[cat.id][0];
       });
 
-      document.getElementById('cfgRole').value = state.missionId === 'solar_relay' ? 'ROUTER' : 'CLIENT';
-      if (state.missionId === 'valley_bridge') document.getElementById('cfgPreset').value = 'LongSlow';
+      const rc = m.recommendedConfig || { role: 'CLIENT', preset: 'LongFast', disableBtWifi: false };
+      document.getElementById('cfgRole').value = rc.role;
+      document.getElementById('cfgPreset').value = rc.preset;
+      document.getElementById('cfgDisableBtWifi').checked = Boolean(rc.disableBtWifi);
+      document.getElementById('cfgFreqSlot').value = '1';
 
-      resetAssembly('Donanım güncellendi — tezgâh montajına geçin');
+      if (m.forcedSeason) {
+        state.field.season = m.forcedSeason;
+        document.getElementById('seasonSelect').value = m.forcedSeason;
+      }
+
+      resetAssembly(trEn('Donanım güncellendi — tezgâh montajına geçin', 'Hardware updated — proceed to workbench'));
       updateCfgWarnings(false);
       playSuccessSound();
       renderSlots();
