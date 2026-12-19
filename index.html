@@ -3077,6 +3077,12 @@
           text: 'Çift GPS: LilyGO T-Beam zaten entegre GPS içeriyor; harici GPS gereksiz maliyet ve akım tüketir.'
         });
       }
+      if (e.mcu && e.mcu.txDbm >= 30 && e.power && e.power.id === 'lipo_1200') {
+        warnings.push({
+          type: 'err',
+          text: trEn('⚡ TX Voltaj Çökmesi (Brownout): Station G2 (1W PA) yayın anında yüksek akım çeker; 1200 mAh LiPo ile cihaz TX anında reset atabilir! (21700 / LiFePO4 kullanın)', '⚡ TX Voltage Sag (Brownout): Station G2 (1W PA) draws high TX pulse current; a 1200 mAh LiPo can trigger reboots on transmit! (Use 21700 / LiFePO4)')
+        });
+      }
       if (e.case && e.case.id === 'case_open') {
         warnings.push({ type: 'warn', text: trEn('Kasa Korunmasız: Yağmur ve nem koşullarında kısa devre riski var.', 'No Enclosure: High risk of rain and short-circuit damage outdoors.') });
       }
@@ -4962,9 +4968,16 @@
       }
       if (sim72.deadHour !== null && !sim72.usb) {
         score -= 14;
-        notes.push({ cls: 'bad', txt: `72 Saat Simülasyonu: Pil ${sim72.deadHour}. saatte tükendi (-14 puan).` });
+        const brownoutNote = (e.power && e.power.solarWhDay > 0 && !a.mpptInstalled)
+          ? trEn(' — Solar Brownout / Deep Sleep Coma riski (donanımsal LVD/MPPT ekleyin)!', ' — Solar Brownout / Deep Sleep Coma risk (add hardware LVD/MPPT)!')
+          : '';
+        notes.push({ cls: 'bad', txt: trEn(`72 Saat Simülasyonu: Pil ${sim72.deadHour}. saatte tükendi (-14 puan)${brownoutNote}`, `72h Simulation: Battery depleted at hour ${sim72.deadHour} (-14 pts)${brownoutNote}`) });
       } else if (!sim72.usb) {
-        notes.push({ cls: 'good', txt: `72 Saat Simülasyonu: ${SEASONS[state.field.season].name} şartlarında %${sim72.endPct} pil ile tamamlandı.` });
+        notes.push({ cls: 'good', txt: trEn(`72 Saat Simülasyonu: ${getSeasonName(state.field.season)} şartlarında %${sim72.endPct} pil ile tamamlandı.`, `72h Simulation: Survived ${getSeasonName(state.field.season)} with ${sim72.endPct}% battery left.`) });
+      }
+      if (e.mcu && e.mcu.txDbm >= 30 && e.power && e.power.id === 'lipo_1200') {
+        score -= 16;
+        notes.push({ cls: 'bad', txt: trEn('TX Voltaj Çökmesi (Brownout): 1W Station G2 + 1200 mAh LiPo yayın anında reset riski (-16 puan).', 'TX Voltage Sag (Brownout): 1W Station G2 + 1200 mAh LiPo risks reboot on transmit (-16 pts).') });
       }
       if (sim72.coldChargeHazard) {
         score -= 10;
@@ -5905,7 +5918,11 @@
       { k: 'Channel Hash & Frequency Slot', tr: 'Kanal adı/PSK değişince Channel Hash (0x..) değişir. EU_868 genel ağı için Slot #1 (869.525 MHz) kullanılır.', en: 'Changing channel name/PSK alters the Channel Hash (0x..). Public EU_868 meshes use Slot #1 (869.525 MHz).' },
       { k: 'LiFePO4 vs Li-Ion (-10°C)', tr: 'LiFePO4 (3.2V) soğuk/sıcak hava ve uzun ömürde üstündür; 3.65V MPPT şarj kontrolcüsüyle kış rölelerinin vazgeçilmezidir.', en: 'LiFePO4 (3.2V) excels in extreme cold/heat and cycle life; pair with a 3.65V MPPT controller for winter relays.' },
       { k: 'TA Mesh 433/868 MHz & MQTT Köprüsü', tr: 'Türkiye\'de hem EU_433 hem EU_868 yasaldır (US_915 yasak). TA Mesh MQTT sunucusu 433 ve 868 MHz ağlarını çapraz köprüler.', en: 'Both EU_433 and EU_868 are legal in Türkiye (US_915 is not). TA Mesh MQTT bridges 433 MHz and 868 MHz nodes.' },
-      { k: 'FakeTec DIY & Share Phone Location', tr: 'FakeTec açık kaynaklı nRF52840+SX1262 DIY PCB projesidir. GPS\'siz kartlarda telefon konumunu "Share Phone Location To Mesh" ile paylaşabilirsiniz.', en: 'FakeTec is an open-source nRF52840+SX1262 DIY PCB. GPS-less nodes can share phone GPS via "Share Phone Location To Mesh".' }
+      { k: 'FakeTec DIY & Share Phone Location', tr: 'FakeTec açık kaynaklı nRF52840+SX1262 DIY PCB projesidir. GPS\'siz kartlarda telefon konumunu "Share Phone Location To Mesh" ile paylaşabilirsiniz.', en: 'FakeTec is an open-source nRF52840+SX1262 DIY PCB. GPS-less nodes can share phone GPS via "Share Phone Location To Mesh".' },
+      { k: '🩺 Sorun: "Kimseyi Göremiyorum (0 Düğüm)"', tr: 'Çözüm: Bölge (EU_868/EU_433), Modem Preset (LongFast) ve Frequency Slot (Slot #1) birebir aynı olmalı. Özel kanalları Primary (ch0) yerine Secondary (1–7) kanala ekleyin.', en: 'Fix: Region (EU_868/EU_433), Modem Preset (LongFast), and Frequency Slot (Slot #1) must match. Put private groups on Secondary channels (1–7) so ch0 stays on the public slot.' },
+      { k: '🩺 Sorun: "Solar Düğüm Güneş Çıkınca Açılmıyor"', tr: 'Çözüm: Pil ~3.1V altına inince MCU "Deep Sleep Coma / Brownout" döngüsüne girer. Donanımsal LVD (düşük voltaj kesici) içeren MPPT/solar kart kullanın.', en: 'Fix: Draining below ~3.1V triggers a brownout / "Deep Sleep Coma" loop. Use a solar/MPPT board with a hardware Low-Voltage Disconnect (LVD) for clean reboots.' },
+      { k: '🩺 Sorun: "ROUTER Yaptım Ama Ağ Yavaşladı"', tr: 'Çözüm: ROUTER rolü akıllı flood gecikmesini kapatır ve paket çarpışması yaratır. Yalnızca izole yüksek tepelerde kullanın; normal kurulumlarda CLIENT seçin.', en: 'Fix: ROUTER disables smart flooding and causes collisions. Only use on isolated mountaintops; standard CLIENT nodes still relay intelligently.' },
+      { k: '🩺 Sorun: "Yayın (TX) Anında Cihaz Reset Atıyor"', tr: 'Çözüm: 1W (30 dBm) PA veya zayıf/ince kablolu küçük LiPo pilde TX anlık akımı voltajı çökertir. Yüksek deşarjlı 21700 veya LiFePO4 pil kullanın.', en: 'Fix: High TX pulse current (especially 1W / 30 dBm PA) sags weak LiPo cells or thin wires, causing reboots. Use high-discharge 21700 or LiFePO4 cells.' }
     ];
 
     let tipOffset = 0;
