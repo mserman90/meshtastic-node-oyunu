@@ -1290,39 +1290,40 @@
       <div class="brand">
         <div class="logo-box">M^</div>
         <div>
-          <h1>Meshtastic Node Hazırlama Oyunu</h1>
-          <p>Off-grid haberleşme ağı için parça seç, tezgâhta fiziksel montajı yap, flashla ve sahada test et.</p>
+          <h1 data-i18n="appTitle">Meshtastic Node Hazırlama Oyunu</h1>
+          <p data-i18n="appSubtitle">Off-grid haberleşme ağı için parça seç, tezgâhta fiziksel montajı yap, flashla ve sahada test et.</p>
         </div>
       </div>
 
       <div class="steps">
-        <div class="step-pill active" id="pill-1">1A. Malzeme (BOM)</div>
-        <div class="step-pill" id="pill-2">1B. Tezgâh Montajı</div>
-        <div class="step-pill" id="pill-3">2. Firmware & Config</div>
-        <div class="step-pill" id="pill-4">3. Saha Testi</div>
+        <div class="step-pill active" id="pill-1" data-i18n="step1a">1A. Malzeme (BOM)</div>
+        <div class="step-pill" id="pill-2" data-i18n="step1b">1B. Tezgâh Montajı</div>
+        <div class="step-pill" id="pill-3" data-i18n="step2">2. Firmware & Config</div>
+        <div class="step-pill" id="pill-4" data-i18n="step3">3. Saha Testi</div>
       </div>
 
       <div class="header-actions">
-        <a class="icon-link-btn" href="https://notebook.google.com/notebook/a6410c08-1264-4b1e-9e0a-b22b432afe34" target="_blank" rel="noopener noreferrer" title="Sıkça Sorulan Sorular (SSS / NotebookLM)" aria-label="Sıkça Sorulan Sorular">
+        <button class="btn-secondary" id="langToggleBtn" title="Türkçe / English">🌐 EN</button>
+        <a class="icon-link-btn" id="faqLinkBtn" href="https://notebook.google.com/notebook/a6410c08-1264-4b1e-9e0a-b22b432afe34" target="_blank" rel="noopener noreferrer" title="Sıkça Sorulan Sorular (SSS / NotebookLM)" aria-label="Sıkça Sorulan Sorular">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-4h2v2h-2v-2zm1.61-9.96c-2.06-.3-3.88.97-4.43 2.79-.18.58.26 1.17.87 1.17h.2c.41 0 .74-.29.88-.67.32-.89 1.27-1.5 2.3-1.28.95.2 1.65 1.13 1.57 2.1-.1 1.34-1.62 1.63-2.45 2.88 0 .01-.01.01-.01.02-.01.02-.02.03-.03.05-.09.15-.18.32-.25.5-.01.03-.03.05-.04.08-.01.02-.01.04-.02.07-.12.34-.2.75-.2 1.25h2c0-.42.11-.77.28-1.07.02-.03.03-.06.05-.09.08-.14.18-.27.28-.39.01-.01.02-.03.03-.04.1-.12.21-.23.33-.34.96-.91 2.26-1.65 1.99-3.56-.24-1.74-1.61-3.21-3.35-3.47z"/>
           </svg>
-          <span>SSS</span>
+          <span data-i18n="faqLabel">SSS</span>
         </a>
-        <a class="icon-link-btn" href="https://github.com/mserman90/meshtastic-node-oyunu" target="_blank" rel="noopener noreferrer" title="GitHub Deposu" aria-label="GitHub Deposu">
+        <a class="icon-link-btn" id="ghLinkBtn" href="https://github.com/mserman90/meshtastic-node-oyunu" target="_blank" rel="noopener noreferrer" title="GitHub Deposu" aria-label="GitHub Deposu">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
           </svg>
         </a>
         <button class="btn-secondary" id="soundToggleBtn" title="Sesi Aç/Kapat">🔊 Ses: Açık</button>
-        <button class="btn-secondary" id="resetBtn">↺ Sıfırla</button>
+        <button class="btn-secondary" id="resetBtn" data-i18n="resetBtn">↺ Sıfırla</button>
       </div>
     </header>
 
     <!-- Görev & Bütçe Seçim Çubuğu -->
     <section class="mission-bar">
       <div class="mission-top">
-        <span style="font-size:0.82rem; font-weight:700; color:var(--purple);">🎯 Görev & Bütçe Modu</span>
+        <span style="font-size:0.82rem; font-weight:700; color:var(--purple);" data-i18n="missionMode">🎯 Görev & Bütçe Modu</span>
         <div class="mission-tabs" id="missionTabs"></div>
       </div>
       <div class="mission-meta">
@@ -1334,33 +1335,33 @@
     <!-- Anlık İstatistik Göstergeleri -->
     <div class="stats-grid">
       <div class="stat-card">
-        <span class="stat-label">Pil / Solar Ömrü</span>
+        <span class="stat-label" data-i18n="statBatLabel">Pil / Solar Ömrü</span>
         <span class="stat-value c-green" id="stat-battery">0.0 gün</span>
         <span class="stat-sub" id="stat-battery-sub">Güç seçilmedi</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">RF Menzil (FSPL)</span>
+        <span class="stat-label" data-i18n="statRangeLabel">RF Menzil (FSPL)</span>
         <span class="stat-value c-blue" id="stat-range">0.0 km</span>
         <span class="stat-sub" id="stat-range-sub">Link bütçesi: -- dB</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">Maliyet / Bütçe</span>
+        <span class="stat-label" data-i18n="statCostLabel">Maliyet / Bütçe</span>
         <span class="stat-value c-yellow" id="stat-cost">0 ₺</span>
         <span class="stat-sub" id="stat-cost-sub">Toplam donanım</span>
         <div class="budget-bar" id="budgetBar"><div class="budget-fill" id="budgetFill"></div></div>
       </div>
       <div class="stat-card">
-        <span class="stat-label">Dayanıklılık</span>
+        <span class="stat-label" data-i18n="statDurLabel">Dayanıklılık</span>
         <span class="stat-value" id="stat-durability">0%</span>
-        <span class="stat-sub">Dış ortam koruması</span>
+        <span class="stat-sub" data-i18n="statDurSub">Dış ortam koruması</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">Güç Tüketimi</span>
+        <span class="stat-label" data-i18n="statPowerLabel">Güç Tüketimi</span>
         <span class="stat-value" id="stat-power">0 mA</span>
         <span class="stat-sub" id="stat-power-sub">0.00 Wh/gün</span>
       </div>
       <div class="stat-card">
-        <span class="stat-label">Toplam Ağırlık</span>
+        <span class="stat-label" data-i18n="statWeightLabel">Toplam Ağırlık</span>
         <span class="stat-value c-purple" id="stat-weight">0 g</span>
         <span class="stat-sub" id="stat-weight-sub">Taşınabilirlik</span>
       </div>
@@ -1371,7 +1372,7 @@
       <div class="workbench-layout">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🧾 Malzeme Listesi (BOM) & Yuvalar</div>
+            <div class="panel-title" data-i18n="bomTitle">🧾 Malzeme Listesi (BOM) & Yuvalar</div>
             <span style="font-size:0.78rem; color:var(--muted);" id="slotCountText">0 / 6 yuva dolu</span>
           </div>
 
@@ -1383,15 +1384,15 @@
           <div id="hwWarnings" class="warnings-stack"></div>
 
           <div class="footer-actions">
-            <button class="btn-secondary" id="autoFillBtn">⚡ Göreve Uygun Öneri</button>
-            <button class="btn-primary" id="toStage2Btn" disabled>Tezgâh Montajına Geç (1B) →</button>
+            <button class="btn-secondary" id="autoFillBtn" data-i18n="autoFillBtn">⚡ Göreve Uygun Öneri</button>
+            <button class="btn-primary" id="toStage2Btn" disabled data-i18n="toStage2Btn">Tezgâh Montajına Geç (1B) →</button>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">📦 Bileşen Kutusu</div>
-            <span style="font-size:0.75rem; color:var(--muted);">Sürükle-bırak veya tıkla</span>
+            <div class="panel-title" data-i18n="partsBoxTitle">📦 Bileşen Kutusu</div>
+            <span style="font-size:0.75rem; color:var(--muted);" data-i18n="dragOrClick">Sürükle-bırak veya tıkla</span>
           </div>
 
           <div class="cat-tabs" id="catTabs"></div>
@@ -1403,10 +1404,9 @@
     <!-- AŞAMA 1B: ADIM ADIM FİZİKSEL TEZGÂH MONTAJI -->
     <section class="stage" id="stage-2">
       <div class="assembly-layout">
-        <!-- Sol: Canlı Fiziksel Montaj Şeması -->
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🛠️ Canlı Montaj Tezgâhı</div>
+            <div class="panel-title" data-i18n="benchTitle">🛠️ Canlı Montaj Tezgâhı</div>
             <span class="tag" id="asmProgressTag">0 / 4 adım</span>
           </div>
 
@@ -1415,16 +1415,15 @@
             <div class="bench-parts-strip" id="benchPartsStrip"></div>
             <div class="bench-status-grid" id="benchStatusGrid"></div>
 
-            <!-- NanoVNA-H4 SWR Ölçeri -->
             <div class="vna-card">
               <div class="vna-head">
                 <div class="vna-title">📟 NanoVNA-H4 • SWR (800–950 MHz)</div>
-                <div class="vna-readout" id="vnaReadout">SWR: ∞ (Açık)</div>
+                <div class="vna-readout" id="vnaReadout">SWR: ∞</div>
               </div>
               <div class="vna-svg-wrap" id="vnaSvgWrap"></div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span style="font-size:0.72rem; color:var(--muted);" id="vnaSubText">Marker 1: 868.0 MHz</span>
-                <button type="button" class="btn-secondary btn-sm" id="vnaSweepBtn">📊 NanoVNA Tarama Yap</button>
+                <button type="button" class="btn-secondary btn-sm" id="vnaSweepBtn" data-i18n="vnaSweepBtn">📊 NanoVNA Tarama Yap</button>
               </div>
             </div>
           </div>
@@ -1432,22 +1431,21 @@
           <div id="asmWarnings" class="warnings-stack"></div>
 
           <div class="footer-actions" style="margin-top:auto;">
-            <button class="btn-secondary" id="backToStage1Btn">← Malzemeye Dön</button>
-            <button class="btn-secondary" id="quickAssembleBtn">⚡ Hızlı Doğru Montaj</button>
+            <button class="btn-secondary" id="backToStage1Btn" data-i18n="backToStage1Btn">← Malzemeye Dön</button>
+            <button class="btn-secondary" id="quickAssembleBtn" data-i18n="quickAssembleBtn">⚡ Hızlı Doğru Montaj</button>
           </div>
         </div>
 
-        <!-- Sağ: 4 Sıralı Fiziksel Montaj Adımı -->
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">📋 Fiziksel Montaj Prosedürü</div>
-            <span style="font-size:0.75rem; color:var(--yellow);">Kural: Önce Anten, En Son Güç!</span>
+            <div class="panel-title" data-i18n="procTitle">📋 Fiziksel Montaj Prosedürü</div>
+            <span style="font-size:0.75rem; color:var(--yellow);" data-i18n="antFirstRule">Kural: Önce Anten, En Son Güç!</span>
           </div>
 
           <div class="asm-steps" id="asmStepsContainer"></div>
 
           <div class="footer-actions" style="justify-content:flex-end;">
-            <button class="btn-primary" id="toStage3Btn" disabled>Firmware & Config Aşamasına Geç →</button>
+            <button class="btn-primary" id="toStage3Btn" disabled data-i18n="toStage3Btn">Firmware & Config Aşamasına Geç →</button>
           </div>
         </div>
       </div>
@@ -1458,53 +1456,53 @@
       <div class="config-layout">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">⚙️ Firmware & Radyo Yapılandırması</div>
+            <div class="panel-title" data-i18n="cfgTitle">⚙️ Firmware & Radyo Yapılandırması</div>
           </div>
 
           <div class="form-group">
-            <label for="cfgRegion">Bölge (Region) — Türkiye / Avrupa için EU_868</label>
+            <label for="cfgRegion" data-i18n="lblRegion">Bölge (Region) — Türkiye / Avrupa için EU_868</label>
             <select id="cfgRegion">
-              <option value="EU_868">EU_868 (Doğru - Türkiye / Avrupa Standardı)</option>
-              <option value="US_915">US_915 (ABD - Türkiye'de yasadışı / yanlış frekans)</option>
-              <option value="JP_920">JP_920 (Japonya - Ağ uyumsuzluğu / düşük puan)</option>
+              <option value="EU_868" data-i18n="optEu868">EU_868 (Doğru - Türkiye / Avrupa Standardı)</option>
+              <option value="US_915" data-i18n="optUs915">US_915 (ABD - Türkiye'de yasadışı / yanlış frekans)</option>
+              <option value="JP_920" data-i18n="optJp920">JP_920 (Japonya - Ağ uyumsuzluğu / düşük puan)</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="cfgPreset">Modem Preset (SF / Bant Genişliği / Hassasiyet)</label>
+            <label for="cfgPreset" data-i18n="lblPreset">Modem Preset (SF / Bant Genişliği / Hassasiyet)</label>
             <select id="cfgPreset">
-              <option value="LongFast">LongFast (SF11 / 250kHz • -131 dBm — Standart ağ)</option>
-              <option value="LongModerate">LongModerate (SF11 / 125kHz • -134 dBm — Geniş menzil)</option>
-              <option value="LongSlow">LongSlow (SF12 / 125kHz • -137 dBm — Maks. menzil)</option>
-              <option value="ShortTurbo">ShortTurbo (SF7 / 500kHz • -118 dBm — Hızlı, kısa menzil)</option>
+              <option value="LongFast" data-i18n="optLongFast">LongFast (SF11 / 250kHz • -131 dBm — Standart ağ)</option>
+              <option value="LongModerate" data-i18n="optLongMod">LongModerate (SF11 / 125kHz • -134 dBm — Geniş menzil)</option>
+              <option value="LongSlow" data-i18n="optLongSlow">LongSlow (SF12 / 125kHz • -137 dBm — Maks. menzil)</option>
+              <option value="ShortTurbo" data-i18n="optShortTurbo">ShortTurbo (SF7 / 500kHz • -118 dBm — Hızlı, kısa menzil)</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="cfgRole">Cihaz Rolü (Device Role)</label>
+            <label for="cfgRole" data-i18n="lblRole">Cihaz Rolü (Device Role)</label>
             <select id="cfgRole">
-              <option value="CLIENT">CLIENT (Önerilen - Genel kullanım & röle desteği)</option>
-              <option value="ROUTER">ROUTER (Yüksek tepe / sabit solar röle istasyonu)</option>
-              <option value="CLIENT_MUTE">CLIENT_MUTE (Pil dostu - mesaj tekrarlamaz, -%15 mA)</option>
+              <option value="CLIENT" data-i18n="optClient">CLIENT (Önerilen - Genel kullanım & röle desteği)</option>
+              <option value="ROUTER" data-i18n="optRouter">ROUTER (Yüksek tepe / sabit solar röle istasyonu)</option>
+              <option value="CLIENT_MUTE" data-i18n="optClientMute">CLIENT_MUTE (Pil dostu - mesaj tekrarlamaz, -%15 mA)</option>
             </select>
           </div>
 
           <div class="form-row-2">
             <div class="form-group">
-              <label for="cfgHopLimit">Max Hop Limit (1–7)</label>
+              <label for="cfgHopLimit" data-i18n="lblHopLimit">Max Hop Limit (1–7)</label>
               <select id="cfgHopLimit">
-                <option value="1">1 Hop (Sadece doğrudan bağlantı)</option>
-                <option value="2">2 Hop (Kısa röle zinciri)</option>
-                <option value="3" selected>3 Hop (Meshtastic Standart ✓)</option>
-                <option value="5">5 Hop (Geniş alan — yüksek trafik)</option>
-                <option value="7">7 Hop (Maksimum — ağ tıkanma riski!)</option>
+                <option value="1" data-i18n="optHop1">1 Hop (Sadece doğrudan bağlantı)</option>
+                <option value="2" data-i18n="optHop2">2 Hop (Kısa röle zinciri)</option>
+                <option value="3" selected data-i18n="optHop3">3 Hop (Meshtastic Standart ✓)</option>
+                <option value="5" data-i18n="optHop5">5 Hop (Geniş alan — yüksek trafik)</option>
+                <option value="7" data-i18n="optHop7">7 Hop (Maksimum — ağ tıkanma riski!)</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="cfgGpsInterval">GPS Yayın Aralığı</label>
+              <label for="cfgGpsInterval" data-i18n="lblGpsInt">GPS Yayın Aralığı</label>
               <select id="cfgGpsInterval">
-                <option value="smart" selected>Smart / 15 dk (Düşük Airtime ✓)</option>
-                <option value="fast">30 sn Sık Yayın (+8 mA, yüksek Airtime)</option>
+                <option value="smart" selected data-i18n="optGpsSmart">Smart / 15 dk (Düşük Airtime ✓)</option>
+                <option value="fast" data-i18n="optGpsFast">30 sn Sık Yayın (+8 mA, yüksek Airtime)</option>
               </select>
             </div>
           </div>
@@ -1512,44 +1510,44 @@
           <div class="form-group">
             <label class="check-toggle" style="width:100%;">
               <input type="checkbox" id="cfgDisableBtWifi" />
-              Bluetooth / Wi-Fi Kapalı (Güç Tasarrufu: ESP32 -16 mA, nRF -2 mA)
+              <span data-i18n="lblDisableBt">Bluetooth / Wi-Fi Kapalı (Güç Tasarrufu: ESP32 -16 mA, nRF -2 mA)</span>
             </label>
           </div>
 
           <div class="form-group">
-            <label for="cfgChannel">Kanal Adı (Channel Name)</label>
+            <label for="cfgChannel" data-i18n="lblChannel">Kanal Adı (Channel Name)</label>
             <input type="text" id="cfgChannel" value="TR_Acil_Mesh" maxlength="16" />
           </div>
 
           <div class="form-group">
-            <label for="cfgPsk">PSK Şifreleme Anahtarı (AES-256 Base64)</label>
+            <label for="cfgPsk" data-i18n="lblPsk">PSK Şifreleme Anahtarı (AES-256 Base64)</label>
             <div class="psk-row">
               <input type="text" id="cfgPsk" readonly />
-              <button class="btn-secondary" id="genPskBtn" type="button">🔑 Anahtar Üret</button>
+              <button class="btn-secondary" id="genPskBtn" type="button" data-i18n="genPskBtn">🔑 Anahtar Üret</button>
             </div>
           </div>
 
           <div id="cfgWarnings" class="warnings-stack"></div>
 
           <div class="footer-actions">
-            <button class="btn-secondary" id="backToStage2Btn">← Tezgâha Dön (1B)</button>
-            <button class="btn-blue" id="flashBtn">⚡ Firmware Flashla</button>
+            <button class="btn-secondary" id="backToStage2Btn" data-i18n="backToStage2Btn">← Tezgâha Dön (1B)</button>
+            <button class="btn-blue" id="flashBtn" data-i18n="flashBtn">⚡ Firmware Flashla</button>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">💻 Seri Konsol & RF Bütçesi</div>
+            <div class="panel-title" data-i18n="consoleTitle">💻 Seri Konsol & RF Bütçesi</div>
             <span id="flashStatusText" style="font-size:0.78rem; color:var(--muted);">Hazır</span>
           </div>
 
           <div class="rf-summary-grid">
-            <div class="rf-pill"><span>EIRP (Çıkış + Anten)</span><strong id="rf-eirp">-- dBm</strong></div>
-            <div class="rf-pill"><span>LoRa Hassasiyet</span><strong id="rf-sens">-- dBm</strong></div>
-            <div class="rf-pill"><span>Toplam Link Bütçesi</span><strong id="rf-budget">-- dB</strong></div>
-            <div class="rf-pill"><span>Hava Süresi (ToA)</span><strong id="rf-toa">-- ms</strong></div>
+            <div class="rf-pill"><span data-i18n="rfEirp">EIRP (Çıkış + Anten)</span><strong id="rf-eirp">-- dBm</strong></div>
+            <div class="rf-pill"><span data-i18n="rfSens">LoRa Hassasiyet</span><strong id="rf-sens">-- dBm</strong></div>
+            <div class="rf-pill"><span data-i18n="rfBudget">Toplam Link Bütçesi</span><strong id="rf-budget">-- dB</strong></div>
+            <div class="rf-pill"><span data-i18n="rfToa">Hava Süresi (ToA)</span><strong id="rf-toa">-- ms</strong></div>
             <div class="rf-pill"><span>EU_868 Duty Cycle</span><strong id="rf-duty">--%</strong></div>
-            <div class="rf-pill"><span>Kanal Doluluğu (ChUtil)</span><strong id="rf-chutil">--%</strong></div>
+            <div class="rf-pill"><span data-i18n="rfChUtil">Kanal Doluluğu (ChUtil)</span><strong id="rf-chutil">--%</strong></div>
           </div>
 
           <div class="progress-wrap">
@@ -1560,14 +1558,14 @@
 
           <div class="cli-box">
             <div class="cli-head">
-              <span>⌨️ Gerçek Cihaz İçin Meshtastic CLI Komutu</span>
-              <button type="button" class="btn-secondary btn-sm" id="copyCliBtn">📋 CLI Kopyala</button>
+              <span data-i18n="cliHead">⌨️ Gerçek Cihaz İçin Meshtastic CLI Komutu</span>
+              <button type="button" class="btn-secondary btn-sm" id="copyCliBtn" data-i18n="copyCliBtn">📋 CLI Kopyala</button>
             </div>
             <div class="cli-code" id="cliCommandBox"></div>
           </div>
 
           <div class="footer-actions" style="justify-content:flex-end;">
-            <button class="btn-primary" id="toStage4Btn" disabled>Saha Testine Geç →</button>
+            <button class="btn-primary" id="toStage4Btn" disabled data-i18n="toStage4Btn">Saha Testine Geç →</button>
           </div>
         </div>
       </div>
@@ -1578,7 +1576,7 @@
       <div class="field-layout">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu</div>
+            <div class="panel-title" data-i18n="fieldTitle">🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu</div>
             <span class="tag" id="scenarioTag">Senaryo: Yükleniyor...</span>
           </div>
 
@@ -1590,7 +1588,7 @@
           <div class="field-controls">
             <div class="slider-group">
               <div class="slider-head">
-                <span>🗼 Anten Direği Yüksekliği (AGL)</span>
+                <span data-i18n="lblAgl">🗼 Anten Direği Yüksekliği (AGL)</span>
                 <strong id="aglValueLabel">2.0 m (El / Masa)</strong>
               </div>
               <input type="range" id="aglSlider" min="1.5" max="20" step="0.5" value="2.0" />
@@ -1598,7 +1596,7 @@
 
             <div class="slider-group" id="yagiControlGroup" style="display:none;">
               <div class="slider-head">
-                <span>🧭 Yagi Azimut (Yön Açısı)</span>
+                <span data-i18n="lblYagi">🧭 Yagi Azimut (Yön Açısı)</span>
                 <strong id="yagiAngleLabel">45°</strong>
               </div>
               <input type="range" id="yagiSlider" min="0" max="359" step="1" value="45" />
@@ -1606,19 +1604,19 @@
 
             <div class="slider-group">
               <div class="slider-head">
-                <span>🌡️ Mevsim & Ortam Sıcaklığı</span>
+                <span data-i18n="lblSeason">🌡️ Mevsim & Ortam Sıcaklığı</span>
                 <strong id="seasonLabel">Ilıman (+12°C)</strong>
               </div>
               <select id="seasonSelect" style="padding:6px 8px; font-size:0.78rem;">
-                <option value="summer">☀️ Yaz (+25°C • 5.0h Güneş)</option>
-                <option value="mild" selected>🍂 Ilıman (+12°C • 3.5h Güneş)</option>
-                <option value="winter">❄️ Kış / Dağ (-10°C • 1.8h Güneş)</option>
+                <option value="summer" data-i18n="optSummer">☀️ Yaz (+25°C • 5.0h Güneş)</option>
+                <option value="mild" selected data-i18n="optMild">🍂 Ilıman (+12°C • 3.5h Güneş)</option>
+                <option value="winter" data-i18n="optWinter">❄️ Kış / Dağ (-10°C • 1.8h Güneş)</option>
               </select>
             </div>
 
             <div class="slider-group" style="justify-content:center;">
               <div class="slider-head">
-                <span>📐 1. Fresnel Temizliği</span>
+                <span data-i18n="lblFresnel">📐 1. Fresnel Temizliği</span>
                 <strong id="fresnelClearLabel">--%</strong>
               </div>
               <div style="font-size:0.72rem; color:var(--muted);" id="fresnelSubLabel">Haritada SENİN NODE'u sürükleyebilirsiniz</div>
@@ -1631,57 +1629,56 @@
 
           <div class="telemetry-grid">
             <div class="tele-box">
-              <div class="k">RSSI (Alınan Sinyal)</div>
+              <div class="k" data-i18n="teleRssi">RSSI (Alınan Sinyal)</div>
               <div class="v c-blue" id="tele-rssi">-- dBm</div>
             </div>
             <div class="tele-box">
-              <div class="k">SNR (Sinyal / Gürültü)</div>
+              <div class="k" data-i18n="teleSnr">SNR (Sinyal / Gürültü)</div>
               <div class="v c-green" id="tele-snr">-- dB</div>
             </div>
             <div class="tele-box">
-              <div class="k">Link Marjı (Margin)</div>
+              <div class="k" data-i18n="teleMargin">Link Marjı (Margin)</div>
               <div class="v c-purple" id="tele-margin">-- dB</div>
             </div>
             <div class="tele-box">
-              <div class="k">FSPL + Engel Kaybı</div>
+              <div class="k" data-i18n="teleLoss">FSPL + Engel Kaybı</div>
               <div class="v" id="tele-loss">-- dB</div>
             </div>
             <div class="tele-box">
-              <div class="k">Paket İletimi (HOP)</div>
+              <div class="k" data-i18n="teleHops">Paket İletimi (HOP)</div>
               <div class="v" id="tele-hops">Bekleniyor</div>
             </div>
             <div class="tele-box">
-              <div class="k">Teslimat Durumu</div>
+              <div class="k" data-i18n="teleStatus">Teslimat Durumu</div>
               <div class="v" id="tele-status">Test Başlatılmadı</div>
             </div>
           </div>
 
           <div class="footer-actions">
-            <button class="btn-secondary" id="backToStage3Btn">← Config'e Dön</button>
+            <button class="btn-secondary" id="backToStage3Btn" data-i18n="backToStage3Btn">← Config'e Dön</button>
             <div style="display:flex; gap:8px;">
-              <button class="btn-secondary" id="newScenarioBtn">🔄 Senaryo Değiştir</button>
-              <button class="btn-primary" id="pingBtn">📡 Ping Gönder / Testi Başlat</button>
+              <button class="btn-secondary" id="newScenarioBtn" data-i18n="newScenarioBtn">🔄 Senaryo Değiştir</button>
+              <button class="btn-primary" id="pingBtn" data-i18n="pingBtn">📡 Ping Gönder / Testi Başlat</button>
             </div>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🏆 Test Sonucu & Görev Değerlendirmesi</div>
+            <div class="panel-title" data-i18n="resultTitle">🏆 Test Sonucu & Görev Değerlendirmesi</div>
           </div>
 
           <div class="badge-box" id="resultBox">
-            <div style="font-size:0.8rem; color:var(--muted);">SAHA TESTİ PUANI</div>
+            <div style="font-size:0.8rem; color:var(--muted);" data-i18n="scoreHeading">SAHA TESTİ PUANI</div>
             <div class="score-circle" id="finalScore">-- / 100</div>
             <div style="font-weight:700; color:var(--blue);" id="finalBadge">Test bekleniyor...</div>
           </div>
 
           <div class="mission-result-banner" id="missionResultBanner"></div>
 
-          <!-- 72 Saatlik Batarya & Solar Simülasyon Grafiği -->
           <div class="chart72-card">
             <div class="chart72-head">
-              <span>🔋 72 Saatlik Pil & Solar Simülasyonu</span>
+              <span data-i18n="chart72Title">🔋 72 Saatlik Pil & Solar Simülasyonu</span>
               <span style="font-family:var(--mono); font-size:0.74rem;" id="chart72Status">--</span>
             </div>
             <div class="chart72-svg-wrap" id="chart72SvgWrap"></div>
@@ -1691,7 +1688,7 @@
           <ul class="eval-list" id="evalList"></ul>
 
           <div class="footer-actions" style="margin-top:auto;">
-            <button class="btn-primary" id="newNodeBtn" style="width:100%;">✨ Yeni Node Hazırla</button>
+            <button class="btn-primary" id="newNodeBtn" style="width:100%;" data-i18n="newNodeBtn">✨ Yeni Node Hazırla</button>
           </div>
         </div>
       </div>
@@ -1699,6 +1696,239 @@
   </div>
 
   <script>
+    // --- ÇOK DİLLİ ARAYÜZ (TR VARSAYILAN / EN) ---
+    const I18N = {
+      tr: {
+        pageTitle: 'Meshtastic Node Hazırlama Oyunu',
+        appTitle: 'Meshtastic Node Hazırlama Oyunu',
+        appSubtitle: 'Off-grid haberleşme ağı için parça seç, tezgâhta fiziksel montajı yap, flashla ve sahada test et.',
+        step1a: '1A. Malzeme (BOM)',
+        step1b: '1B. Tezgâh Montajı',
+        step2: '2. Firmware & Config',
+        step3: '3. Saha Testi',
+        faqLabel: 'SSS',
+        resetBtn: '↺ Sıfırla',
+        missionMode: '🎯 Görev & Bütçe Modu',
+        statBatLabel: 'Pil / Solar Ömrü',
+        statRangeLabel: 'RF Menzil (FSPL)',
+        statCostLabel: 'Maliyet / Bütçe',
+        statDurLabel: 'Dayanıklılık',
+        statDurSub: 'Dış ortam koruması',
+        statPowerLabel: 'Güç Tüketimi',
+        statWeightLabel: 'Toplam Ağırlık',
+        bomTitle: '🧾 Malzeme Listesi (BOM) & Yuvalar',
+        autoFillBtn: '⚡ Göreve Uygun Öneri',
+        toStage2Btn: 'Tezgâh Montajına Geç (1B) →',
+        partsBoxTitle: '📦 Bileşen Kutusu',
+        dragOrClick: 'Sürükle-bırak veya tıkla',
+        benchTitle: '🛠️ Canlı Montaj Tezgâhı',
+        vnaSweepBtn: '📊 NanoVNA Tarama Yap',
+        backToStage1Btn: '← Malzemeye Dön',
+        quickAssembleBtn: '⚡ Hızlı Doğru Montaj',
+        procTitle: '📋 Fiziksel Montaj Prosedürü',
+        antFirstRule: 'Kural: Önce Anten, En Son Güç!',
+        toStage3Btn: 'Firmware & Config Aşamasına Geç →',
+        cfgTitle: '⚙️ Firmware & Radyo Yapılandırması',
+        lblRegion: 'Bölge (Region) — Türkiye / Avrupa için EU_868',
+        optEu868: 'EU_868 (Doğru - Türkiye / Avrupa Standardı)',
+        optUs915: 'US_915 (ABD - Türkiye\'de yasadışı / yanlış frekans)',
+        optJp920: 'JP_920 (Japonya - Ağ uyumsuzluğu / düşük puan)',
+        lblPreset: 'Modem Preset (SF / Bant Genişliği / Hassasiyet)',
+        optLongFast: 'LongFast (SF11 / 250kHz • -131 dBm — Standart ağ)',
+        optLongMod: 'LongModerate (SF11 / 125kHz • -134 dBm — Geniş menzil)',
+        optLongSlow: 'LongSlow (SF12 / 125kHz • -137 dBm — Maks. menzil)',
+        optShortTurbo: 'ShortTurbo (SF7 / 500kHz • -118 dBm — Hızlı, kısa menzil)',
+        lblRole: 'Cihaz Rolü (Device Role)',
+        optClient: 'CLIENT (Önerilen - Genel kullanım & röle desteği)',
+        optRouter: 'ROUTER (Yüksek tepe / sabit solar röle istasyonu)',
+        optClientMute: 'CLIENT_MUTE (Pil dostu - mesaj tekrarlamaz, -%15 mA)',
+        lblHopLimit: 'Max Hop Limit (1–7)',
+        optHop1: '1 Hop (Sadece doğrudan bağlantı)',
+        optHop2: '2 Hop (Kısa röle zinciri)',
+        optHop3: '3 Hop (Meshtastic Standart ✓)',
+        optHop5: '5 Hop (Geniş alan — yüksek trafik)',
+        optHop7: '7 Hop (Maksimum — ağ tıkanma riski!)',
+        lblGpsInt: 'GPS Yayın Aralığı',
+        optGpsSmart: 'Smart / 15 dk (Düşük Airtime ✓)',
+        optGpsFast: '30 sn Sık Yayın (+8 mA, yüksek Airtime)',
+        lblDisableBt: 'Bluetooth / Wi-Fi Kapalı (Güç Tasarrufu: ESP32 -16 mA, nRF -2 mA)',
+        lblChannel: 'Kanal Adı (Channel Name)',
+        lblPsk: 'PSK Şifreleme Anahtarı (AES-256 Base64)',
+        genPskBtn: '🔑 Anahtar Üret',
+        backToStage2Btn: '← Tezgâha Dön (1B)',
+        flashBtn: '⚡ Firmware Flashla',
+        consoleTitle: '💻 Seri Konsol & RF Bütçesi',
+        rfEirp: 'EIRP (Çıkış + Anten)',
+        rfSens: 'LoRa Hassasiyet',
+        rfBudget: 'Toplam Link Bütçesi',
+        rfToa: 'Hava Süresi (ToA)',
+        rfChUtil: 'Kanal Doluluğu (ChUtil)',
+        cliHead: '⌨️ Gerçek Cihaz İçin Meshtastic CLI Komutu',
+        copyCliBtn: '📋 CLI Kopyala',
+        toStage4Btn: 'Saha Testine Geç →',
+        fieldTitle: '🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu',
+        lblAgl: '🗼 Anten Direği Yüksekliği (AGL)',
+        lblYagi: '🧭 Yagi Azimut (Yön Açısı)',
+        lblSeason: '🌡️ Mevsim & Ortam Sıcaklığı',
+        optSummer: '☀️ Yaz (+25°C • 5.0h Güneş)',
+        optMild: '🍂 Ilıman (+12°C • 3.5h Güneş)',
+        optWinter: '❄️ Kış / Dağ (-10°C • 1.8h Güneş)',
+        lblFresnel: '📐 1. Fresnel Temizliği',
+        teleRssi: 'RSSI (Alınan Sinyal)',
+        teleSnr: 'SNR (Sinyal / Gürültü)',
+        teleMargin: 'Link Marjı (Margin)',
+        teleLoss: 'FSPL + Engel Kaybı',
+        teleHops: 'Paket İletimi (HOP)',
+        teleStatus: 'Teslimat Durumu',
+        backToStage3Btn: '← Config\'e Dön',
+        newScenarioBtn: '🔄 Senaryo Değiştir',
+        pingBtn: '📡 Ping Gönder / Testi Başlat',
+        resultTitle: '🏆 Test Sonucu & Görev Değerlendirmesi',
+        scoreHeading: 'SAHA TESTİ PUANI',
+        chart72Title: '🔋 72 Saatlik Pil & Solar Simülasyonu',
+        newNodeBtn: '✨ Yeni Node Hazırla'
+      },
+      en: {
+        pageTitle: 'Meshtastic Node Builder Game',
+        appTitle: 'Meshtastic Node Builder Game',
+        appSubtitle: 'Pick hardware, assemble on the workbench, flash firmware, and field-test your off-grid mesh node.',
+        step1a: '1A. Parts (BOM)',
+        step1b: '1B. Workbench',
+        step2: '2. Firmware & Config',
+        step3: '3. Field Test',
+        faqLabel: 'FAQ',
+        resetBtn: '↺ Reset',
+        missionMode: '🎯 Mission & Budget Mode',
+        statBatLabel: 'Battery / Solar Life',
+        statRangeLabel: 'RF Range (FSPL)',
+        statCostLabel: 'Cost / Budget',
+        statDurLabel: 'Durability',
+        statDurSub: 'Weather protection',
+        statPowerLabel: 'Power Draw',
+        statWeightLabel: 'Total Weight',
+        bomTitle: '🧾 Bill of Materials (BOM) & Slots',
+        autoFillBtn: '⚡ Recommended Build',
+        toStage2Btn: 'Proceed to Workbench (1B) →',
+        partsBoxTitle: '📦 Component Box',
+        dragOrClick: 'Drag & drop or click',
+        benchTitle: '🛠️ Live Assembly Workbench',
+        vnaSweepBtn: '📊 Run NanoVNA Sweep',
+        backToStage1Btn: '← Back to Parts',
+        quickAssembleBtn: '⚡ Quick Proper Assembly',
+        procTitle: '📋 Physical Assembly Procedure',
+        antFirstRule: 'Rule: Antenna First, Power Last!',
+        toStage3Btn: 'Proceed to Firmware & Config →',
+        cfgTitle: '⚙️ Firmware & Radio Configuration',
+        lblRegion: 'Region — EU_868 for Europe / Türkiye',
+        optEu868: 'EU_868 (Correct - Europe / TR Standard)',
+        optUs915: 'US_915 (US - Illegal / wrong band in EU/TR)',
+        optJp920: 'JP_920 (Japan - Mesh mismatch / low score)',
+        lblPreset: 'Modem Preset (SF / Bandwidth / Sensitivity)',
+        optLongFast: 'LongFast (SF11 / 250kHz • -131 dBm — Standard mesh)',
+        optLongMod: 'LongModerate (SF11 / 125kHz • -134 dBm — Extended range)',
+        optLongSlow: 'LongSlow (SF12 / 125kHz • -137 dBm — Max range)',
+        optShortTurbo: 'ShortTurbo (SF7 / 500kHz • -118 dBm — Fast, short range)',
+        lblRole: 'Device Role',
+        optClient: 'CLIENT (Recommended - General use & relay support)',
+        optRouter: 'ROUTER (High hilltop / fixed solar relay station)',
+        optClientMute: 'CLIENT_MUTE (Battery saver - no rebroadcast, -15% mA)',
+        lblHopLimit: 'Max Hop Limit (1–7)',
+        optHop1: '1 Hop (Direct link only)',
+        optHop2: '2 Hops (Short relay chain)',
+        optHop3: '3 Hops (Meshtastic Standard ✓)',
+        optHop5: '5 Hops (Wide area — higher traffic)',
+        optHop7: '7 Hops (Max — mesh congestion risk!)',
+        lblGpsInt: 'GPS Broadcast Interval',
+        optGpsSmart: 'Smart / 15 min (Low Airtime ✓)',
+        optGpsFast: '30 sec Frequent (+8 mA, high Airtime)',
+        lblDisableBt: 'Bluetooth / Wi-Fi Off (Power Saver: ESP32 -16 mA, nRF -2 mA)',
+        lblChannel: 'Channel Name',
+        lblPsk: 'PSK Encryption Key (AES-256 Base64)',
+        genPskBtn: '🔑 Generate Key',
+        backToStage2Btn: '← Back to Workbench (1B)',
+        flashBtn: '⚡ Flash Firmware',
+        consoleTitle: '💻 Serial Console & RF Budget',
+        rfEirp: 'EIRP (TX + Antenna)',
+        rfSens: 'LoRa Sensitivity',
+        rfBudget: 'Total Link Budget',
+        rfToa: 'Time-on-Air (ToA)',
+        rfChUtil: 'Channel Util (ChUtil)',
+        cliHead: '⌨️ Real Device Meshtastic CLI Command',
+        copyCliBtn: '📋 Copy CLI',
+        toStage4Btn: 'Proceed to Field Test →',
+        fieldTitle: '🗺️ 2D Topography, Fresnel Profile & Signal Simulation',
+        lblAgl: '🗼 Antenna Mast Height (AGL)',
+        lblYagi: '🧭 Yagi Azimuth (Bearing)',
+        lblSeason: '🌡️ Season & Ambient Temp',
+        optSummer: '☀️ Summer (+25°C • 5.0h Sun)',
+        optMild: '🍂 Mild (+12°C • 3.5h Sun)',
+        optWinter: '❄️ Winter / Mountain (-10°C • 1.8h Sun)',
+        lblFresnel: '📐 1st Fresnel Clearance',
+        teleRssi: 'RSSI (Received Signal)',
+        teleSnr: 'SNR (Signal / Noise)',
+        teleMargin: 'Link Margin',
+        teleLoss: 'FSPL + Obstacle Loss',
+        teleHops: 'Packet Delivery (HOP)',
+        teleStatus: 'Delivery Status',
+        backToStage3Btn: '← Back to Config',
+        newScenarioBtn: '🔄 Switch Scenario',
+        pingBtn: '📡 Send Ping / Start Test',
+        resultTitle: '🏆 Test Result & Mission Review',
+        scoreHeading: 'FIELD TEST SCORE',
+        chart72Title: '🔋 72-Hour Battery & Solar Simulation',
+        newNodeBtn: '✨ Build New Node'
+      }
+    };
+
+    const CATEGORIES_EN = { mcu: 'MCU / LoRa', antenna: 'Antenna', power: 'Power', gps: 'GPS', screen: 'Screen', case: 'Case' };
+    const SEASONS_EN = { summer: 'Summer (+25°C)', mild: 'Mild (+12°C)', winter: 'Winter / Mountain (-10°C)' };
+    const PARTS_EN = {
+      heltec_v3:     { name: 'Heltec V3 (ESP32-S3)', desc: 'Budget-friendly Wi-Fi/BLE SX1262 board; requires pin header soldering and has higher power draw.' },
+      xiao_nrf:      { name: 'Seeed Xiao nRF52840 + Wio-SX1262', desc: 'Ultra-lightweight, affordable, lowest-power pocket/solar node favorite (soldered headers).' },
+      rak4631:       { name: 'RAK4631 WisBlock (nRF52840)', desc: 'Modular solderless WisBlock core with ultra-low power consumption—the solar relay standard.' },
+      tbeam:         { name: 'LilyGO T-Beam (Built-in GPS)', desc: 'Field-ready board with integrated u-blox GPS and 18650 battery holder (no external GPS needed).' },
+      station_g2:    { name: 'Station G2 (High-Power PA)', desc: 'External PA + LNA delivering 30 dBm (1W) TX power for long valley links (watch EU_868 ERP limits).' },
+      ant_58:        { name: '868 MHz 5.8 dBi Fiberglass', desc: 'EU/TR 868 MHz outdoor high-gain fiberglass omni antenna.' },
+      ant_30:        { name: '868 MHz 3.0 dBi Gizont Whip', desc: 'Flexible whip antenna with the best performance-to-size ratio for portable nodes.' },
+      ant_2:         { name: '868 MHz 2.0 dBi Stubby', desc: 'Compact and affordable short antenna suitable for close urban range.' },
+      ant_80:        { name: '868 MHz 8.0 dBi Yagi (Directional)', desc: 'High directional gain for point-to-point mountain/valley links (requires azimuth alignment).' },
+      ant_433:       { name: '433 MHz Antenna', desc: 'WARNING: Wrong band for 868/915 MHz! Causes high SWR (~18 dB loss) and PA damage risk.' },
+      lipo_1200:     { name: 'LiPo Pouch (1200 mAh)', desc: 'Ultra-light slim pocket battery; runs for days with nRF52840 boards.' },
+      liion_18650:   { name: '18650 Li-Ion (3000 mAh)', desc: 'Widely available, portable, reliable lithium-ion cell.' },
+      liion_21700:   { name: '21700 Li-Ion (5000 mAh)', desc: 'High energy density cell ideal for extended portable field missions.' },
+      lifepo4_solar: { name: 'LiFePO4 (6000 mAh) + 5W Solar', desc: 'Extreme cold/heat resilience (-20°C/+60°C) with 5W solar panel (needs 3.65V MPPT controller).' },
+      usb_cable:     { name: 'USB Cable (Mains Power)', desc: 'Requires wall outlet/powerbank; shuts down immediately in field outages.' },
+      gps_m10s:      { name: 'u-blox MAX-M10S (Low Power)', desc: 'Next-gen low-power GNSS module with fast satellite lock (UART TX↔RX).' },
+      gps_neo6m:     { name: 'u-blox NEO-6M GPS', desc: 'Budget GPS module for location sharing and map tracking (UART TX↔RX).' },
+      gps_none:      { name: 'No External GPS', desc: 'Saves battery and weight; ideal for fixed stations or T-Beam.' },
+      scr_oled:      { name: '0.96" OLED Display', desc: 'Crisp I2C message & telemetry display (+10 mA draw).' },
+      scr_eink:      { name: '2.13" E-Ink Display', desc: 'Ultra-low power draw and crystal-clear sunlight readability.' },
+      scr_none:      { name: 'No Display (Headless)', desc: 'Managed via BLE phone app; maximizes battery life and durability.' },
+      case_ip67:     { name: 'IP67 Waterproof Enclosure', desc: 'Full outdoor protection against rain, dust, and roof/mast mounting (O-ring + desiccant recommended).' },
+      case_alu:      { name: 'Aluminum RF Case (IP66)', desc: 'Superior protection against wind, impact, UV, and RF interference.' },
+      case_3d:       { name: '3D Printed Case (PETG)', desc: 'Lightweight and portable; splash-resistant but risky in heavy storms.' },
+      case_open:     { name: 'Open / Bare PCB (No Case)', desc: 'High risk of rain/short-circuit damage! Desk testing only.' }
+    };
+    const SCENARIOS_EN = {
+      rain:   { name: 'Rain / Storm', desc: 'Heavy rain test at 6.5 km verifying IP67 sealing, butyl tape waterproofing, and condensation resistance.' },
+      night:  { name: 'Night / Sunless Days', desc: '3 sunless/cloudy days at 8.0 km where battery backup duration and efficiency are critical.' },
+      urban:  { name: 'High-Rise Buildings (Urban)', desc: 'Dense concrete buildings at 4.5 km causing heavy obstacle attenuation and multipath.' },
+      valley: { name: 'Mountain / Valley Ridge (Fresnel)', desc: '14.0 km long-range mountain/valley link! Requires high link budget and clean Fresnel clearance.' }
+    };
+    const MISSIONS_EN = {
+      sandbox:       { name: 'Free Mode', desc: 'No budget or hardware limits. Build any Meshtastic node, assemble on the bench, and test in the field.', checks: [] },
+      urban_budget:  { name: '🏙️ Urban Emergency (2,200 ₺)', desc: 'Build a portable, long-lasting disaster mesh node within a tight urban budget.', checks: ['Budget ≤ 2,200 ₺', 'Battery ≥ 4 days', 'Range ≥ 8 km'] },
+      solar_relay:   { name: '🏔️ Hilltop Solar Relay (4,400 ₺)', desc: 'Design a storm-proof IP66/IP67 solar hilltop relay that sustains its own power.', checks: ['Budget ≤ 4,400 ₺', 'Solar Sustainable', 'IP66/IP67 Case', 'Role: ROUTER'] },
+      quake_bag:     { name: '🎒 Quake Go-Bag (2,600 ₺)', desc: 'Lightweight (≤ 180 g) pocket node with working GPS and at least 3 days sunless backup.', checks: ['Budget ≤ 2,600 ₺', 'Weight ≤ 180 g', 'Active GPS & Valid UART', 'Backup ≥ 3 days'] },
+      valley_bridge: { name: '📡 Valley Bridge 14 km (4,600 ₺)', desc: 'Build a high link-budget long-range station to clear a 14 km mountain/valley obstacle.', checks: ['Budget ≤ 4,600 ₺', 'Range ≥ 14 km', 'LongSlow / LongModerate'] }
+    };
+
+    function L(tr, en) { return state.lang === 'en' ? en : tr; }
+    function getPartName(p) { return state.lang === 'en' && PARTS_EN[p.id] ? PARTS_EN[p.id].name : p.name; }
+    function getPartDesc(p) { return state.lang === 'en' && PARTS_EN[p.id] ? PARTS_EN[p.id].desc : p.desc; }
+    function getCatLabel(cat) { return state.lang === 'en' ? (CATEGORIES_EN[cat.id] || cat.label) : cat.label; }
+    function getSeasonName(id) { return state.lang === 'en' ? (SEASONS_EN[id] || SEASONS[id].name) : SEASONS[id].name; }
+
     // --- RF SABİTLERİ (GERÇEK SEMTECH SX1262 & EU_868) ---
     const PRESET_RF = {
       LongFast:     { sf: 11, bw: 250, sensDbm: -131, snrFloor: -17.5, toaMs: 590,  cliName: 'LONG_FAST',     label: 'SF11 / 250kHz' },
@@ -2044,6 +2274,7 @@
 
     // --- OYUN DURUMU ---
     const state = {
+      lang: (function() { try { return localStorage.getItem('meshtastic_lang') === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } })(),
       stage: 1, // 1: 1A BOM, 2: 1B Tezgâh, 3: 2 Firmware, 4: 3 Saha Testi
       missionId: 'sandbox',
       selectedCat: 'mcu',
@@ -2173,23 +2404,25 @@
       document.getElementById('tele-snr').textContent = '-- dB';
       document.getElementById('tele-margin').textContent = '-- dB';
       document.getElementById('tele-loss').textContent = '-- dB';
-      document.getElementById('tele-hops').textContent = 'Bekleniyor';
+      document.getElementById('tele-hops').textContent = L('Bekleniyor', 'Waiting');
 
       const stEl = document.getElementById('tele-status');
-      stEl.textContent = 'Test Başlatılmadı';
+      stEl.textContent = L('Test Başlatılmadı', 'Not Started');
       stEl.className = 'v';
 
       const scoreEl = document.getElementById('finalScore');
       scoreEl.textContent = '-- / 100';
       scoreEl.style.color = 'var(--green)';
-      document.getElementById('finalBadge').textContent = 'Test bekleniyor...';
+      document.getElementById('finalBadge').textContent = L('Test bekleniyor...', 'Awaiting test...');
 
       const mBanner = document.getElementById('missionResultBanner');
       mBanner.style.display = 'none';
       mBanner.textContent = '';
 
-      document.getElementById('evalList').innerHTML =
-        '<li>Sinyal simülasyonunu başlatmak için <strong>Ping Gönder / Testi Başlat</strong> butonuna tıklayın.</li>';
+      document.getElementById('evalList').innerHTML = L(
+        '<li>Sinyal simülasyonunu başlatmak için <strong>Ping Gönder / Testi Başlat</strong> butonuna tıklayın.</li>',
+        '<li>Click <strong>Send Ping / Start Test</strong> to start the RF field simulation.</li>'
+      );
     }
 
     // --- GERÇEKÇİ RF (FSPL) & PİL / SOLAR HESAPLAMA MOTORU ---
@@ -2349,7 +2582,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `mission-tab ${state.missionId === m.id ? 'active' : ''}`;
-        btn.textContent = m.name;
+        btn.textContent = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].name : m.name;
         btn.addEventListener('click', () => selectMission(m.id));
         tabs.appendChild(btn);
       });
@@ -2375,17 +2608,18 @@
     function updateMissionGoalsUI() {
       const m = getMission();
       const s = calcStats();
-      document.getElementById('missionDesc').textContent = m.desc;
+      document.getElementById('missionDesc').textContent = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].desc : m.desc;
 
       const goalsEl = document.getElementById('missionGoals');
       if (!m.checks.length) {
-        goalsEl.innerHTML = '<span class="goal-chip">∞ Serbest Tasarım</span>';
+        goalsEl.innerHTML = `<span class="goal-chip">${L('∞ Serbest Tasarım', '∞ Free Design')}</span>`;
         return;
       }
 
-      goalsEl.innerHTML = m.checks.map(ch => {
+      goalsEl.innerHTML = m.checks.map((ch, idx) => {
         const ok = ch.test(s, state.equipped, state.config, state.assembly);
-        return `<span class="goal-chip ${ok ? 'ok' : 'fail'}">${ok ? '✓' : '○'} ${ch.label}</span>`;
+        const lbl = state.lang === 'en' && MISSIONS_EN[m.id] && MISSIONS_EN[m.id].checks[idx] ? MISSIONS_EN[m.id].checks[idx] : ch.label;
+        return `<span class="goal-chip ${ok ? 'ok' : 'fail'}">${ok ? '✓' : '○'} ${lbl}</span>`;
       }).join('');
     }
 
@@ -2396,32 +2630,32 @@
       const batEl = document.getElementById('stat-battery');
       const batSub = document.getElementById('stat-battery-sub');
       if (!state.equipped.power) {
-        batEl.textContent = '0.0 gün';
+        batEl.textContent = L('0.0 gün', '0.0 d');
         batEl.className = 'stat-value';
-        batSub.textContent = 'Güç seçilmedi';
+        batSub.textContent = L('Güç seçilmedi', 'No power selected');
       } else if (state.equipped.power.usb) {
-        batEl.textContent = 'Prizli';
+        batEl.textContent = L('Prizli', 'Mains');
         batEl.className = 'stat-value c-yellow';
-        batSub.textContent = 'Saha dışı / sabit';
+        batSub.textContent = L('Saha dışı / sabit', 'Fixed / off-field');
       } else if (s.powerMa === 0) {
         batEl.textContent = '--';
         batEl.className = 'stat-value';
-        batSub.textContent = 'MCU bekleniyor';
+        batSub.textContent = L('MCU bekleniyor', 'Waiting for MCU');
       } else if (s.solarSustainable) {
         batEl.textContent = '∞ Solar';
         batEl.className = 'stat-value c-green';
-        batSub.textContent = `Güneşsiz yedek: ${s.backupDays.toFixed(1)} gün`;
+        batSub.textContent = L(`Güneşsiz yedek: ${s.backupDays.toFixed(1)} gün`, `Sunless backup: ${s.backupDays.toFixed(1)} d`);
       } else {
-        batEl.textContent = `${s.backupDays.toFixed(1)} gün`;
+        batEl.textContent = `${s.backupDays.toFixed(1)} ${L('gün', 'days')}`;
         batEl.className = s.backupDays >= 4 ? 'stat-value c-green' : s.backupDays >= 2 ? 'stat-value c-yellow' : 'stat-value c-red';
-        batSub.textContent = state.equipped.power.solarWhDay > 0 ? 'Solar kısmi destekli' : `${state.equipped.power.mah} mAh`;
+        batSub.textContent = state.equipped.power.solarWhDay > 0 ? L('Solar kısmi destekli', 'Partial solar') : `${state.equipped.power.mah} mAh`;
       }
 
       const rangeEl = document.getElementById('stat-range');
       rangeEl.textContent = `${s.rangeKm.toFixed(1)} km`;
       rangeEl.className = (s.isBadFreq || state.assembly.paDamaged || state.assembly.rfConnector === 'rpsma') ? 'stat-value c-red' : 'stat-value c-blue';
       document.getElementById('stat-range-sub').textContent =
-        s.linkBudgetDb > 0 ? `Link bütçesi: ${s.linkBudgetDb.toFixed(0)} dB` : 'MCU + Anten gerekli';
+        s.linkBudgetDb > 0 ? `${L('Link bütçesi', 'Link budget')}: ${s.linkBudgetDb.toFixed(0)} dB` : L('MCU + Anten gerekli', 'MCU + Antenna required');
 
       const costEl = document.getElementById('stat-cost');
       const costSub = document.getElementById('stat-cost-sub');
@@ -2433,14 +2667,14 @@
         const over = s.cost > m.budget;
         costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
         costEl.className = over ? 'stat-value c-red' : 'stat-value c-yellow';
-        costSub.textContent = `Limit: ${m.budget.toLocaleString('tr-TR')} ₺`;
+        costSub.textContent = `${L('Limit', 'Limit')}: ${m.budget.toLocaleString('tr-TR')} ₺`;
         bBar.style.display = 'block';
         bFill.style.width = `${ratio}%`;
         bFill.style.background = over ? 'var(--red)' : ratio > 85 ? 'var(--yellow)' : 'var(--green)';
       } else {
         costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
         costEl.className = 'stat-value c-yellow';
-        costSub.textContent = 'Toplam donanım';
+        costSub.textContent = L('Toplam donanım', 'Total hardware');
         bBar.style.display = 'none';
       }
 
@@ -2449,11 +2683,11 @@
       durEl.className = s.durability >= 70 ? 'stat-value c-green' : s.durability >= 40 ? 'stat-value c-yellow' : 'stat-value c-red';
 
       document.getElementById('stat-power').textContent = `${s.powerMa} mA`;
-      document.getElementById('stat-power-sub').textContent = `${s.dailyWh.toFixed(2)} Wh/gün`;
+      document.getElementById('stat-power-sub').textContent = `${s.dailyWh.toFixed(2)} ${L('Wh/gün', 'Wh/day')}`;
 
       document.getElementById('stat-weight').textContent = `${s.weightG} g`;
       document.getElementById('stat-weight-sub').textContent =
-        s.weightG === 0 ? 'Taşınabilirlik' : s.weightG <= 180 ? 'Cep / Çanta Dostu' : s.weightG <= 350 ? 'Orta Ağırlık' : 'Sabit İstasyon';
+        s.weightG === 0 ? L('Taşınabilirlik', 'Portability') : s.weightG <= 180 ? L('Cep / Çanta Dostu', 'Pocket / Bag Friendly') : s.weightG <= 350 ? L('Orta Ağırlık', 'Medium Weight') : L('Sabit İstasyon', 'Fixed Station');
 
       document.getElementById('rf-eirp').textContent = state.equipped.mcu && state.equipped.antenna ? `${s.eirpDbm.toFixed(1)} dBm` : '-- dBm';
       document.getElementById('rf-sens').textContent = `${s.sensDbm} dBm`;
@@ -2477,7 +2711,7 @@
       ).join('');
 
       const filledCount = Object.values(state.equipped).filter(Boolean).length;
-      document.getElementById('slotCountText').textContent = `${filledCount} / 6 yuva dolu`;
+      document.getElementById('slotCountText').textContent = `${filledCount} / 6 ${L('yuva dolu', 'slots filled')}`;
       document.getElementById('toStage2Btn').disabled = filledCount < 6;
 
       updateMissionGoalsUI();
@@ -2498,18 +2732,18 @@
 
         div.innerHTML = `
           <div class="slot-head">
-            <span>${cat.label}</span>
-            <span>${part ? (isWarn ? '⚠ SWR' : '✓ SEÇİLİ') : 'BOŞ'}</span>
+            <span>${getCatLabel(cat)}</span>
+            <span>${part ? (isWarn ? '⚠ SWR' : L('✓ SEÇİLİ', '✓ EQUIPPED')) : L('BOŞ', 'EMPTY')}</span>
           </div>
           ${part
             ? `<div class="slot-body">
-                 <img class="slot-thumb" src="${PART_IMAGES[part.id] || ''}" alt="${part.name}" loading="lazy" />
+                 <img class="slot-thumb" src="${PART_IMAGES[part.id] || ''}" alt="${getPartName(part)}" loading="lazy" />
                  <div style="min-width:0;">
-                   <div class="slot-content">${part.name}</div>
+                   <div class="slot-content">${getPartName(part)}</div>
                    <div class="slot-meta">${part.price} ₺ • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>
                  </div>
                </div>`
-            : `<div class="slot-empty">Parça sürükle veya tıkla</div>`
+            : `<div class="slot-empty">${L('Parça sürükle veya tıkla', 'Drag part or click')}</div>`
           }
         `;
 
@@ -2551,7 +2785,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `cat-tab ${state.selectedCat === cat.id ? 'active' : ''}`;
-        btn.textContent = cat.label + (state.equipped[cat.id] ? ' ✓' : '');
+        btn.textContent = getCatLabel(cat) + (state.equipped[cat.id] ? ' ✓' : '');
         btn.addEventListener('click', () => {
           state.selectedCat = cat.id;
           renderCategories();
@@ -2576,13 +2810,13 @@
 
         card.innerHTML = `
           <div class="part-card-inner">
-            <img class="part-thumb" src="${PART_IMAGES[p.id] || ''}" alt="${p.name}" loading="lazy" />
+            <img class="part-thumb" src="${PART_IMAGES[p.id] || ''}" alt="${getPartName(p)}" loading="lazy" />
             <div class="part-info">
               <div class="part-top">
-                <div class="part-name">${p.name}</div>
+                <div class="part-name">${getPartName(p)}</div>
                 <div class="part-price">${p.price.toLocaleString('tr-TR')} ₺</div>
               </div>
-              <div class="part-desc">${p.desc}</div>
+              <div class="part-desc">${getPartDesc(p)}</div>
               <div class="part-tags">
                 ${p.tags.map(t => {
                   const cls = t.includes('⚠') ? 'tag-bad' : (t.includes('✓') || t.includes('Ultra') ? 'tag-good' : (t.includes('PA') || t.includes('Yönlü') ? 'tag-purple' : ''));
@@ -2647,7 +2881,7 @@
       const a = state.assembly;
       const c = getAssemblyChecks();
 
-      document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 adım`;
+      document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 ${L('adım', 'steps')}`;
       document.getElementById('toStage3Btn').disabled = !c.step4Done;
 
       // 1. SVG Görsel Tezgâh
@@ -2714,9 +2948,9 @@
           const p = e[cat.id];
           if (!p) return '';
           return `
-            <div class="bench-part-mini" title="${p.name}">
-              <img src="${PART_IMAGES[p.id] || ''}" alt="${p.name}" loading="lazy" />
-              <span>${cat.label}</span>
+            <div class="bench-part-mini" title="${getPartName(p)}">
+              <img src="${PART_IMAGES[p.id] || ''}" alt="${getPartName(p)}" loading="lazy" />
+              <span>${getCatLabel(cat)}</span>
             </div>
           `;
         }).join('');
@@ -2751,17 +2985,17 @@
       // 4. Sağ Panel: 4 Sıralı Adım Kartı
       const stepsEl = document.getElementById('asmStepsContainer');
       const mountLabel = e.mcu && e.mcu.mountType === 'wisblock'
-        ? 'WisBlock Base Board’a vidala (lehimsiz)'
-        : 'Pin header lehimle & kasaya sabitle';
+        ? L('WisBlock Base Board’a vidala (lehimsiz)', 'Screw onto WisBlock Base Board (solderless)')
+        : L('Pin header lehimle & kasaya sabitle', 'Solder pin headers & mount in case');
 
       stepsEl.innerHTML = `
         <!-- ADIM 1 -->
         <div class="asm-card ${c.step1Done ? 'done' : ''}">
           <div class="asm-head">
-            <div class="asm-title">1. Kasa & Kart Mekanik Montajı</div>
-            <span class="asm-badge ${c.step1Done ? 'ok' : ''}">${c.step1Done ? 'TAMAM ✓' : 'ADIM 1'}</span>
+            <div class="asm-title">${L('1. Kasa & Kart Mekanik Montajı', '1. Enclosure & Board Mounting')}</div>
+            <span class="asm-badge ${c.step1Done ? 'ok' : ''}">${c.step1Done ? L('TAMAM ✓', 'DONE ✓') : L('ADIM 1', 'STEP 1')}</span>
           </div>
-          <div class="asm-desc">${e.mcu ? e.mcu.name : ''} kartını ${e.case ? e.case.name : ''} içine yerleştirin.</div>
+          <div class="asm-desc">${e.mcu ? getPartName(e.mcu) : ''} → ${e.case ? getPartName(e.case) : ''}</div>
           <div class="asm-controls">
             <button type="button" class="choice-btn ${c.step1Done ? 'selected-ok' : ''}" id="asmBtnMount">
               ${c.step1Done ? '✓ ' : '🔩 '}${mountLabel}
@@ -2769,7 +3003,7 @@
             ${c.isSealedCase ? `
               <label class="check-toggle">
                 <input type="checkbox" id="asmChkDesiccant" ${a.desiccant ? 'checked' : ''} />
-                Silika Jel + Nefes Alan Vent Ekle (Yoğuşma Koruması)
+                ${L('Silika Jel + Nefes Alan Vent Ekle (Yoğuşma Koruması)', 'Add Silica Gel + Breather Vent (Anti-Condensation)')}
               </label>
             ` : ''}
           </div>
@@ -2778,28 +3012,28 @@
         <!-- ADIM 2 -->
         <div class="asm-card ${c.step2Done ? (a.gpsWiring === 'straight' ? 'danger' : 'done') : ''}">
           <div class="asm-head">
-            <div class="asm-title">2. Çevre Birimleri (I2C Ekran & UART GPS)</div>
+            <div class="asm-title">${L('2. Çevre Birimleri (I2C Ekran & UART GPS)', '2. Peripherals (I2C Display & UART GPS)')}</div>
             <span class="asm-badge ${c.step2Done ? (a.gpsWiring === 'straight' ? 'err' : 'ok') : ''}">
-              ${c.step2Done ? (a.gpsWiring === 'straight' ? 'UART HATA ⚠' : 'TAMAM ✓') : 'ADIM 2'}
+              ${c.step2Done ? (a.gpsWiring === 'straight' ? L('UART HATA ⚠', 'UART ERR ⚠') : L('TAMAM ✓', 'DONE ✓')) : L('ADIM 2', 'STEP 2')}
             </span>
           </div>
           <div class="asm-desc">
             ${(!c.hasScreen && !c.hasExtGps)
-              ? 'Harici ekran veya GPS seçilmedi; bu adım otomatik hazır.'
-              : 'Seçili çevre birimlerini doğru veri hatlarına bağlayın.'}
+              ? L('Harici ekran veya GPS seçilmedi; bu adım otomatik hazır.', 'No external screen or GPS selected; step ready automatically.')
+              : L('Seçili çevre birimlerini doğru veri hatlarına bağlayın.', 'Wire selected peripherals to the correct data buses.')}
           </div>
           <div class="asm-controls">
             ${c.hasScreen ? `
               <button type="button" class="choice-btn ${a.i2cConnected ? 'selected-ok' : ''}" id="asmBtnI2c">
-                ${a.i2cConnected ? '✓ I2C (3.3V/GND/SDA/SCL) Bağlı' : '🔌 Ekran I2C Hattını Bağla'}
+                ${a.i2cConnected ? L('✓ I2C (3.3V/GND/SDA/SCL) Bağlı', '✓ I2C (3.3V/GND/SDA/SCL) Wired') : L('🔌 Ekran I2C Hattını Bağla', '🔌 Connect Display I2C Bus')}
               </button>
             ` : ''}
             ${c.hasExtGps ? `
               <button type="button" class="choice-btn ${a.gpsWiring === 'cross' ? 'selected-ok' : ''}" id="asmBtnGpsCross">
-                🔀 GPS UART: TX ↔ RX (Çapraz)
+                ${L('🔀 GPS UART: TX ↔ RX (Çapraz)', '🔀 GPS UART: TX ↔ RX (Crossed)')}
               </button>
               <button type="button" class="choice-btn ${a.gpsWiring === 'straight' ? 'selected-bad' : ''}" id="asmBtnGpsStraight">
-                ➡️ GPS UART: TX → TX (Düz)
+                ${L('➡️ GPS UART: TX → TX (Düz)', '➡️ GPS UART: TX → TX (Straight)')}
               </button>
             ` : ''}
           </div>
@@ -2808,26 +3042,26 @@
         <!-- ADIM 3 -->
         <div class="asm-card ${a.rfConnector === 'sma' ? 'done' : a.rfConnector === 'rpsma' ? 'danger' : ''}">
           <div class="asm-head">
-            <div class="asm-title">3. RF Hattı (U.FL Pigtail → Anten) — GÜÇTEN ÖNCE!</div>
+            <div class="asm-title">${L('3. RF Hattı (U.FL Pigtail → Anten) — GÜÇTEN ÖNCE!', '3. RF Chain (U.FL Pigtail → Antenna) — BEFORE POWER!')}</div>
             <span class="asm-badge ${a.rfConnector === 'sma' ? 'ok' : a.rfConnector === 'rpsma' ? 'err' : ''}">
-              ${a.rfConnector === 'sma' ? 'RF HAZIR ✓' : a.rfConnector === 'rpsma' ? 'PIN HATA ⚠' : 'KRİTİK'}
+              ${a.rfConnector === 'sma' ? L('RF HAZIR ✓', 'RF READY ✓') : a.rfConnector === 'rpsma' ? L('PIN HATA ⚠', 'PIN ERR ⚠') : L('KRİTİK', 'CRITICAL')}
             </span>
           </div>
-          <div class="asm-desc">LoRa kartının U.FL soketinden dış antene doğru bulkhead konnektörünü takın.</div>
+          <div class="asm-desc">${L('LoRa kartının U.FL soketinden dış antene doğru bulkhead konnektörünü takın.', 'Connect U.FL pigtail from the LoRa board to the external bulkhead & antenna.')}</div>
           <div class="asm-controls">
             <button type="button" class="choice-btn ${a.rfConnector === 'sma' ? 'selected-ok' : ''}" id="asmBtnSma">
-              📡 U.FL → SMA-Female + Anten Tak
+              ${L('📡 U.FL → SMA-Female + Anten Tak', '📡 Connect U.FL → SMA-Female + Antenna')}
             </button>
             <button type="button" class="choice-btn ${a.rfConnector === 'rpsma' ? 'selected-bad' : ''}" id="asmBtnRpSma">
-              ⚠️ RP-SMA (Wi-Fi Adaptörü) Tak
+              ${L('⚠️ RP-SMA (Wi-Fi Adaptörü) Tak', '⚠️ Attach RP-SMA (Wi-Fi Adapter)')}
             </button>
             <label class="check-toggle">
               <input type="checkbox" id="asmChkButyl" ${a.butylTape ? 'checked' : ''} />
-              Konnektöre Bütil Su Yalıtım Bandı Sar
+              ${L('Konnektöre Bütil Su Yalıtım Bandı Sar', 'Wrap Butyl Waterproofing Tape')}
             </label>
           </div>
           <div class="asm-controls">
-            <span style="font-size:0.74rem; color:var(--muted);">Koaksiyel Kablo:</span>
+            <span style="font-size:0.74rem; color:var(--muted);">${L('Koaksiyel Kablo:', 'Coax Cable:')}</span>
             <button type="button" class="choice-btn ${a.coaxCable === 'pigtail' ? 'selected-ok' : ''}" id="asmBtnCoaxPigtail">0.2m Pigtail (-0.5 dB)</button>
             <button type="button" class="choice-btn ${a.coaxCable === 'rg58' ? 'selected-bad' : ''}" id="asmBtnCoaxRg58">5m RG58 (-3.2 dB • +120₺)</button>
             <button type="button" class="choice-btn ${a.coaxCable === 'lmr400' ? 'selected-ok' : ''}" id="asmBtnCoaxLmr">5m LMR-400 (-0.9 dB • +450₺)</button>
@@ -2837,38 +3071,38 @@
         <!-- ADIM 4 -->
         <div class="asm-card ${a.smokeTested ? (a.paDamaged ? 'danger' : 'done') : ''}">
           <div class="asm-head">
-            <div class="asm-title">4. Güç Bağlantısı, JST Polarite & Smoke Test</div>
+            <div class="asm-title">${L('4. Güç Bağlantısı, JST Polarite & Smoke Test', '4. Power, JST Polarity & Smoke Test')}</div>
             <span class="asm-badge ${a.smokeTested ? (a.paDamaged ? 'err' : 'ok') : ''}">
-              ${a.smokeTested ? (a.paDamaged ? 'PA HASARLI' : 'ENERJİ OK ✓') : 'SON ADIM'}
+              ${a.smokeTested ? (a.paDamaged ? L('PA HASARLI', 'PA DAMAGED') : L('ENERJİ OK ✓', 'POWER OK ✓')) : L('SON ADIM', 'FINAL STEP')}
             </span>
           </div>
           <div class="asm-desc">
             ${c.isBattery
-              ? 'JST konnektörlerde + / - pin yönü markaya göre değişebilir! Enerji vermeden önce polariteyi doğrulayın.'
-              : 'USB 5V sabit güç bağlantısını yapıp ilk açılış (Smoke Test) kontrolünü başlatın.'}
+              ? L('JST konnektörlerde + / - pin yönü markaya göre değişebilir! Enerji vermeden önce polariteyi doğrulayın.', 'JST +/- polarity varies by brand! Verify with a multimeter before powering on.')
+              : L('USB 5V sabit güç bağlantısını yapıp ilk açılış (Smoke Test) kontrolünü başlatın.', 'Connect USB 5V power and run the initial Smoke Test.')}
           </div>
           <div class="asm-controls">
             ${c.isBattery ? `
               <button type="button" class="choice-btn ${a.polarityMode === 'checked' ? 'selected-ok' : ''}" id="asmBtnPolCheck">
-                🧪 Multimetre ile JST (+/-) Doğrula
+                ${L('🧪 Multimetre ile JST (+/-) Doğrula', '🧪 Verify JST (+/-) with Multimeter')}
               </button>
               <button type="button" class="choice-btn ${a.polarityMode === 'blind' ? 'selected-bad' : ''}" id="asmBtnPolBlind">
-                ⚡ Kontrol Etmeden Direkt Tak
+                ${L('⚡ Kontrol Etmeden Direkt Tak', '⚡ Plug In Without Checking')}
               </button>
             ` : ''}
             ${c.isLifepo4 ? `
               <label class="check-toggle">
                 <input type="checkbox" id="asmChkMppt" ${a.mpptInstalled ? 'checked' : ''} />
-                LiFePO4 3.65V Solar MPPT Regülatör Bağla
+                ${L('LiFePO4 3.65V Solar MPPT Regülatör Bağla', 'Connect LiFePO4 3.65V Solar MPPT')}
               </label>
             ` : ''}
           </div>
           <div class="asm-controls" style="margin-top:4px;">
             <button type="button" class="${c.step3Done ? 'btn-primary' : 'btn-danger'} btn-sm" id="asmBtnSmokeTest"
               ${(!c.step1Done || (c.isBattery && !a.polarityMode)) ? 'disabled' : ''}>
-              ${c.step3Done ? '⚡ İlk Enerjiyi Ver (Smoke Test)' : '🔥 Antensiz Enerji Ver (PA Yanma Riski!)'}
+              ${c.step3Done ? L('⚡ İlk Enerjiyi Ver (Smoke Test)', '⚡ Power On (Smoke Test)') : L('🔥 Antensiz Enerji Ver (PA Yanma Riski!)', '🔥 Power On Without Antenna (PA Burn Risk!)')}
             </button>
-            ${a.paDamaged ? '<button type="button" class="btn-secondary btn-sm" id="asmBtnResetBench">🔧 Yeni Kartla Tezgâhı Sıfırla</button>' : ''}
+            ${a.paDamaged ? `<button type="button" class="btn-secondary btn-sm" id="asmBtnResetBench">${L('🔧 Yeni Kartla Tezgâhı Sıfırla', '🔧 Replace Board & Reset Bench')}</button>` : ''}
           </div>
         </div>
       `;
@@ -3384,19 +3618,18 @@
 
     function updateFieldControlsUI() {
       const g = calcFieldGeometry();
-      const season = SEASONS[state.field.season] || SEASONS.mild;
-      document.getElementById('seasonLabel').textContent = season.name;
+      document.getElementById('seasonLabel').textContent = getSeasonName(state.field.season);
 
       const agl = state.field.mastHeightM;
-      const aglTag = agl <= 2.5 ? 'El / Masa' : agl <= 7 ? 'Balkon' : agl <= 14 ? 'Çatı Direği' : 'Yüksek Kule';
+      const aglTag = agl <= 2.5 ? L('El / Masa', 'Handheld / Desk') : agl <= 7 ? L('Balkon', 'Balcony') : agl <= 14 ? L('Çatı Direği', 'Roof Mast') : L('Yüksek Kule', 'Tall Tower');
       document.getElementById('aglValueLabel').textContent = `${agl.toFixed(1)} m (${aglTag})`;
-      document.getElementById('scenarioDistTag').textContent = `Mesafe: ${g.totalKm.toFixed(1)} km`;
+      document.getElementById('scenarioDistTag').textContent = `${L('Mesafe', 'Distance')}: ${g.totalKm.toFixed(1)} km`;
 
       const yagiGroup = document.getElementById('yagiControlGroup');
       if (g.isYagi) {
         yagiGroup.style.display = 'flex';
-        const alignTxt = g.yagiLossDb === 0 ? 'Hizalı ✓' : `-${g.yagiLossDb} dB`;
-        document.getElementById('yagiAngleLabel').textContent = `${state.field.yagiAzimuthDeg}° (Röle: ${g.targetBearingDeg}° • ${alignTxt})`;
+        const alignTxt = g.yagiLossDb === 0 ? L('Hizalı ✓', 'Aligned ✓') : `-${g.yagiLossDb} dB`;
+        document.getElementById('yagiAngleLabel').textContent = `${state.field.yagiAzimuthDeg}° (${L('Röle', 'Relay')}: ${g.targetBearingDeg}° • ${alignTxt})`;
       } else {
         yagiGroup.style.display = 'none';
       }
@@ -3404,17 +3637,17 @@
       const fLabel = document.getElementById('fresnelClearLabel');
       const fSub = document.getElementById('fresnelSubLabel');
       if (g.minClearancePct >= 60) {
-        fLabel.textContent = `${g.minClearancePct}% Temiz ✓`;
+        fLabel.textContent = `${g.minClearancePct}% ${L('Temiz ✓', 'Clear ✓')}`;
         fLabel.style.color = 'var(--green)';
-        fSub.textContent = 'Fresnel kırınım kaybı: 0.0 dB (Haritada sürükleyebilirsin)';
+        fSub.textContent = L('Fresnel kırınım kaybı: 0.0 dB (Haritada sürükleyebilirsin)', 'Fresnel diffraction loss: 0.0 dB (Drag node on map)');
       } else if (g.minClearancePct >= 0) {
-        fLabel.textContent = `${g.minClearancePct}% Kısmi ⚠`;
+        fLabel.textContent = `${g.minClearancePct}% ${L('Kısmi ⚠', 'Partial ⚠')}`;
         fLabel.style.color = 'var(--yellow)';
-        fSub.textContent = `Fresnel kaybı: -${g.diffractionDb} dB • Direği yükseltin veya konumu değiştirin`;
+        fSub.textContent = L(`Fresnel kaybı: -${g.diffractionDb} dB • Direği yükseltin veya konumu değiştirin`, `Fresnel loss: -${g.diffractionDb} dB • Raise mast or move node`);
       } else {
-        fLabel.textContent = `ENGELLİ (${g.minClearancePct}%)`;
+        fLabel.textContent = `${L('ENGELLİ', 'BLOCKED')} (${g.minClearancePct}%)`;
         fLabel.style.color = 'var(--red)';
-        fSub.textContent = `Kırınım kaybı: -${g.diffractionDb} dB • Görüş hattı kesiliyor!`;
+        fSub.textContent = L(`Kırınım kaybı: -${g.diffractionDb} dB • Görüş hattı kesiliyor!`, `Diffraction loss: -${g.diffractionDb} dB • Line of sight blocked!`);
       }
 
       render72hChart();
@@ -3468,17 +3701,17 @@
       const season = SEASONS[state.field.season] || SEASONS.mild;
 
       if (sim.usb) {
-        statusEl.textContent = 'Priz Bağımlı (0s Yedek)';
+        statusEl.textContent = L('Priz Bağımlı (0s Yedek)', 'Mains Only (0h Backup)');
         statusEl.style.color = 'var(--yellow)';
-        subEl.textContent = 'Elektrik kesintisinde düğüm anında kapanır.';
+        subEl.textContent = L('Elektrik kesintisinde düğüm anında kapanır.', 'Node shuts down immediately during power outages.');
       } else if (sim.deadHour !== null) {
-        statusEl.textContent = `✕ ${sim.deadHour}. saatte kapandı`;
+        statusEl.textContent = L(`✕ ${sim.deadHour}. saatte kapandı`, `✕ Dead at hour ${sim.deadHour}`);
         statusEl.style.color = 'var(--red)';
-        subEl.textContent = `${season.name} • 72 saati tamamlayamadı! Daha büyük pil veya nRF52840 seçin.`;
+        subEl.textContent = `${getSeasonName(state.field.season)} • ${L('72 saati tamamlayamadı! Daha büyük pil veya nRF52840 seçin.', 'Did not survive 72h! Pick a larger battery or nRF52840.')}`;
       } else {
-        statusEl.textContent = `72s sonu: %${sim.endPct} ✓`;
+        statusEl.textContent = L(`72s sonu: %${sim.endPct} ✓`, `End of 72h: ${sim.endPct}% ✓`);
         statusEl.style.color = sim.endPct >= 50 ? 'var(--green)' : 'var(--yellow)';
-        subEl.textContent = `${season.name} • ${sim.coldChargeHazard ? '⚠ 0°C altında Li-Ion şarj hasarı riski!' : '72 saat kesintisiz çalışma sağlandı.'}`;
+        subEl.textContent = `${getSeasonName(state.field.season)} • ${sim.coldChargeHazard ? L('⚠ 0°C altında Li-Ion şarj hasarı riski!', '⚠ Sub-zero Li-Ion charging damage risk!') : L('72 saat kesintisiz çalışma sağlandı.', '72h continuous operation achieved.')}`;
       }
 
       const W = 340, H = 96, padL = 26, padR = 8, padT = 8, padB = 18;
@@ -3516,8 +3749,10 @@
 
     function updateScenarioUI() {
       const sc = SCENARIOS[state.scenarioIndex];
-      document.getElementById('scenarioTag').textContent = `Senaryo: ${sc.name}`;
-      document.getElementById('scenarioDesc').textContent = sc.desc;
+      const scName = state.lang === 'en' && SCENARIOS_EN[sc.id] ? SCENARIOS_EN[sc.id].name : sc.name;
+      const scDesc = state.lang === 'en' && SCENARIOS_EN[sc.id] ? SCENARIOS_EN[sc.id].desc : sc.desc;
+      document.getElementById('scenarioTag').textContent = `${L('Senaryo', 'Scenario')}: ${scName}`;
+      document.getElementById('scenarioDesc').textContent = scDesc;
       updateFieldControlsUI();
     }
 
@@ -3554,9 +3789,9 @@
         }
       }
 
-      const nPlayer = { x: w * state.field.playerNormX, y: mapH * state.field.playerNormY, label: `SENİN NODE (${state.field.mastHeightM}m)`, color: '#22c55e' };
-      const nRouter = { x: w * 0.50, y: mapH * 0.34, label: 'RÖLE (TEPE)', color: '#38bdf8' };
-      const nClient = { x: w * 0.86, y: mapH * 0.68, label: 'ALICI (CLIENT)', color: '#f59e0b' };
+      const nPlayer = { x: w * state.field.playerNormX, y: mapH * state.field.playerNormY, label: `${L('SENİN NODE', 'YOUR NODE')} (${state.field.mastHeightM}m)`, color: '#22c55e' };
+      const nRouter = { x: w * 0.50, y: mapH * 0.34, label: L('RÖLE (TEPE)', 'RELAY (PEAK)'), color: '#38bdf8' };
+      const nClient = { x: w * 0.86, y: mapH * 0.68, label: L('ALICI (CLIENT)', 'RECEIVER (CLIENT)'), color: '#f59e0b' };
 
       // Yagi yönlü ışınım konisi (beamwidth ±25°)
       if (g.isYagi) {
@@ -4025,10 +4260,53 @@
       state.animFrame = requestAnimationFrame(animate);
     }
 
+    // --- DİL UYGULAMA FONKSİYONU ---
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.tr;
+      document.documentElement.lang = state.lang;
+      document.title = dict.pageTitle;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const langBtn = document.getElementById('langToggleBtn');
+      if (langBtn) langBtn.textContent = state.lang === 'tr' ? '🌐 EN' : '🌐 TR';
+
+      const soundBtn = document.getElementById('soundToggleBtn');
+      if (soundBtn) {
+        soundBtn.textContent = state.soundOn
+          ? L('🔊 Ses: Açık', '🔊 Sound: On')
+          : L('🔇 Ses: Kapalı', '🔇 Sound: Off');
+      }
+
+      renderMissionBar();
+      renderSlots();
+      renderCategories();
+      renderParts();
+      updateStatsUI();
+      if (state.stage === 2) renderAssemblyStage();
+      if (state.stage === 3) updateCfgWarnings(false);
+      if (state.stage === 4) {
+        updateScenarioUI();
+        drawField(0, false);
+      }
+    }
+
     // --- OLAY DİNLEYİCİLERİ ---
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'tr' ? 'en' : 'tr';
+      try { localStorage.setItem('meshtastic_lang', state.lang); } catch (e) {}
+      playClickSnap();
+      applyLanguage();
+    });
+
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       state.soundOn = !state.soundOn;
-      document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+      document.getElementById('soundToggleBtn').textContent = state.soundOn
+        ? L('🔊 Ses: Açık', '🔊 Sound: On')
+        : L('🔇 Ses: Kapalı', '🔇 Sound: Off');
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
@@ -4161,11 +4439,7 @@
     // Başlangıç
     document.getElementById('serialConsole').textContent = DEFAULT_CONSOLE_TEXT;
     generatePsk(false);
-    renderMissionBar();
-    renderSlots();
-    renderCategories();
-    renderParts();
-    updateStatsUI();
+    applyLanguage();
     updateScenarioUI();
     resetFieldTestUI();
   </script>
