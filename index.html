@@ -101,6 +101,28 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stage-nav-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-nav-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--card-hover);
     }
 
     .step-pill {
@@ -115,6 +137,17 @@
       align-items: center;
       gap: 5px;
       transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .step-pill:hover:not(:disabled) {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+
+    .step-pill:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
 
     .step-pill.active {
@@ -1339,10 +1372,12 @@
       </div>
 
       <div class="steps">
-        <div class="step-pill active" id="pill-1" data-i18n="step1a">1A. Malzeme (BOM)</div>
-        <div class="step-pill" id="pill-2" data-i18n="step1b">1B. Tezgâh Montajı</div>
-        <div class="step-pill" id="pill-3" data-i18n="step2">2. Firmware & Config</div>
-        <div class="step-pill" id="pill-4" data-i18n="step3">3. Saha Testi</div>
+        <button type="button" class="stage-nav-btn" id="prevStageBtn" title="Önceki Aşama" aria-label="Önceki Aşama" disabled>‹</button>
+        <button type="button" class="step-pill active" id="pill-1" data-stage="1" data-i18n="step1a">1A. Malzeme (BOM)</button>
+        <button type="button" class="step-pill" id="pill-2" data-stage="2" data-i18n="step1b" disabled>1B. Tezgâh Montajı</button>
+        <button type="button" class="step-pill" id="pill-3" data-stage="3" data-i18n="step2" disabled>2. Firmware & Config</button>
+        <button type="button" class="step-pill" id="pill-4" data-stage="4" data-i18n="step3" disabled>3. Saha Testi</button>
+        <button type="button" class="stage-nav-btn" id="nextStageBtn" title="Sonraki Aşama" aria-label="Sonraki Aşama" disabled>›</button>
       </div>
 
       <div class="header-actions">
@@ -2426,7 +2461,8 @@
       state.flashed = false;
       document.getElementById('toStage4Btn').disabled = true;
       document.getElementById('flashProgress').style.width = '0%';
-      document.getElementById('flashStatusText').textContent = reasonText || 'Tekrar flash gerekli';
+      document.getElementById('flashStatusText').textContent = reasonText || L('Tekrar flash gerekli', 'Re-flash required');
+      updateStageNavButtons();
     }
 
     function resetAssembly(reasonText) {
@@ -2765,6 +2801,7 @@
       document.getElementById('toStage2Btn').disabled = filledCount < 6;
 
       updateMissionGoalsUI();
+      updateStageNavButtons();
     }
 
     // --- AŞAMA 1A RENDER ---
@@ -2933,6 +2970,7 @@
 
       document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 ${L('adım', 'steps')}`;
       document.getElementById('toStage3Btn').disabled = !c.step4Done;
+      updateStageNavButtons();
 
       // 1. SVG Görsel Tezgâh
       const caseStroke = !e.case || e.case.id === 'case_open' ? '#475569' : (c.step1Done ? '#22c55e' : '#64748b');
@@ -3373,8 +3411,36 @@
       `;
     }
 
+    // --- AŞAMA ERİŞİM & GERİ-İLERİ NAVİGASYON ---
+    function canAccessStage(num) {
+      const filledCount = Object.values(state.equipped).filter(Boolean).length;
+      if (num === 1) return true;
+      if (num === 2) return filledCount === 6;
+      if (num === 3) return filledCount === 6 && state.assembly.smokeTested;
+      if (num === 4) return filledCount === 6 && state.assembly.smokeTested && state.flashed;
+      return false;
+    }
+
+    function updateStageNavButtons() {
+      const prevBtn = document.getElementById('prevStageBtn');
+      const nextBtn = document.getElementById('nextStageBtn');
+      if (prevBtn) {
+        prevBtn.disabled = state.stage <= 1;
+        prevBtn.title = L('Önceki Aşama', 'Previous Stage');
+      }
+      if (nextBtn) {
+        nextBtn.disabled = state.stage >= 4 || !canAccessStage(state.stage + 1);
+        nextBtn.title = L('Sonraki Aşama', 'Next Stage');
+      }
+      for (let i = 1; i <= 4; i++) {
+        const pill = document.getElementById(`pill-${i}`);
+        if (pill) pill.disabled = !canAccessStage(i);
+      }
+    }
+
     // --- AŞAMA GEÇİŞLERİ (1: 1A, 2: 1B, 3: 2 Config, 4: 3 Saha Testi) ---
     function goToStage(num) {
+      if (!canAccessStage(num)) return;
       if (state.stage === 3 && num !== 3 && state.flashTimers.length > 0) {
         cancelFlash(true);
       }
@@ -3392,6 +3458,8 @@
         if (i === num) pill.classList.add('active');
         else if (i < num) pill.classList.add('done');
       }
+
+      updateStageNavButtons();
 
       if (num === 2) renderAssemblyStage();
       if (num === 3) updateCfgWarnings(false);
@@ -3538,9 +3606,10 @@
           if (idx === lines.length - 1) {
             state.flashTimers = [];
             state.flashed = true;
-            status.textContent = 'Tamamlandı ✓';
+            status.textContent = L('Tamamlandı ✓', 'Completed ✓');
             btn.disabled = false;
             nextBtn.disabled = false;
+            updateStageNavButtons();
             playSuccessSound();
           }
         }, (idx + 1) * 300);
@@ -4602,6 +4671,29 @@
     document.getElementById('backToStage2Btn').addEventListener('click', () => goToStage(2));
     document.getElementById('toStage4Btn').addEventListener('click', () => goToStage(4));
     document.getElementById('backToStage3Btn').addEventListener('click', () => goToStage(3));
+
+    document.getElementById('prevStageBtn').addEventListener('click', () => {
+      if (state.stage > 1) {
+        playClickSnap();
+        goToStage(state.stage - 1);
+      }
+    });
+
+    document.getElementById('nextStageBtn').addEventListener('click', () => {
+      if (state.stage < 4 && canAccessStage(state.stage + 1)) {
+        playClickSnap();
+        goToStage(state.stage + 1);
+      }
+    });
+
+    [1, 2, 3, 4].forEach(n => {
+      document.getElementById(`pill-${n}`).addEventListener('click', () => {
+        if (n !== state.stage && canAccessStage(n)) {
+          playClickSnap();
+          goToStage(n);
+        }
+      });
+    });
 
     document.getElementById('genPskBtn').addEventListener('click', () => generatePsk(true));
     document.getElementById('flashBtn').addEventListener('click', flashFirmware);
