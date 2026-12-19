@@ -925,6 +925,117 @@
       font-family: var(--sans);
     }
 
+    /* Rich Educational Tooltip & Learning Bar */
+    .edu-tooltip {
+      position: fixed;
+      z-index: 9999;
+      max-width: 290px;
+      background: rgba(9, 14, 26, 0.97);
+      border: 1px solid var(--blue);
+      border-left: 3px solid var(--green);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 0.77rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .edu-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .edu-tooltip strong {
+      display: block;
+      color: var(--blue);
+      font-size: 0.79rem;
+      margin-bottom: 3px;
+    }
+
+    .edu-tip-bar {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.1) 0%, rgba(34, 197, 94, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.79rem;
+      color: #e2e8f0;
+    }
+
+    .edu-tip-bar b { color: var(--green); }
+
+    /* Glossary Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--blue);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .gloss-item {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .gloss-item strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.82rem;
+      margin-bottom: 3px;
+    }
+
     .asm-steps {
       display: flex;
       flex-direction: column;
@@ -1540,6 +1651,15 @@
       </div>
     </div>
 
+    <!-- Aşamaya Duyarlı Mühendislik İpucu & Sözlük Şeridi -->
+    <div class="edu-tip-bar" id="eduTipBar">
+      <span id="eduTipText">💡 <b>İpucu:</b> Herhangi bir kartın, ayarın veya göstergenin üzerine gelerek teknik açıklamasını görebilirsiniz.</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn-secondary btn-sm" id="nextTipBtn">💡 Sıradaki İpucu</button>
+        <button type="button" class="btn-secondary btn-sm" id="openGlossaryBtn">📖 Meshtastic Sözlüğü</button>
+      </div>
+    </div>
+
     <!-- AŞAMA 1A: MALZEME SEÇİMİ (BOM) -->
     <section class="stage active" id="stage-1">
       <div class="workbench-layout">
@@ -1913,6 +2033,18 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Zengin Mühendislik Tooltip & Sözlük Modalı -->
+  <div class="edu-tooltip" id="eduTooltip" role="tooltip"></div>
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="glossaryTitle" style="font-size:1rem; color:var(--blue);">📖 Meshtastic & RF Mühendislik Sözlüğü</strong>
+        <button type="button" class="btn-secondary btn-sm" id="closeGlossaryBtn">✕ Kapat</button>
+      </div>
+      <div class="modal-body" id="glossaryBody"></div>
+    </div>
   </div>
 
   <script>
@@ -2687,6 +2819,7 @@
       document.getElementById('flashProgress').style.width = '0%';
       document.getElementById('flashStatusText').textContent = reasonText || trEn('Tekrar flash gerekli', 'Re-flash required');
       updateStageNavButtons();
+      if (typeof updateEduTipBar === 'function') updateEduTipBar();
     }
 
     function resetAssembly(reasonText) {
@@ -3096,6 +3229,7 @@
 
       updateMissionGoalsUI();
       updateStageNavButtons();
+      if (typeof updateEduTipBar === 'function') updateEduTipBar();
     }
 
     // --- AŞAMA 1A RENDER ---
@@ -3265,6 +3399,7 @@
       document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 ${trEn('adım', 'steps')}`;
       document.getElementById('toStage3Btn').disabled = !c.step4Done;
       updateStageNavButtons();
+      if (typeof updateEduTipBar === 'function') updateEduTipBar();
 
       // 1. SVG Görsel Tezgâh
       const caseStroke = !e.case || e.case.id === 'case_open' ? '#475569' : (c.step1Done ? '#22c55e' : '#64748b');
@@ -3754,6 +3889,7 @@
       }
 
       updateStageNavButtons();
+      if (typeof updateEduTipBar === 'function') updateEduTipBar();
 
       if (num === 2) renderAssemblyStage();
       if (num === 3) updateCfgWarnings(false);
@@ -3948,6 +4084,7 @@
             btn.disabled = false;
             nextBtn.disabled = false;
             updateStageNavButtons();
+      if (typeof updateEduTipBar === 'function') updateEduTipBar();
             playSuccessSound();
           }
         }, (idx + 1) * 300);
@@ -5013,6 +5150,8 @@
       renderCategories();
       renderParts();
       updateStatsUI();
+      if (typeof updateEduTipBar === 'function') updateEduTipBar();
+      if (typeof renderGlossaryModal === 'function') renderGlossaryModal();
       if (state.stage === 2) renderAssemblyStage();
       if (state.stage === 3) updateCfgWarnings(false);
       if (state.stage === 4) {
@@ -5567,6 +5706,192 @@
       }
     });
 
+    // --- ZENGİN TOOLTİP, ÖĞRETİCİ İPUCU ŞERİDİ & MINI SÖZLÜK ---
+    const TOOLTIP_MAP = {
+      '#pill-1': { t: '1A. Malzeme (BOM)', tr: 'Düğümün 6 temel bileşenini (MCU, Anten, Güç, GPS, Ekran, Kasa) bütçe ve ağırlık sınırına göre seçtiğiniz aşama.', en: 'Select the 6 core node components (MCU, Antenna, Power, GPS, Screen, Case) within budget and weight limits.' },
+      '#pill-2': { t: '1B. Tezgâh Montajı', tr: 'Gerçek fiziksel kurulum: Önce anten (RF hattı), sonra güç! Yanlış sıra LoRa PA katını yakabilir.', en: 'Real physical build: Antenna first, power last! Powering on without an antenna can burn the LoRa PA.' },
+      '#pill-3': { t: '2. Firmware & Config', tr: 'Bölge (EU_868), Modem Preset, Hop Limit, Frequency Slot ve AES-256 kanal şifrelemesini yapılandırıp flashladığınız aşama.', en: 'Configure Region (EU_868), Modem Preset, Hop Limit, Frequency Slot, and AES-256 PSK before flashing.' },
+      '#pill-4': { t: '3. Saha Testi', tr: '7 düğümlü mesh yayılımı, 1. Fresnel bölgesi, AGL direk yüksekliği, gerçek harita ve 72 saatlik kış/solar pil testi.', en: '7-node mesh flooding, 1st Fresnel clearance, AGL mast height, real map, and 72-hour winter/solar battery test.' },
+      '#prevStageBtn': { t: 'Önceki Aşama', tr: 'Bir önceki aşamaya dönerek donanım, tezgâh veya yapılandırmayı düzenleyin.', en: 'Return to the previous stage to adjust hardware, bench wiring, or config.' },
+      '#nextStageBtn': { t: 'Sonraki Aşama', tr: 'Ön koşul tamamlandıysa bir sonraki aşamaya geçin.', en: 'Advance to the next stage once prerequisites are complete.' },
+      '#langToggleBtn': { t: 'Dil / Language', tr: 'Arayüzü Türkçe ve İngilizce arasında anlık değiştirir.', en: 'Instantly switches the UI between Turkish and English.' },
+      '#soundToggleBtn': { t: 'Ses Efektleri', tr: 'Lehim, konnektör çıtlaması, NanoVNA tarama ve ping seslerini açar/kapatır.', en: 'Toggles Web Audio solder, snap, NanoVNA sweep, and ping sound effects.' },
+      '#resetBtn': { t: 'Sıfırla', tr: 'Tüm seçili parçaları, tezgâhı ve ayarları başlangıç durumuna döndürür.', en: 'Resets all equipped parts, workbench state, and settings to defaults.' },
+      '#missionProgressPill': { t: '3 Yıldız Sistemi', tr: '★: Görevi geç | ★★: 92+ puan & %5 bütçe tasarrufu | ★★★: 96+ puan, %10 tasarruf & hatasız tezgâh!', en: '★: Pass mission | ★★: 92+ pts & 5% under budget | ★★★: 96+ pts, 10% saved & flawless bench!' },
+      '#stat-battery': { t: 'Pil / Solar Ömrü (Wh)', tr: 'Batarya kapasitesi (Wh × %85) ile günlük tüketimi karşılaştırır. 5W solar üretim tüketimi geçerse ∞ Solar olur.', en: 'Compares usable battery Wh (85%) against daily draw. When solar harvest exceeds daily draw, it becomes ∞ Solar.' },
+      '#stat-range': { t: 'RF Menzil (FSPL 868 MHz)', tr: 'EIRP + Alıcı Anten Kazancı − Kablo/SWR Kaybı − LoRa Hassasiyeti ile gerçek Serbest Uzay Yol Kaybı menzili.', en: 'Free-Space Path Loss range computed from EIRP, RX gain, cable/SWR losses, and SX1262 LoRa sensitivity.' },
+      '#stat-cost': { t: 'Toplam Maliyet & Bütçe', tr: 'Tüm seçili donanım + koaksiyel kablo toplamı. Bütçeden %10 tasarruf 3 yıldız için gereklidir.', en: 'Total hardware + coax cost. Saving 10% under budget helps earn a 3-star rating.' },
+      '#stat-durability': { t: 'Dış Ortam Dayanıklılığı', tr: 'IP66/IP67 kasa, silika jel ve bütil bant yağmur/fırtına senaryolarında puan ve nem kaybını korur.', en: 'IP66/IP67 case, desiccant, and butyl tape protect against rain/condensation penalties.' },
+      '#stat-power': { t: 'Ortalama Akım (mA & Wh/gün)', tr: 'nRF52840 (~10 mA) ESP32 (~60 mA) kartlara göre 5–6 kat daha uzun pil ömrü sunar.', en: 'nRF52840 (~10 mA) runs 5–6x longer on battery than ESP32 (~60 mA) boards.' },
+      '#stat-weight': { t: 'Toplam Ağırlık (g)', tr: '180 g altı cep/deprem çantası dostudur. Fiberglass/Yagi anten ve solar panel sabit istasyon içindir.', en: 'Under 180 g is pocket/go-bag friendly. Fiberglass/Yagi and solar panels suit fixed stations.' },
+      '#autoFillBtn': { t: 'Göreve Uygun Öneri', tr: 'Seçili görevin bütçe, ağırlık ve teknik hedeflerine uyan örnek bir kurulumu otomatik doldurur.', en: 'Auto-fills a sample build that meets the active mission budget, weight, and technical goals.' },
+      '#shareBuildBtn': { t: 'Kurulumu Paylaş', tr: 'Mevcut donanım ve ayarlarınızı URL olarak kopyalar; linki açan kişi aynı kurulumu görür.', en: 'Copies a shareable URL encoding your hardware and config so others can load your build.' },
+      '#exportBomBtn': { t: 'BOM & CLI İndir', tr: 'Parça alışveriş listesi, RF/pil özeti ve gerçek Meshtastic CLI komutunu .txt olarak indirir.', en: 'Downloads a .txt file with your shopping BOM, RF/battery summary, and exact Meshtastic CLI command.' },
+      '#vnaSweepBtn': { t: 'NanoVNA-H4 SWR Ölçümü', tr: 'SWR 1.0–1.5 mükemmeldir. 433 MHz anten veya RP-SMA pin hatasında SWR > 5.0 olur ve RF gücü geri yansır.', en: 'SWR 1.0–1.5 is ideal. Wrong 433 MHz antenna or RP-SMA pin mismatch causes SWR > 5.0 and heavy reflection.' },
+      '#quickAssembleBtn': { t: 'Hızlı Doğru Montaj', tr: 'Tezgâhın tüm 4 adımını (lehim, TX↔RX, U.FL→SMA, polarite, Smoke Test) doğru sırayla tamamlar.', en: 'Completes all 4 workbench steps (mounting, TX↔RX, U.FL→SMA, polarity, Smoke Test) cleanly.' },
+      '#cfgRegion': { t: 'Bölge (EU_868)', tr: 'Türkiye ve Avrupa yasal ISM bandı EU_868 (869.525 MHz, %10 duty cycle, max 500 mW ERP).', en: 'Europe & Türkiye legal ISM band is EU_868 (869.525 MHz, 10% duty cycle, max 500 mW ERP).' },
+      '#cfgPreset': { t: 'Modem Preset (SF / BW)', tr: 'Yüksek Spreading Factor (LongSlow SF12) menzili artırır ama hava süresini (ToA) ~4 kat uzatır.', en: 'Higher Spreading Factor (LongSlow SF12) boosts range but increases Time-on-Air ~4x.' },
+      '#cfgRole': { t: 'Cihaz Rolü', tr: 'CLIENT genel kullanım içindir. ROUTER yalnızca yüksek tepedeki sabit solar rölelerde kullanılmalıdır.', en: 'CLIENT is for general use. ROUTER should only be used on high hilltop fixed solar relays.' },
+      '#cfgHopLimit': { t: 'Max Hop Limit', tr: 'Paketin kaç röleden atlayabileceğini belirler. 1 Hop röle zincirini keser; 5–7 Hop ağı tıkayabilir.', en: 'Sets how many relays a packet may hop across. 1 blocks relays; 5–7 can congest urban meshes.' },
+      '#cfgGpsInterval': { t: 'GPS Yayın Aralığı', tr: '30 sn sık GPS yayını hem pil tüketir (+8 mA) hem EU_868 %10 Duty Cycle limitini hızla doldurur.', en: '30s frequent GPS broadcasts drain +8 mA and quickly saturate the EU_868 10% Duty Cycle.' },
+      '#cfgDisableBtWifi': { t: 'BT / Wi-Fi Güç Tasarrufu', tr: 'ESP32 kartlarda Bluetooth/Wi-Fi kapatmak ~16 mA tasarruf sağlar; kış solar röleleri için kritiktir.', en: 'Disabling Bluetooth/Wi-Fi saves ~16 mA on ESP32 boards—critical for winter solar relays.' },
+      '#channelHashBadge': { t: 'Channel Hash (0x..)', tr: 'Kanal adı ve PSK anahtarından XOR ile üretilen 8-bit özet; aynı kanaldaki düğümlerin eşleşmesini sağlar.', en: '8-bit XOR hash derived from channel name + PSK used by Meshtastic nodes to match channels.' },
+      '#cfgFreqSlot': { t: 'EU_868 Frequency Slot', tr: 'Slot #1 (869.525 MHz) varsayılan genel EU_868 kanalıdır. Slot #0 kanal adından otomatik slot üretir.', en: 'Slot #1 (869.525 MHz) is the default public EU_868 channel. Slot #0 hashes from channel name.' },
+      '#cfgRelayMismatchDebug': { t: 'Röle Uyumsuzluğu Testi (B.2)', tr: 'Açıkken cihazınızın Slot/Preset ayarı röleyle (Slot #1 / LongFast) uyuşmazsa saha testinde PDR %0 olur.', en: 'When enabled, any Slot/Preset mismatch with the relay (Slot #1 / LongFast) drops field PDR to 0%.' },
+      '#rf-eirp': { t: 'EIRP (Efektif Yayılım Gücü)', tr: 'TX Çıkış Gücü + Anten Kazancı − Kablo/Konnektör/SWR Kaybı. EU_868 yasal üst sınırı ~27 dBm ERP.', en: 'TX Power + Antenna Gain − Cable/Connector/SWR Loss. EU_868 legal ceiling is ~27 dBm ERP.' },
+      '#rf-toa': { t: 'Hava Süresi (Time-on-Air)', tr: 'Tek bir LoRa paketinin havada kaldığı süre. Uzun ToA daha fazla pil ve kanal doluluğu demektir.', en: 'Duration a single LoRa packet occupies the air. Longer ToA increases battery draw and congestion.' },
+      '#rf-duty': { t: 'EU_868 %10 Duty Cycle', tr: 'Avrupa/TR yasasına göre bir cihaz saatte en fazla %10 (360 sn) yayın yapabilir; aşılırsa TX kısıtlanır.', en: 'EU/TR regulations cap TX time to 10% (360s/hour); exceeding it triggers automatic TX throttling.' },
+      '#rf-chutil': { t: 'Kanal Doluluğu (ChUtil)', tr: '%40 üzerinde yoğun ağlarda paket çarpışmaları (collision) başlar ve teslimat oranı düşer.', en: 'Above 40%, packet collisions occur in busy meshes and reduce overall delivery ratio.' },
+      '#webSerialBtn': { t: 'Web Serial (Salt Okunur)', tr: 'Chrome/Edge üzerinden USB ile bağlı gerçek Meshtastic cihazının 115200 baud seri loglarını güvenle okur.', en: 'Safely reads 115200 baud serial logs from a real USB-connected Meshtastic node in Chrome/Edge.' },
+      '#copyCliBtn': { t: 'Meshtastic CLI Komutu', tr: 'Oluşturduğunuz tüm ayarları gerçek cihazınıza tek komutta uygulamak için panoya kopyalar.', en: 'Copies the exact meshtastic CLI command to apply your simulated config to real hardware.' },
+      '#tabSimMap': { t: '2D Simülasyon Haritası', tr: 'Çevrimdışı çalışan 7 düğümlü mesh yayılım, çarpışma ve sürüklenebilir Fresnel haritası.', en: 'Offline 7-node mesh flooding, collision, and draggable Fresnel simulation map.' },
+      '#tabRealMap': { t: 'Çevrimiçi Harita (Beta)', tr: 'Leaflet + Open-Meteo SRTM yükseklik verisi ve k=4/3 Dünya eğriliği ile gerçek Türkiye tepelerinde RF testi.', en: 'Real Türkiye hilltop RF testing using lazy-loaded Leaflet, SRTM elevation, and k=4/3 Earth curvature.' },
+      '#aglSlider': { t: 'Anten Direği Yüksekliği (AGL)', tr: 'Anteni yerden yükseltmek (ör. 12–20 m çatı direği) 1. Fresnel bölgesini engellerin üzerine çıkarır.', en: 'Raising the antenna above ground (12–20 m mast) lifts the 1st Fresnel zone clear of obstacles.' },
+      '#yagiSlider': { t: 'Yagi Azimut Hizalama', tr: 'Yönlü Yagi antenler ±25° dar huzmeye sahiptir; röle açısına hizalanmazsa -16 dB kayıp oluşur.', en: 'Directional Yagi antennas have a narrow ±25° beam; misalignment causes up to -16 dB loss.' },
+      '#seasonSelect': { t: 'Mevsim & Soğuk Hava Etkisi', tr: '-10°C kış şartlarında Li-Ion kapasitesi %35 düşer ve 0°C altında şarj edilirse hasar görür (LiFePO4 kullanın!).', en: 'At -10°C winter temps, Li-Ion loses 35% capacity and suffers cold-charge damage below 0°C (use LiFePO4!).' },
+      '#tele-rssi': { t: 'RSSI (Alınan Sinyal Gücü)', tr: 'dBm cinsinden alınan güç. LoRa -120 dBm altında bile çalışabilir (Wi-Fi -85 dBm\'de kopar!).', en: 'Received signal power in dBm. LoRa decodes below -120 dBm (while Wi-Fi drops around -85 dBm!).' },
+      '#tele-snr': { t: 'SNR (Sinyal / Gürültü Oranı)', tr: 'LoRa gürültü tabanının altında (negatif SNR: -15 dB) bile paket çözebilir!', en: 'LoRa can demodulate packets well below the noise floor (negative SNR down to -15 to -20 dB)!' },
+      '#tele-margin': { t: 'Link Marjı (Link Margin)', tr: 'Alınan RSSI ile LoRa hassasiyeti arasındaki güvenlik payı. Güvenilir dış mekân hattı için ≥ +10 dB önerilir.', en: 'Safety margin between RSSI and LoRa sensitivity. Aim for ≥ +10 dB for reliable outdoor links.' },
+      '#chart72Status': { t: '72 Saatlik Pil/Solar Simülasyonu', tr: '3 günlük gece/gündüz güneş döngüsünde pil yüzdesini saat saat simüle eder.', en: 'Hour-by-hour 3-day battery & solar charge curve accounting for season and temperature.' }
+    };
+
+    const STAGE_TIPS = {
+      1: [
+        { tr: '<b>Pil İpucu:</b> Güneş enerjili sabit rölelerde <b>nRF52840</b> (RAK4631 / Xiao, ~10 mA) seçmek ESP32\'ye (~60 mA) göre 6 kat daha az enerji harcar.', en: '<b>Battery Tip:</b> Choosing <b>nRF52840</b> (RAK4631 / Xiao, ~10 mA) for solar relays draws 6x less power than ESP32 (~60 mA).' },
+        { tr: '<b>Anten Kuralı:</b> Türkiye/Avrupa\'da <b>868 MHz</b> anten şarttır; 433 MHz anten takmak yüksek SWR ile ~18 dB kayıp ve PA riski doğurur.', en: '<b>Antenna Rule:</b> EU/TR requires <b>868 MHz</b> antennas; a 433 MHz antenna causes ~18 dB SWR loss and PA stress.' }
+      ],
+      2: [
+        { tr: '<b>Altın Kural:</b> Cihaza pil/USB gücü vermeden önce mutlaka <b>U.FL → SMA anten hattını</b> bağlayın; antensiz TX, RF güç katını (PA) yakabilir!', en: '<b>Golden Rule:</b> Always connect the <b>U.FL → SMA antenna</b> before applying power; transmitting without a load can burn the PA!' },
+        { tr: '<b>Kablo Kaybı:</b> 868 MHz\'de 5m ucuz RG58 kablo RF gücünün yarısını (-3.2 dB) yutar; kutuyu antenin dibine kurup kısa pigtail kullanın.', en: '<b>Coax Loss:</b> At 868 MHz, 5m of cheap RG58 wastes half your RF power (-3.2 dB); mount the box right at the antenna with a short pigtail.' }
+      ],
+      3: [
+        { tr: '<b>EU_868 Duty Cycle:</b> LongSlow (SF12) çok uzağa gider ama 2.15 sn hava süresi tüketir; sık GPS yayınıyla %10 yasal limit aşılabilir.', en: '<b>EU_868 Duty Cycle:</b> LongSlow (SF12) maximizes range but takes 2.15s per packet; combine with Smart GPS to stay under 10%.' },
+        { tr: '<b>Frequency Slot:</b> Özel kanal adı seçtiğinizde genel EU_868 röleleriyle konuşabilmek için <b>Slot #1 (869.525 MHz)</b> koruyun.', en: '<b>Frequency Slot:</b> Keep <b>Slot #1 (869.525 MHz)</b> when using a custom channel name to stay compatible with public EU_868 relays.' }
+      ],
+      4: [
+        { tr: '<b>Fresnel Kuralı:</b> Sadece görsel görüş hattı yetmez; 1. Fresnel bölgesinin en az <b>%60\'ı temiz</b> olmalıdır. Direk yüksekliğini (AGL) artırıp farkı görün!', en: '<b>Fresnel Rule:</b> Optical LoS isn\'t enough—keep at least <b>60% of the 1st Fresnel zone</b> clear. Raise the AGL mast slider to see the effect!' },
+        { tr: '<b>Kış Fiziği (-10°C):</b> Standart Li-Ion piller 0°C altında şarj edilmemelidir; kış dağ rölelerinde <b>LiFePO4 + 3.65V MPPT</b> tercih edin.', en: '<b>Winter Physics (-10°C):</b> Never charge standard Li-Ion below 0°C; use <b>LiFePO4 + 3.65V MPPT</b> for cold mountain relays.' }
+      ]
+    };
+
+    const GLOSSARY_ITEMS = [
+      { k: 'LoRa & Spreading Factor (SF7–SF12)', tr: 'Chirped yayılı spektrum modülasyonu. SF büyüdükçe (LongSlow SF12) hassasiyet -137 dBm\'e iner ama paket süresi uzar.', en: 'Chirp spread spectrum modulation. Higher SF (LongSlow SF12) reaches -137 dBm sensitivity at the cost of longer airtime.' },
+      { k: 'RSSI & SNR', tr: 'RSSI alınan sinyal gücü (dBm), SNR sinyal/gürültü oranıdır (dB). LoRa negatif SNR (-15 dB) altında bile veri çözer.', en: 'RSSI is received signal power (dBm); SNR is signal-to-noise ratio (dB). LoRa decodes even at negative SNR (-15 dB).' },
+      { k: 'SWR & NanoVNA', tr: 'Duran Dalga Oranı (SWR), anten empedans uyumunu ölçer. 1.0–1.5 mükemmeldir; >3.0 verici PA katını ısıtır/bozar.', en: 'Standing Wave Ratio measures antenna impedance match. 1.0–1.5 is ideal; >3.0 reflects power back into the PA.' },
+      { k: '1. Fresnel Bölgesi & k=4/3', tr: 'Verici-alıcı arasındaki futbol topu biçimli RF enerjisi tüneli. En az %60\'ı temiz olmalı; uzun mesafede Dünya eğriliği (k=4/3) eklenir.', en: 'Football-shaped RF energy zone between nodes. Keep ≥60% clear; long links must account for k=4/3 Earth curvature.' },
+      { k: 'EIRP & EU_868 %10 Duty Cycle', tr: 'EU_868 bandında yasal yayın süresi saatte %10 (360 sn) ve çıkış gücü 500 mW ERP ile sınırlıdır.', en: 'EU_868 legally caps transmit airtime at 10% per hour (360s) and ERP at 500 mW.' },
+      { k: 'U.FL / SMA vs RP-SMA', tr: 'LoRa antenleri standart SMA kullanır. Wi-Fi\'dan kalma RP-SMA adaptörlerde orta pin boşta kalır ve ~14 dB kayıp verir.', en: 'LoRa antennas use standard SMA. Wi-Fi RP-SMA adapters leave the center pin disconnected, losing ~14 dB.' },
+      { k: 'JST Pil Polaritesi (+/-)', tr: 'Heltec, RAK ve LilyGO kartlarda JST pil soketlerinin +/- yönü ters olabilir; takmadan önce multimetre ile doğrulayın.', en: 'JST battery socket polarity varies across Heltec, RAK, and LilyGO boards—always verify with a multimeter first.' },
+      { k: 'UART TX ↔ RX (Çapraz)', tr: 'Harici GPS modüllerinin TX pini kartın RX pinine, RX pini kartın TX pinine çapraz bağlanmalıdır.', en: 'External GPS TX must connect to board RX, and GPS RX to board TX (crossed).' },
+      { k: 'Channel Hash & Frequency Slot', tr: 'Kanal adı/PSK değişince Channel Hash (0x..) değişir. EU_868 genel ağı için Slot #1 (869.525 MHz) kullanılır.', en: 'Changing channel name/PSK alters the Channel Hash (0x..). Public EU_868 meshes use Slot #1 (869.525 MHz).' },
+      { k: 'LiFePO4 vs Li-Ion (-10°C)', tr: 'LiFePO4 (3.2V) soğuk/sıcak hava ve uzun ömürde üstündür; 3.65V MPPT şarj kontrolcüsüyle kış rölelerinin vazgeçilmezidir.', en: 'LiFePO4 (3.2V) excels in extreme cold/heat and cycle life; pair with a 3.65V MPPT controller for winter relays.' }
+    ];
+
+    let tipOffset = 0;
+
+    function updateEduTipBar() {
+      const el = document.getElementById('eduTipText');
+      if (!el) return;
+      const list = STAGE_TIPS[state.stage] || STAGE_TIPS[1];
+      const item = list[tipOffset % list.length];
+      el.innerHTML = `💡 ${state.lang === 'en' ? item.en : item.tr}`;
+      const nextBtn = document.getElementById('nextTipBtn');
+      const glossBtn = document.getElementById('openGlossaryBtn');
+      if (nextBtn) nextBtn.textContent = trEn('💡 Sıradaki İpucu', '💡 Next Tip');
+      if (glossBtn) glossBtn.textContent = trEn('📖 Meshtastic Sözlüğü', '📖 Mesh Glossary');
+    }
+
+    function renderGlossaryModal() {
+      const body = document.getElementById('glossaryBody');
+      const title = document.getElementById('glossaryTitle');
+      const closeBtn = document.getElementById('closeGlossaryBtn');
+      if (title) title.textContent = trEn('📖 Meshtastic & RF Mühendislik Sözlüğü', '📖 Meshtastic & RF Engineering Glossary');
+      if (closeBtn) closeBtn.textContent = trEn('✕ Kapat', '✕ Close');
+      if (body) {
+        body.innerHTML = GLOSSARY_ITEMS.map(it =>
+          `<div class="gloss-item"><strong>${it.k}</strong>${state.lang === 'en' ? it.en : it.tr}</div>`
+        ).join('');
+      }
+    }
+
+    function attachTooltips() {
+      Object.entries(TOOLTIP_MAP).forEach(([sel, info]) => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const target = el.closest('.stat-card, .tele-box, .rf-pill') || el;
+        target.dataset.tipTitle = info.t;
+        target.dataset.tipTr = info.tr;
+        target.dataset.tipEn = info.en;
+      });
+    }
+
+    function initEducationalLayer() {
+      attachTooltips();
+      updateEduTipBar();
+      renderGlossaryModal();
+
+      const tipEl = document.getElementById('eduTooltip');
+      let activeTarget = null;
+
+      function showTooltip(target, clientX, clientY) {
+        const text = state.lang === 'en' ? target.dataset.tipEn : target.dataset.tipTr;
+        if (!text) return;
+        const title = target.dataset.tipTitle || '';
+        tipEl.innerHTML = `${title ? `<strong>${title}</strong>` : ''}${text}`;
+        tipEl.classList.add('visible');
+
+        const rect = tipEl.getBoundingClientRect();
+        let left = (clientX || target.getBoundingClientRect().left) + 14;
+        let top = (clientY || target.getBoundingClientRect().bottom) + 14;
+        if (left + rect.width > window.innerWidth - 10) left = Math.max(10, window.innerWidth - rect.width - 10);
+        if (top + rect.height > window.innerHeight - 10) top = Math.max(10, (clientY || target.getBoundingClientRect().top) - rect.height - 12);
+        tipEl.style.left = `${left}px`;
+        tipEl.style.top = `${top}px`;
+      }
+
+      function hideTooltip() {
+        activeTarget = null;
+        tipEl.classList.remove('visible');
+      }
+
+      document.addEventListener('pointerover', ev => {
+        const t = ev.target.closest('[data-tip-tr]');
+        if (t && t !== activeTarget) {
+          activeTarget = t;
+          showTooltip(t, ev.clientX, ev.clientY);
+        }
+      });
+
+      document.addEventListener('pointermove', ev => {
+        if (activeTarget) showTooltip(activeTarget, ev.clientX, ev.clientY);
+      });
+
+      document.addEventListener('pointerout', ev => {
+        if (activeTarget && !activeTarget.contains(ev.relatedTarget)) hideTooltip();
+      });
+
+      document.addEventListener('focusin', ev => {
+        const t = ev.target.closest('[data-tip-tr]');
+        if (t) { activeTarget = t; showTooltip(t); }
+      });
+      document.addEventListener('focusout', hideTooltip);
+
+      document.getElementById('nextTipBtn').addEventListener('click', () => {
+        tipOffset++;
+        playClickSnap();
+        updateEduTipBar();
+      });
+
+      const modal = document.getElementById('glossaryModal');
+      document.getElementById('openGlossaryBtn').addEventListener('click', () => {
+        renderGlossaryModal();
+        modal.classList.add('open');
+        playClickSnap();
+      });
+      document.getElementById('closeGlossaryBtn').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', ev => { if (ev.target === modal) modal.classList.remove('open'); });
+    }
+
     // Başlangıç
     document.getElementById('serialConsole').textContent = DEFAULT_CONSOLE_TEXT;
     generatePsk(false);
@@ -5574,6 +5899,7 @@
     applyLanguage();
     updateScenarioUI();
     resetFieldTestUI();
+    initEducationalLayer();
   </script>
 </body>
 </html>
