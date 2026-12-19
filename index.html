@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meshtastic Node Hazırlama Oyunu</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -878,11 +876,27 @@
     .real-map-wrap {
       display: none;
       width: 100%;
-      height: 320px;
+      height: 290px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #07101f;
+    }
+
+    .real-fresnel-wrap {
+      display: none;
+      width: 100%;
+      height: 145px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #050b16;
+    }
+
+    .real-fresnel-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .leaflet-container {
@@ -1654,13 +1668,24 @@
 
           <div class="form-group">
             <label for="cfgChannel" data-i18n="lblChannel">Kanal Adı (Channel Name)</label>
-            <input type="text" id="cfgChannel" value="TR_Acil_Mesh" maxlength="16" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="cfgChannel" value="TR_Acil_Mesh" maxlength="16" />
+              <span class="tag" id="channelHashBadge" title="Meshtastic Channel Hash (XOR)">Hash: 0x--</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="slider-head">
+              <label for="cfgFreqSlot" style="margin:0;">EU_868 Frequency Slot (0–8)</label>
+              <strong id="freqSlotLabel">Slot #1 (869.525 MHz)</strong>
+            </div>
+            <input type="range" id="cfgFreqSlot" min="0" max="8" step="1" value="1" />
           </div>
 
           <div class="form-group">
             <label class="check-toggle" style="width:100%;">
-              <input type="checkbox" id="cfgKeepFreqSlot" checked />
-              <span id="lblKeepFreqSlot">EU_868 Varsayılan Frekans Slotu Koru (Slot #1 • 869.525 MHz)</span>
+              <input type="checkbox" id="cfgRelayMismatchDebug" />
+              <span>🔧 Röle Slot/Preset Uyumsuzluğu Hata Ayıklama (B.2 — Röle: Slot #1 / LongFast)</span>
             </label>
           </div>
 
@@ -1683,10 +1708,7 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title" data-i18n="consoleTitle">💻 Seri Konsol & RF Bütçesi</div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <button type="button" class="btn-secondary btn-sm" id="webSerialBtn" title="USB ile bağlı gerçek Meshtastic cihazını oku (Chrome/Edge)">🔌 USB Cihaz Oku</button>
-              <span id="flashStatusText" style="font-size:0.78rem; color:var(--muted);">Hazır</span>
-            </div>
+            <span id="flashStatusText" style="font-size:0.78rem; color:var(--muted);">Hazır</span>
           </div>
 
           <div class="rf-summary-grid">
@@ -1703,6 +1725,10 @@
           </div>
 
           <div class="console-box" id="serialConsole"></div>
+
+          <div id="webSerialRow" style="display:flex; justify-content:flex-start;">
+            <button type="button" class="btn-secondary btn-sm" id="webSerialBtn" title="Salt okunur 115200 baud seri telemetri okuma (Chrome/Edge)">🔌 Gerçek Cihazı Oku (Web Serial)</button>
+          </div>
 
           <div class="cli-box">
             <div class="cli-head">
@@ -1727,23 +1753,26 @@
             <div class="panel-title" data-i18n="fieldTitle">🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu</div>
             <div class="map-mode-tabs">
               <button type="button" class="cat-tab active" id="tabSimMap">🗺️ 2D Simülasyon</button>
-              <button type="button" class="cat-tab" id="tabRealMap">🌍 Gerçek Harita (TR)</button>
+              <button type="button" class="cat-tab" id="tabRealMap">🌍 Çevrimiçi Harita (Beta)</button>
               <span class="tag" id="scenarioTag">Senaryo: Yükleniyor...</span>
             </div>
           </div>
 
           <div class="real-map-bar" id="realMapBar">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span style="color:var(--muted); font-weight:600;">TR Rotalar:</span>
-              <button type="button" class="choice-btn" data-tr-preset="istanbul">İstanbul (Çamlıca)</button>
-              <button type="button" class="choice-btn" data-tr-preset="ankara">Ankara (Elmadağ)</button>
-              <button type="button" class="choice-btn" data-tr-preset="izmir">İzmir (Yamanlar)</button>
-              <button type="button" class="choice-btn" data-tr-preset="bursa">Bursa (Uludağ)</button>
+              <span style="color:var(--muted); font-weight:600;">TR Tepeler:</span>
+              <button type="button" class="choice-btn" data-tr-preset="istanbul">Çamlıca (İstanbul)</button>
+              <button type="button" class="choice-btn" data-tr-preset="ankara">Elmadağ (Ankara)</button>
+              <button type="button" class="choice-btn" data-tr-preset="izmir">Yamanlar (İzmir)</button>
+              <button type="button" class="choice-btn" data-tr-preset="bursa">Uludağ (Bursa)</button>
             </div>
             <span class="tag" id="realMapInfo">SRTM + Dünya Eğriliği (k=4/3)</span>
           </div>
 
           <div class="real-map-wrap" id="realMapWrap"></div>
+          <div class="real-fresnel-wrap" id="realFresnelWrap">
+            <canvas id="realFresnelCanvas"></canvas>
+          </div>
 
           <div class="scenario-desc">
             <span id="scenarioDesc"></span>
@@ -2454,7 +2483,8 @@
         hopLimit: 3,
         gpsInterval: 'smart',
         disableBtWifi: false,
-        keepFreqSlot: true,
+        freqSlot: 1,
+        relayMismatchDebug: false,
         channel: 'TR_Acil_Mesh',
         psk: ''
       },
@@ -3600,6 +3630,26 @@
       if (invalidate) playTone(660, 0.05, 'sine', 0.06);
     }
 
+    function computeChannelHash(name, psk) {
+      let h = 0;
+      const str = `${name || ''}:${psk || ''}`;
+      for (let i = 0; i < str.length; i++) h ^= str.charCodeAt(i);
+      return '0x' + (h & 0xff).toString(16).toUpperCase().padStart(2, '0');
+    }
+
+    function getFreqSlotMhz(slot, name) {
+      const effectiveSlot = slot === 0 ? ((Array.from(name || 'LongFast').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 8) + 1) : slot;
+      const mhz = (869.400 + effectiveSlot * 0.125).toFixed(3);
+      return { effectiveSlot, mhz };
+    }
+
+    function isRelaySlotPresetMismatch() {
+      if (!state.config.relayMismatchDebug) return false;
+      const { effectiveSlot } = getFreqSlotMhz(state.config.freqSlot, state.config.channel);
+      const expectedPreset = state.missionId === 'valley_bridge' ? state.config.preset : 'LongFast';
+      return effectiveSlot !== 1 || state.config.preset !== expectedPreset;
+    }
+
     function updateCliBox() {
       const box = document.getElementById('cliCommandBox');
       if (!box) return;
@@ -3607,7 +3657,7 @@
       const rf = PRESET_RF[c.preset] || PRESET_RF.LongFast;
       const posSec = c.gpsInterval === 'fast' ? 30 : 900;
       const btFlag = c.disableBtWifi ? ' --set bluetooth.enabled false --set network.wifi_enabled false' : '';
-      const slotFlag = c.keepFreqSlot && c.region === 'EU_868' ? ' --set lora.channel_num 1' : '';
+      const slotFlag = ` --set lora.channel_num ${c.freqSlot}`;
       box.textContent =
         `meshtastic --set lora.region ${c.region} --set lora.modem_preset ${rf.cliName} ` +
         `--set lora.hop_limit ${c.hopLimit}${slotFlag} --set device.role ${c.role} ` +
@@ -3622,7 +3672,8 @@
       const hopLimit = parseInt(document.getElementById('cfgHopLimit').value, 10) || 3;
       const gpsInterval = document.getElementById('cfgGpsInterval').value;
       const disableBtWifi = document.getElementById('cfgDisableBtWifi').checked;
-      const keepFreqSlot = document.getElementById('cfgKeepFreqSlot').checked;
+      const freqSlot = parseInt(document.getElementById('cfgFreqSlot').value, 10);
+      const relayMismatchDebug = document.getElementById('cfgRelayMismatchDebug').checked;
       const channel = document.getElementById('cfgChannel').value.trim() || 'TR_Acil_Mesh';
 
       const changed =
@@ -3632,7 +3683,8 @@
         state.config.hopLimit !== hopLimit ||
         state.config.gpsInterval !== gpsInterval ||
         state.config.disableBtWifi !== disableBtWifi ||
-        state.config.keepFreqSlot !== keepFreqSlot ||
+        state.config.freqSlot !== freqSlot ||
+        state.config.relayMismatchDebug !== relayMismatchDebug ||
         state.config.channel !== channel;
 
       state.config.region = reg;
@@ -3641,8 +3693,21 @@
       state.config.hopLimit = hopLimit;
       state.config.gpsInterval = gpsInterval;
       state.config.disableBtWifi = disableBtWifi;
-      state.config.keepFreqSlot = keepFreqSlot;
+      state.config.freqSlot = isNaN(freqSlot) ? 1 : freqSlot;
+      state.config.relayMismatchDebug = relayMismatchDebug;
       state.config.channel = channel;
+
+      const hashHex = computeChannelHash(channel, state.config.psk);
+      const hashEl = document.getElementById('channelHashBadge');
+      if (hashEl) hashEl.textContent = `Hash: ${hashHex}`;
+
+      const slotInfo = getFreqSlotMhz(state.config.freqSlot, channel);
+      const slotLbl = document.getElementById('freqSlotLabel');
+      if (slotLbl) {
+        slotLbl.textContent = state.config.freqSlot === 0
+          ? `Slot #0 (Oto → #${slotInfo.effectiveSlot} • ${slotInfo.mhz} MHz)`
+          : `Slot #${slotInfo.effectiveSlot} (${slotInfo.mhz} MHz)`;
+      }
 
       if (shouldInvalidate && changed && (state.flashed || state.flashTimers.length > 0)) {
         invalidateFlash(trEn('Ayarlar değişti — tekrar flashlayın', 'Settings changed — re-flash required'));
@@ -3654,8 +3719,10 @@
       if (reg !== 'EU_868') {
         warns.push({ type: 'err', text: trEn(`Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.`, `Region Error (${reg}): Europe/TR uses EU_868. Wrong region causes mesh isolation.`) });
       }
-      if (reg === 'EU_868' && !keepFreqSlot && channel !== 'LongFast') {
-        warns.push({ type: 'warn', text: trEn(`Frekans Slotu Kayması: Özel kanal adı ("${channel}") ile Varsayılan Slot #1 (869.525 MHz) korunmazsa genel EU_868 röleleri sizi duyamaz!`, `Frequency Slot Shift: Custom channel "${channel}" without locking EU_868 Slot #1 (869.525 MHz) isolates you from public relays!`) });
+      if (isRelaySlotPresetMismatch()) {
+        warns.push({ type: 'err', text: trEn(`Röle Slot/Preset Uyumsuzluğu (B.2): Röle Slot #1 / LongFast dinliyor, cihazınız Slot #${slotInfo.effectiveSlot} / ${preset} (${hashHex}). Saha testinde PDR %0'a düşer!`, `Relay Slot/Preset Mismatch (B.2): Relay listens on Slot #1 / LongFast, your node is on Slot #${slotInfo.effectiveSlot} / ${preset} (${hashHex}). Field test PDR drops to 0%!`) });
+      } else if (reg === 'EU_868' && slotInfo.effectiveSlot !== 1) {
+        warns.push({ type: 'warn', text: trEn(`Frekans Slotu Kayması (Slot #${slotInfo.effectiveSlot}): Genel EU_868 ağı varsayılan olarak Slot #1 (869.525 MHz) kullanır.`, `Frequency Slot Shift (Slot #${slotInfo.effectiveSlot}): Public EU_868 mesh uses Slot #1 (869.525 MHz).`) });
       }
       if (state.equipped.antenna && state.equipped.antenna.freq === '433') {
         warns.push({ type: 'err', text: `Donanım/Yazılım Uyumsuzluğu: Takılı anten 433 MHz ama bölge ${reg} seçili!` });
@@ -3928,6 +3995,7 @@
       }
 
       render72hChart();
+      if (state.field.mapMode === 'real') drawRealFresnelProfile();
     }
 
     // --- 72 SAATLİK PİL & SOLAR SİMÜLASYONU (KIŞ / YAZ / GECE) ---
@@ -4511,13 +4579,18 @@
         notes.push({ cls: 'bad', txt: 'Soğuk Hava Şarj Hasarı: -10°C’de standart Li-Ion şarj edildi (LiFePO4 kullanın, -10 puan).' });
       }
 
-      if (state.config.region === 'EU_868' && !state.config.keepFreqSlot && state.config.channel !== 'LongFast') {
-        score -= 14;
-        notes.push({ cls: 'bad', txt: trEn(`Frekans Slotu Kayması: Özel kanal adı yüzünden genel EU_868 Slot #1 (869.525 MHz) ile uyumsuzluk (-14 puan).`, `Frequency Slot Mismatch: Custom channel shifted away from public EU_868 Slot #1 (-14 pts).`) });
+      const relayMismatch = isRelaySlotPresetMismatch();
+      const slotInfoNow = getFreqSlotMhz(state.config.freqSlot, state.config.channel);
+      if (relayMismatch) {
+        score -= 40;
+        notes.push({ cls: 'bad', txt: trEn(`Röle Slot/Preset Uyumsuzluğu (B.2): Slot #${slotInfoNow.effectiveSlot} / ${state.config.preset} röleyle uyuşmadığı için PDR %0 (-40 puan).`, `Relay Slot/Preset Mismatch (B.2): Slot #${slotInfoNow.effectiveSlot} / ${state.config.preset} failed to match relay → PDR 0% (-40 pts).`) });
+      } else if (state.config.region === 'EU_868' && slotInfoNow.effectiveSlot !== 1) {
+        score -= 10;
+        notes.push({ cls: 'warn', txt: trEn(`Frekans Slotu (Slot #${slotInfoNow.effectiveSlot}): Genel EU_868 Slot #1 (869.525 MHz) dışında yayın yapılıyor (-10 puan).`, `Frequency Slot #${slotInfoNow.effectiveSlot}: Outside public EU_868 Slot #1 (-10 pts).`) });
       }
 
       score = Math.max(0, Math.min(100, Math.round(score)));
-      const success = linkMarginDb >= 0 && !s.isBadFreq && state.config.region === 'EU_868' && state.config.hopLimit >= 2 && score >= 45;
+      const success = !relayMismatch && linkMarginDb >= 0 && !s.isBadFreq && state.config.region === 'EU_868' && state.config.hopLimit >= 2 && score >= 45;
       const deliveredNodes = !success ? 0 : (s.chUtilPct > 40 ? 4 : 6);
 
       const missionChecksOk = m.checks.every(ch => ch.test(s, e, state.config, a));
@@ -4826,9 +4899,10 @@
       document.getElementById('cfgHopLimit').value = '3';
       document.getElementById('cfgGpsInterval').value = 'smart';
       document.getElementById('cfgDisableBtWifi').checked = false;
-      document.getElementById('cfgKeepFreqSlot').checked = true;
+      document.getElementById('cfgFreqSlot').value = '1';
+      document.getElementById('cfgRelayMismatchDebug').checked = false;
       document.getElementById('cfgChannel').value = 'TR_Acil_Mesh';
-      state.config = { region: 'EU_868', preset: 'LongFast', role: 'CLIENT', hopLimit: 3, gpsInterval: 'smart', disableBtWifi: false, keepFreqSlot: true, channel: 'TR_Acil_Mesh', psk: '' };
+      state.config = { region: 'EU_868', preset: 'LongFast', role: 'CLIENT', hopLimit: 3, gpsInterval: 'smart', disableBtWifi: false, freqSlot: 1, relayMismatchDebug: false, channel: 'TR_Acil_Mesh', psk: '' };
       generatePsk(false);
 
       renderSlots();
@@ -4954,9 +5028,10 @@
       document.getElementById('resetBtn').click();
     });
 
-    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi', 'cfgKeepFreqSlot'].forEach(id => {
+    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi', 'cfgRelayMismatchDebug'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => updateCfgWarnings(true));
     });
+    document.getElementById('cfgFreqSlot').addEventListener('input', () => updateCfgWarnings(true));
     document.getElementById('cfgChannel').addEventListener('input', () => updateCfgWarnings(true));
 
     // --- PAYLAŞILABİLİR KURULUM URL'Sİ & BOM DIŞA AKTARMA ---
@@ -5058,9 +5133,112 @@
     };
 
     let leafletMap = null;
+    let leafletLoadPromise = null;
     let lfNodeMarker = null;
     let lfRelayMarker = null;
     let lfLine = null;
+
+    function loadLeafletAssets() {
+      if (typeof window.L !== 'undefined') return Promise.resolve();
+      if (leafletLoadPromise) return leafletLoadPromise;
+      leafletLoadPromise = new Promise((resolve, reject) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        link.crossOrigin = '';
+        document.head.appendChild(link);
+
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.crossOrigin = '';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Leaflet yüklenemedi'));
+        document.head.appendChild(script);
+      });
+      return leafletLoadPromise;
+    }
+
+    function drawRealFresnelProfile() {
+      const rCanvas = document.getElementById('realFresnelCanvas');
+      if (!rCanvas || state.field.mapMode !== 'real') return;
+      const rect = rCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(120, Math.floor(rect.height));
+      rCanvas.width = Math.floor(w * dpr);
+      rCanvas.height = Math.floor(h * dpr);
+      const rCtx = rCanvas.getContext('2d');
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      rCtx.fillStyle = '#050b16';
+      rCtx.fillRect(0, 0, w, h);
+
+      const elev = state.field.realElevationsM;
+      const g = calcFieldGeometry();
+
+      if (!elev || elev.length < 5) {
+        rCtx.fillStyle = '#f59e0b';
+        rCtx.font = 'bold 12px ui-monospace, monospace';
+        rCtx.textAlign = 'center';
+        rCtx.fillText(trEn('⚠ Veri mevcut değil — gerçek SRTM yükseklik profili alınamadı', '⚠ Data unavailable — real SRTM elevation could not be fetched'), w / 2, h / 2);
+        return;
+      }
+
+      rCtx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+      rCtx.font = 'bold 10px ui-monospace, monospace';
+      rCtx.textAlign = 'left';
+      rCtx.fillText(`SRTM KESİT & 1. FRESNEL (k=4/3 Eğrilik: +${g.earthBulgeM}m • Temizlik: ${g.minClearancePct}%)`, 12, 16);
+
+      const padX = 28, padT = 26, padB = 18;
+      const plotW = w - padX * 2;
+      const plotH = h - padT - padB;
+      const bulgeElevs = elev.map((v, idx) => {
+        const frac = idx / (elev.length - 1);
+        return v + ((g.leg1Km * frac * g.leg1Km * (1 - frac)) / (2 * 8495)) * 1000;
+      });
+      const minM = Math.min(...bulgeElevs) - 5;
+      const maxM = Math.max(...bulgeElevs, bulgeElevs[0] + state.field.mastHeightM, bulgeElevs[bulgeElevs.length - 1] + 15) + 15;
+      const yOf = m => padT + plotH - ((m - minM) / Math.max(10, maxM - minM)) * plotH;
+      const xOf = idx => padX + (idx / (bulgeElevs.length - 1)) * plotW;
+
+      rCtx.beginPath();
+      rCtx.moveTo(padX, padT + plotH);
+      bulgeElevs.forEach((m, idx) => rCtx.lineTo(xOf(idx), yOf(m)));
+      rCtx.lineTo(padX + plotW, padT + plotH);
+      rCtx.closePath();
+      rCtx.fillStyle = 'rgba(34, 197, 94, 0.18)';
+      rCtx.fill();
+      rCtx.strokeStyle = 'rgba(34, 197, 94, 0.7)';
+      rCtx.lineWidth = 1.6;
+      rCtx.stroke();
+
+      const p1 = { x: xOf(0), y: yOf(bulgeElevs[0] + state.field.mastHeightM) };
+      const p2 = { x: xOf(bulgeElevs.length - 1), y: yOf(bulgeElevs[bulgeElevs.length - 1] + 15) };
+
+      // 1. Fresnel elipsi
+      const cx = (p1.x + p2.x) / 2, cy = (p1.y + p2.y) / 2;
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      rCtx.save();
+      rCtx.translate(cx, cy);
+      rCtx.rotate(angle);
+      rCtx.fillStyle = g.minClearancePct >= 60 ? 'rgba(56,189,248,0.18)' : g.minClearancePct >= 0 ? 'rgba(245,158,11,0.24)' : 'rgba(239,68,68,0.28)';
+      rCtx.beginPath();
+      rCtx.ellipse(0, 0, dist / 2, Math.max(8, Math.min(20, plotH * 0.18)), 0, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.restore();
+
+      rCtx.strokeStyle = 'rgba(241,245,249,0.5)';
+      rCtx.setLineDash([4, 4]);
+      rCtx.beginPath(); rCtx.moveTo(p1.x, p1.y); rCtx.lineTo(p2.x, p2.y); rCtx.stroke();
+      rCtx.setLineDash([]);
+
+      // Direkler ve noktalar
+      rCtx.strokeStyle = '#22c55e'; rCtx.lineWidth = 2;
+      rCtx.beginPath(); rCtx.moveTo(p1.x, yOf(bulgeElevs[0])); rCtx.lineTo(p1.x, p1.y); rCtx.stroke();
+      rCtx.fillStyle = '#22c55e'; rCtx.beginPath(); rCtx.arc(p1.x, p1.y, 4, 0, Math.PI * 2); rCtx.fill();
+      rCtx.fillStyle = '#38bdf8'; rCtx.beginPath(); rCtx.arc(p2.x, p2.y, 4, 0, Math.PI * 2); rCtx.fill();
+    }
 
     async function fetchRealElevationProfile() {
       const [lat1, lon1] = state.field.realNodeLatLng;
@@ -5082,22 +5260,27 @@
           state.field.realElevationsM = data.elevation;
           const g = calcFieldGeometry();
           if (infoEl) {
-            infoEl.textContent = `SRTM: ${Math.round(data.elevation[0])}m → ${Math.round(data.elevation[data.elevation.length - 1])}m • ${g.leg1Km.toFixed(1)} km • Eğrilik: ${g.earthBulgeM}m`;
+            infoEl.textContent = `SRTM: ${Math.round(data.elevation[0])}m → ${Math.round(data.elevation[data.elevation.length - 1])}m • ${g.leg1Km.toFixed(1)} km • k=4/3: +${g.earthBulgeM}m`;
           }
           updateFieldControlsUI();
+          drawRealFresnelProfile();
           return;
         }
       } catch (err) {
         state.field.realElevationsM = null;
-        if (infoEl) infoEl.textContent = trEn('Çevrimdışı yedek profil (k=4/3 aktif)', 'Offline fallback profile (k=4/3 active)');
+        if (infoEl) infoEl.textContent = trEn('Veri mevcut değil (çevrimdışı / API erişilemedi)', 'Data unavailable (offline / API unreachable)');
       }
       updateFieldControlsUI();
+      drawRealFresnelProfile();
     }
 
-    function initRealMap() {
-      if (typeof window.L === 'undefined') {
-        document.getElementById('realMapWrap').innerHTML =
-          `<div style="padding:24px; color:var(--muted); text-align:center;">${trEn('Leaflet harita kütüphanesi yüklenemedi (internet bağlantısı gerekli).', 'Could not load Leaflet map (internet required).')}</div>`;
+    async function initRealMap() {
+      const wrap = document.getElementById('realMapWrap');
+      try {
+        await loadLeafletAssets();
+      } catch (e) {
+        wrap.innerHTML = `<div style="padding:24px; color:var(--yellow); text-align:center;">${trEn('Veri mevcut değil — Çevrimiçi Harita (Leaflet) yüklenemedi.', 'Data unavailable — Online Map (Leaflet) could not load.')}</div>`;
+        drawRealFresnelProfile();
         return;
       }
       if (!leafletMap) {
@@ -5136,6 +5319,7 @@
       document.getElementById('tabRealMap').classList.toggle('active', isReal);
       document.getElementById('realMapBar').style.display = isReal ? 'flex' : 'none';
       document.getElementById('realMapWrap').style.display = isReal ? 'block' : 'none';
+      document.getElementById('realFresnelWrap').style.display = isReal ? 'block' : 'none';
       document.querySelector('.canvas-wrap').style.display = isReal ? 'none' : 'block';
 
       if (isReal) {
@@ -5168,24 +5352,22 @@
       });
     });
 
-    // Web Serial API ile Gerçek Meshtastic USB Cihazı Okuma
+    // C.1 Web Serial API Köprüsü (Salt Okunur — Desteklemeyen Tarayıcılarda Otomatik Gizlenir)
+    const webSerialRow = document.getElementById('webSerialRow');
+    if (webSerialRow && !('serial' in navigator)) {
+      webSerialRow.style.display = 'none';
+    }
+
     document.getElementById('webSerialBtn').addEventListener('click', async () => {
       const con = document.getElementById('serialConsole');
       const status = document.getElementById('flashStatusText');
-      if (!('serial' in navigator)) {
-        con.textContent = trEn(
-          '[UYARI] Bu tarayıcı Web Serial API desteklemiyor. Gerçek USB cihazı okumak için Chrome veya Edge kullanın.',
-          '[WARN] Web Serial API is not supported in this browser. Use Chrome or Edge to read a real USB device.'
-        );
-        playErrorSound();
-        return;
-      }
+      if (!('serial' in navigator)) return;
       try {
         status.textContent = trEn('USB Port seçiliyor...', 'Selecting USB port...');
         const port = await navigator.serial.requestPort();
         await port.open({ baudRate: 115200 });
         status.textContent = trEn('USB okunuyor (3s)...', 'Reading USB (3s)...');
-        con.textContent = trEn('[USB] Bağlantı açıldı @ 115200 baud. Cihaz seri çıktısı dinleniyor...\n', '[USB] Connected @ 115200 baud. Listening to serial output...\n');
+        con.textContent = trEn('[USB] Salt okunur bağlantı açıldı @ 115200 baud...\n', '[USB] Read-only connection opened @ 115200 baud...\n');
         playClickSnap();
 
         const decoder = new TextDecoderStream();
@@ -5211,10 +5393,10 @@
         await port.close();
 
         con.textContent += captured.trim()
-          ? trEn('\n[OK] Gerçek cihaz seri verisi başarıyla okundu.', '\n[OK] Real device serial output captured successfully.')
-          : trEn('\n[BİLGİ] Port açıldı ancak 3 saniye içinde log gelmedi (cihaz uykuda olabilir).', '\n[INFO] Port opened but no logs arrived within 3s (device may be idle).');
-        status.textContent = trEn('USB Okuma Tamam', 'USB Read Done');
-        playSuccessSound();
+          ? trEn('\n[OK] Gerçek cihaz telemetrisi başarıyla okundu.', '\n[OK] Real device telemetry captured successfully.')
+          : trEn('\n[BİLGİ] Veri mevcut değil — 3 saniye içinde seri çıktı alınamadı.', '\n[INFO] Data unavailable — no serial telemetry received within 3s.');
+        status.textContent = captured.trim() ? trEn('USB Okuma Tamam', 'USB Read Done') : trEn('Veri mevcut değil', 'Data unavailable');
+        if (captured.trim()) playSuccessSound(); else playTone(380, 0.08, 'sine', 0.05);
       } catch (err) {
         status.textContent = trEn('Hazır', 'Ready');
         con.textContent += trEn(`\n[İPTAL] USB bağlantısı kurulmadı: ${err.message}`, `\n[CANCELLED] USB connection not established: ${err.message}`);
