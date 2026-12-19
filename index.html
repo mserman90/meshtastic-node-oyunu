@@ -1878,6 +1878,13 @@
           </div>
 
           <div class="form-group">
+            <label class="check-toggle" style="width:100%;">
+              <input type="checkbox" id="cfgTaMeshMqtt" />
+              <span data-i18n="lblTaMeshMqtt">🌐 TA Mesh MQTT Köprüsü (mqtt.tamesh.org • Root: msh • Uplink/Downlink)</span>
+            </label>
+          </div>
+
+          <div class="form-group">
             <label for="cfgPsk" data-i18n="lblPsk">PSK Şifreleme Anahtarı (AES-256 Base64)</label>
             <div class="psk-row">
               <input type="text" id="cfgPsk" readonly />
@@ -1921,7 +1928,13 @@
           <div class="cli-box">
             <div class="cli-head">
               <span data-i18n="cliHead">⌨️ Gerçek Cihaz İçin Meshtastic CLI Komutu</span>
-              <button type="button" class="btn-secondary btn-sm" id="copyCliBtn" data-i18n="copyCliBtn">📋 CLI Kopyala</button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <label class="check-toggle" style="padding:3px 7px; font-size:0.72rem;" title="Grupta paylaşırken PSK şifresini gizler">
+                  <input type="checkbox" id="cfgMaskPsk" />
+                  <span data-i18n="lblMaskPsk">🔒 PSK Maskele</span>
+                </label>
+                <button type="button" class="btn-secondary btn-sm" id="copyCliBtn" data-i18n="copyCliBtn">📋 CLI Kopyala</button>
+              </div>
             </div>
             <div class="cli-code" id="cliCommandBox"></div>
           </div>
@@ -2204,6 +2217,8 @@
         shareBuildBtn: '🔗 Paylaş',
         exportBomBtn: '📄 BOM İndir',
         lblRelayMismatch: '🔧 Röle Slot/Preset Uyumsuzluğu Hata Ayıklama (B.2 — Röle: Slot #1 / LongFast)',
+        lblTaMeshMqtt: '🌐 TA Mesh MQTT Köprüsü (mqtt.tamesh.org • Root: msh • Uplink/Downlink)',
+        lblMaskPsk: '🔒 PSK Maskele',
         webSerialBtn: '🔌 Gerçek Cihazı Oku (Web Serial)',
         tabSimMap: '🗺️ 2D Simülasyon',
         tabRealMap: '🌍 Çevrimiçi Harita (Beta)'
@@ -2302,6 +2317,8 @@
         shareBuildBtn: '🔗 Share',
         exportBomBtn: '📄 Export BOM',
         lblRelayMismatch: '🔧 Relay Slot/Preset Mismatch Debug (B.2 — Relay: Slot #1 / LongFast)',
+        lblTaMeshMqtt: '🌐 TA Mesh MQTT Bridge (mqtt.tamesh.org • Root: msh • Uplink/Downlink)',
+        lblMaskPsk: '🔒 Mask PSK',
         webSerialBtn: '🔌 Read Real Device (Web Serial)',
         tabSimMap: '🗺️ 2D Simulation',
         tabRealMap: '🌍 Online Map (Beta)'
@@ -2809,6 +2826,8 @@
         disableBtWifi: false,
         freqSlot: 1,
         relayMismatchDebug: false,
+        taMeshMqtt: false,
+        maskPsk: false,
         channel: 'TR_Acil_Mesh',
         psk: ''
       },
@@ -4049,11 +4068,15 @@
       const posSec = c.gpsInterval === 'fast' ? 30 : 900;
       const btFlag = c.disableBtWifi ? ' --set bluetooth.enabled false --set network.wifi_enabled false' : '';
       const slotFlag = ` --set lora.channel_num ${c.freqSlot}`;
+      const mqttFlag = c.taMeshMqtt
+        ? ' --set mqtt.enabled true --set mqtt.address mqtt.tamesh.org --set mqtt.root msh --set mqtt.proxy_to_client_enabled true --set mqtt.map_reporting_enabled true --ch-set uplink_enabled true --ch-set downlink_enabled true'
+        : '';
+      const pskShown = c.maskPsk ? '***MASKED_PSK***' : `base64:${c.psk}`;
       box.textContent =
         `meshtastic --set lora.region ${c.region} --set lora.modem_preset ${rf.cliName} ` +
         `--set lora.hop_limit ${c.hopLimit}${slotFlag} --set device.role ${c.role} ` +
-        `--set position.position_broadcast_secs ${posSec}${btFlag} ` +
-        `--ch-set name "${c.channel}" --ch-set psk "base64:${c.psk}"`;
+        `--set position.position_broadcast_secs ${posSec}${btFlag}${mqttFlag} ` +
+        `--ch-set name "${c.channel}" --ch-set psk "${pskShown}"`;
     }
 
     function updateCfgWarnings(shouldInvalidate = true) {
@@ -4065,6 +4088,8 @@
       const disableBtWifi = document.getElementById('cfgDisableBtWifi').checked;
       const freqSlot = parseInt(document.getElementById('cfgFreqSlot').value, 10);
       const relayMismatchDebug = document.getElementById('cfgRelayMismatchDebug').checked;
+      const taMeshMqtt = document.getElementById('cfgTaMeshMqtt').checked;
+      const maskPsk = document.getElementById('cfgMaskPsk').checked;
       const channel = document.getElementById('cfgChannel').value.trim() || 'TR_Acil_Mesh';
 
       const changed =
@@ -4076,6 +4101,7 @@
         state.config.disableBtWifi !== disableBtWifi ||
         state.config.freqSlot !== freqSlot ||
         state.config.relayMismatchDebug !== relayMismatchDebug ||
+        state.config.taMeshMqtt !== taMeshMqtt ||
         state.config.channel !== channel;
 
       state.config.region = reg;
@@ -4086,6 +4112,8 @@
       state.config.disableBtWifi = disableBtWifi;
       state.config.freqSlot = isNaN(freqSlot) ? 1 : freqSlot;
       state.config.relayMismatchDebug = relayMismatchDebug;
+      state.config.taMeshMqtt = taMeshMqtt;
+      state.config.maskPsk = maskPsk;
       state.config.channel = channel;
 
       const hashHex = computeChannelHash(channel, state.config.psk);
@@ -5450,7 +5478,7 @@
       document.getElementById('resetBtn').click();
     });
 
-    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi', 'cfgRelayMismatchDebug'].forEach(id => {
+    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi', 'cfgRelayMismatchDebug', 'cfgTaMeshMqtt', 'cfgMaskPsk'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => updateCfgWarnings(true));
     });
     document.getElementById('cfgFreqSlot').addEventListener('input', () => updateCfgWarnings(true));
@@ -5925,7 +5953,9 @@
       { k: '🩺 Sorun: "Yayın (TX) Anında Cihaz Reset Atıyor"', tr: 'Çözüm: 1W (30 dBm) PA veya zayıf/ince kablolu küçük LiPo pilde TX anlık akımı voltajı çökertir. Yüksek deşarjlı 21700 veya LiFePO4 pil kullanın.', en: 'Fix: High TX pulse current (especially 1W / 30 dBm PA) sags weak LiPo cells or thin wires, causing reboots. Use high-discharge 21700 or LiFePO4 cells.' },
       { k: '🩺 Sorun: "Web Flasher / PC Kartı Görmüyor"', tr: 'Çözüm: Çoğu USB-C kablo yalnızca şarj içindir (veri hattı yok)! Veri destekli kablo deneyin, CP2102/CH340 sürücüsünü (Linux\'ta dialout izni) kontrol edin.', en: 'Fix: Many USB-C cables are charge-only! Use a verified data cable, check CP2102/CH340 drivers (or Linux dialout group), and hold BOOT if needed.' },
       { k: '🩺 Sorun: "Heltec V3 Bluetooth Sürekli Kopuyor"', tr: 'Çözüm: Heltec V3 dahili BLE anteni zayıf veya pil gerilimi düşüktür. Cihazı metal kasadan uzak tutun, güçlü pil kullanın veya sabit rölede BLE\'yi kapatın.', en: 'Fix: Heltec V3 has a small internal BLE antenna and is sensitive to low battery voltage. Avoid metal shielding around the board or disable BLE on fixed relays.' },
-      { k: '🩺 Sorun: "Röle Sağırlaştı / Yakın Düğümleri Duymuyor"', tr: 'Çözüm: Dış mekân SMA/N-Type konnektöre su sızmış olabilir (bütil bant yenileyin) veya yakındaki GSM/LTE kulesi alıcıyı boğuyordur (868 MHz SAW/band-pass filtre ekleyin).', en: 'Fix: Check for water ingress in outdoor SMA/N-Type connectors (re-wrap butyl tape) or nearby cellular/FM tower front-end overload (add an 868 MHz SAW band-pass filter).' }
+      { k: '🩺 Sorun: "Röle Sağırlaştı / Yakın Düğümleri Duymuyor"', tr: 'Çözüm: Dış mekân SMA/N-Type konnektöre su sızmış olabilir (bütil bant yenileyin) veya yakındaki GSM/LTE kulesi alıcıyı boğuyordur (868 MHz SAW/band-pass filtre ekleyin).', en: 'Fix: Check for water ingress in outdoor SMA/N-Type connectors (re-wrap butyl tape) or nearby cellular/FM tower front-end overload (add an 868 MHz SAW band-pass filter).' },
+      { k: '🩺 Sorun: "MQTT Bağlı Ama Mesaj Düşmüyor / Gitmiyor"', tr: 'Çözüm: TA Mesh için sunucu mqtt.tamesh.org, Root Topic: msh, Reporting Interval: 900 olmalı ve kanal ayarlarında Uplink + Downlink açık olmalıdır (detay: purg.tr/mqtt-ayar-2).', en: 'Fix: For TA Mesh use mqtt.tamesh.org, Root Topic: msh, Reporting Interval: 900, and enable both Uplink and Downlink on the channel.' },
+      { k: '⚖️ Yasal Durum: Lisanssız ISM Bandı (EU_868 / EU_433)', tr: 'Türkiye\'de EU_868 ve EU_433 lisanssız ISM bantlarıdır; amatör telsiz belgesi gerektirmez (US_915 yasaktır). Config paylaşırken PSK/Wi-Fi şifrelerinizi maskelemeyi unutmayın.', en: 'EU_868 and EU_433 are license-free ISM bands in Türkiye/Europe (no ham license required; US_915 is prohibited). Always mask PSK/Wi-Fi passwords before sharing configs.' }
     ];
 
     let tipOffset = 0;
