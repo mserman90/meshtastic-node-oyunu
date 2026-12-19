@@ -512,6 +512,87 @@
       color: var(--blue);
     }
 
+    .slot-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slot-thumb {
+      width: 56px;
+      height: 42px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #09101f;
+      flex-shrink: 0;
+    }
+
+    .part-card-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .part-thumb {
+      width: 88px;
+      height: 66px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #09101f;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .part-card:hover .part-thumb {
+      transform: scale(1.04);
+      border-color: var(--green);
+    }
+
+    .part-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bench-parts-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .bench-part-mini {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .bench-part-mini img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 5px;
+      background: #09101f;
+    }
+
+    .bench-part-mini span {
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
     /* Stage 1B: Physical Workbench Visual & Stepper */
     .bench-visual {
       background: #07111e;
@@ -1331,6 +1412,7 @@
 
           <div class="bench-visual">
             <div class="bench-svg-wrap" id="benchSvgWrap"></div>
+            <div class="bench-parts-strip" id="benchPartsStrip"></div>
             <div class="bench-status-grid" id="benchStatusGrid"></div>
 
             <!-- NanoVNA-H4 SWR Ölçeri -->
@@ -1638,6 +1720,34 @@
     };
 
     const ROUTER_RX_GAIN_DBI = 5.8;
+
+    const PART_IMAGES = {
+      heltec_v3:     'assets/parts/heltec_v3.jpg',
+      xiao_nrf:      'assets/parts/xiao_nrf.jpg',
+      rak4631:       'assets/parts/rak4631.jpg',
+      tbeam:         'assets/parts/tbeam.jpg',
+      station_g2:    'assets/parts/station_g2.jpg',
+      ant_58:        'assets/parts/ant_58.jpg',
+      ant_30:        'assets/parts/ant_30.jpg',
+      ant_2:         'assets/parts/ant_2.jpg',
+      ant_80:        'assets/parts/ant_80.jpg',
+      ant_433:       'assets/parts/ant_433.jpg',
+      lipo_1200:     'assets/parts/lipo_1200.svg',
+      liion_18650:   'assets/parts/liion_18650.svg',
+      liion_21700:   'assets/parts/liion_21700.svg',
+      lifepo4_solar: 'assets/parts/lifepo4_solar.jpg',
+      usb_cable:     'assets/parts/usb_cable.jpg',
+      gps_m10s:      'assets/parts/gps_m10s.jpg',
+      gps_neo6m:     'assets/parts/gps_neo6m.svg',
+      gps_none:      'assets/parts/gps_none.svg',
+      scr_oled:      'assets/parts/scr_oled.svg',
+      scr_eink:      'assets/parts/scr_eink.svg',
+      scr_none:      'assets/parts/scr_none.svg',
+      case_ip67:     'assets/parts/case_ip67.svg',
+      case_alu:      'assets/parts/case_alu.svg',
+      case_3d:       'assets/parts/case_3d.svg',
+      case_open:     'assets/parts/case_open.svg'
+    };
 
     // --- VERİ TABANI: GERÇEKÇİ MESHTASTIC BİLEŞENLERİ ---
     const CATEGORIES = [
@@ -2392,7 +2502,13 @@
             <span>${part ? (isWarn ? '⚠ SWR' : '✓ SEÇİLİ') : 'BOŞ'}</span>
           </div>
           ${part
-            ? `<div class="slot-content">${part.name}</div><div class="slot-meta">${part.price} ₺ • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>`
+            ? `<div class="slot-body">
+                 <img class="slot-thumb" src="${PART_IMAGES[part.id] || ''}" alt="${part.name}" loading="lazy" />
+                 <div style="min-width:0;">
+                   <div class="slot-content">${part.name}</div>
+                   <div class="slot-meta">${part.price} ₺ • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>
+                 </div>
+               </div>`
             : `<div class="slot-empty">Parça sürükle veya tıkla</div>`
           }
         `;
@@ -2459,16 +2575,21 @@
         card.tabIndex = 0;
 
         card.innerHTML = `
-          <div class="part-top">
-            <div class="part-name">${p.name}</div>
-            <div class="part-price">${p.price.toLocaleString('tr-TR')} ₺</div>
-          </div>
-          <div class="part-desc">${p.desc}</div>
-          <div class="part-tags">
-            ${p.tags.map(t => {
-              const cls = t.includes('⚠') ? 'tag-bad' : (t.includes('✓') || t.includes('Ultra') ? 'tag-good' : (t.includes('PA') || t.includes('Yönlü') ? 'tag-purple' : ''));
-              return `<span class="tag ${cls}">${t}</span>`;
-            }).join('')}
+          <div class="part-card-inner">
+            <img class="part-thumb" src="${PART_IMAGES[p.id] || ''}" alt="${p.name}" loading="lazy" />
+            <div class="part-info">
+              <div class="part-top">
+                <div class="part-name">${p.name}</div>
+                <div class="part-price">${p.price.toLocaleString('tr-TR')} ₺</div>
+              </div>
+              <div class="part-desc">${p.desc}</div>
+              <div class="part-tags">
+                ${p.tags.map(t => {
+                  const cls = t.includes('⚠') ? 'tag-bad' : (t.includes('✓') || t.includes('Ultra') ? 'tag-good' : (t.includes('PA') || t.includes('Yönlü') ? 'tag-purple' : ''));
+                  return `<span class="tag ${cls}">${t}</span>`;
+                }).join('')}
+              </div>
+            </div>
           </div>
         `;
 
@@ -2585,6 +2706,21 @@
           <text x="356" y="68" fill="#94a3b8" font-size="8" font-family="ui-monospace, monospace">${a.butylTape ? 'Bütil Bant ✓' : 'Bantsız'}</text>
         </svg>
       `;
+
+      // 1.5 Seçili Donanım Fotoğraf Şeridi
+      const stripEl = document.getElementById('benchPartsStrip');
+      if (stripEl) {
+        stripEl.innerHTML = CATEGORIES.map(cat => {
+          const p = e[cat.id];
+          if (!p) return '';
+          return `
+            <div class="bench-part-mini" title="${p.name}">
+              <img src="${PART_IMAGES[p.id] || ''}" alt="${p.name}" loading="lazy" />
+              <span>${cat.label}</span>
+            </div>
+          `;
+        }).join('');
+      }
 
       // 2. Tezgâh Durum Çipleri
       document.getElementById('benchStatusGrid').innerHTML = `
