@@ -4206,8 +4206,13 @@
 
     window.addEventListener('resize', () => {
       if (state.stage === 4) {
-        resizeCanvas();
-        drawField(0, false);
+        if (state.field.mapMode === 'real') {
+          if (leafletMap) leafletMap.invalidateSize();
+          drawRealFresnelProfile();
+        } else {
+          resizeCanvas();
+          drawField(0, false);
+        }
       }
     });
 
@@ -5012,6 +5017,10 @@
 
           stEl.textContent = success ? trEn('ACK Alındı ✓', 'ACK Received ✓') : trEn('Zaman Aşımı ✗', 'Timeout ✗');
           stEl.className = success ? 'v c-green' : 'v c-red';
+          if (state.field.mapMode === 'real' && lfLine) {
+            lfLine.setStyle({ color: success ? '#22c55e' : '#ef4444', dashArray: success ? null : '6,6' });
+            drawRealFresnelProfile();
+          }
 
           let badge = trEn('Saha Node Adayı', 'Field Node Candidate');
           if (a.paDamaged) badge = trEn('🔥 PA Hasarlı Kart', '🔥 Damaged PA Board');
@@ -5542,18 +5551,31 @@
       if (typeof window.L !== 'undefined') return Promise.resolve();
       if (leafletLoadPromise) return leafletLoadPromise;
       leafletLoadPromise = new Promise((resolve, reject) => {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        link.crossOrigin = '';
-        document.head.appendChild(link);
-
-        const script = document.createElement('script');
-        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        script.crossOrigin = '';
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error('Leaflet yüklenemedi'));
-        document.head.appendChild(script);
+        const addCss = href => {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          link.crossOrigin = '';
+          document.head.appendChild(link);
+        };
+        const loadJs = (src, fallbackSrc) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.crossOrigin = '';
+          script.onload = () => resolve();
+          script.onerror = () => {
+            if (fallbackSrc) {
+              addCss('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css');
+              loadJs(fallbackSrc, null);
+            } else {
+              leafletLoadPromise = null;
+              reject(new Error('Leaflet yüklenemedi'));
+            }
+          };
+          document.head.appendChild(script);
+        };
+        addCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+        loadJs('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js');
       });
       return leafletLoadPromise;
     }
