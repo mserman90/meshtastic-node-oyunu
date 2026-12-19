@@ -1801,7 +1801,8 @@
           <div class="form-group">
             <label for="cfgRegion" data-i18n="lblRegion">Bölge (Region) — Türkiye / Avrupa için EU_868</label>
             <select id="cfgRegion">
-              <option value="EU_868" data-i18n="optEu868">EU_868 (Doğru - Türkiye / Avrupa Standardı)</option>
+              <option value="EU_868" data-i18n="optEu868">EU_868 (Doğru - Türkiye / Avrupa 868 MHz)</option>
+              <option value="EU_433" data-i18n="optEu433">EU_433 (Doğru - Türkiye / Avrupa 433 MHz ISM)</option>
               <option value="US_915" data-i18n="optUs915">US_915 (ABD - Türkiye'de yasadışı / yanlış frekans)</option>
               <option value="JP_920" data-i18n="optJp920">JP_920 (Japonya - Ağ uyumsuzluğu / düşük puan)</option>
             </select>
@@ -2142,7 +2143,8 @@
         toStage3Btn: 'Firmware & Config Aşamasına Geç →',
         cfgTitle: '⚙️ Firmware & Radyo Yapılandırması',
         lblRegion: 'Bölge (Region) — Türkiye / Avrupa için EU_868',
-        optEu868: 'EU_868 (Doğru - Türkiye / Avrupa Standardı)',
+        optEu868: 'EU_868 (Doğru - Türkiye / Avrupa 868 MHz)',
+        optEu433: 'EU_433 (Doğru - Türkiye / Avrupa 433 MHz ISM)',
         optUs915: 'US_915 (ABD - Türkiye\'de yasadışı / yanlış frekans)',
         optJp920: 'JP_920 (Japonya - Ağ uyumsuzluğu / düşük puan)',
         lblPreset: 'Modem Preset (SF / Bant Genişliği / Hassasiyet)',
@@ -2233,7 +2235,8 @@
         toStage3Btn: 'Proceed to Firmware & Config →',
         cfgTitle: '⚙️ Firmware & Radio Configuration',
         lblRegion: 'Region — EU_868 for Europe / Türkiye',
-        optEu868: 'EU_868 (Correct - Europe / TR Standard)',
+        optEu868: 'EU_868 (Correct - Europe / TR 868 MHz)',
+        optEu433: 'EU_433 (Correct - Europe / TR 433 MHz ISM)',
         optUs915: 'US_915 (US - Illegal / wrong band in EU/TR)',
         optJp920: 'JP_920 (Japan - Mesh mismatch / low score)',
         lblPreset: 'Modem Preset (SF / Bandwidth / Sensitivity)',
@@ -2297,6 +2300,7 @@
     const SEASONS_EN = { summer: 'Summer (+25°C)', mild: 'Mild (+12°C)', winter: 'Winter / Mountain (-10°C)' };
     const PARTS_EN = {
       heltec_v3:     { name: 'Heltec V3 (ESP32-S3)', desc: 'Budget-friendly Wi-Fi/BLE SX1262 board; requires pin header soldering and has higher power draw.' },
+      faketec_diy:   { name: 'FakeTec DIY (nRF52840 + SX1262)', desc: 'Community open-source ultra-low-cost DIY PCB (ProMicro nRF52840 + SX1262); solder/wire assembly.' },
       xiao_nrf:      { name: 'Seeed Xiao nRF52840 + Wio-SX1262', desc: 'Ultra-lightweight, affordable, lowest-power pocket/solar node favorite (soldered headers).' },
       rak4631:       { name: 'RAK4631 WisBlock (nRF52840)', desc: 'Modular solderless WisBlock core with ultra-low power consumption—the solar relay standard.' },
       tbeam:         { name: 'LilyGO T-Beam (Built-in GPS)', desc: 'Field-ready board with integrated u-blox GPS and 18650 battery holder (no external GPS needed).' },
@@ -2369,6 +2373,7 @@
 
     const PART_IMAGES = {
       heltec_v3:     'assets/parts/heltec_v3.jpg',
+      faketec_diy:   'assets/parts/xiao_nrf.jpg',
       xiao_nrf:      'assets/parts/xiao_nrf.jpg',
       rak4631:       'assets/parts/rak4631.jpg',
       tbeam:         'assets/parts/tbeam.jpg',
@@ -2411,6 +2416,11 @@
           id: 'heltec_v3', name: 'Heltec V3 (ESP32-S3)', price: 950, powerMa: 62, txDbm: 22, durability: 10, weightG: 35, hasBuiltinGps: false, mountType: 'solder',
           desc: 'Ekonomik, Wi-Fi/BLE destekli SX1262 kart; pin header lehim gerektirir, yüksek güç tüketir.',
           tags: ['ESP32-S3', '62 mA', '22 dBm', '35g']
+        },
+        {
+          id: 'faketec_diy', name: 'FakeTec DIY (nRF52840 + SX1262)', price: 780, powerMa: 10, txDbm: 22, durability: 11, weightG: 14, hasBuiltinGps: false, mountType: 'solder',
+          desc: 'Topluluk açık kaynaklı (ProMicro nRF52840 + SX1262) ultra ekonomik DIY kart; lehim / uzay montaj ile kurulur.',
+          tags: ['DIY / Açık Kaynak', '10 mA', 'Ultra Düşük Güç', '14g']
         },
         {
           id: 'xiao_nrf', name: 'Seeed Xiao nRF52840 + Wio-SX1262', price: 1150, powerMa: 9, txDbm: 22, durability: 14, weightG: 12, hasBuiltinGps: false, mountType: 'solder',
@@ -3004,21 +3014,24 @@
       const dutyCyclePct = Number(((pktsPerHour * (toaMs / 1000)) / 3600 * 100).toFixed(2));
       const chUtilPct = Number(Math.min(95, dutyCyclePct * (SCENARIOS[state.scenarioIndex].id === 'urban' ? 3.8 : 2.1) + state.config.hopLimit * 2.2).toFixed(1));
 
-      // RF Link Bütçesi & Fiziksel Montaj Kayıpları
-      const isBadFreq = Boolean(e.antenna && e.antenna.freq === '433');
+      // RF Link Bütçesi & Fiziksel Montaj Kayıpları (EU_433 ve EU_868 bant eşleşmesi)
+      const isLegalTrBand = state.config.region === 'EU_868' || state.config.region === 'EU_433';
+      const expectedAntFreq = state.config.region === 'EU_433' ? '433' : '868';
+      const isBadFreq = Boolean(e.antenna && e.antenna.freq !== expectedAntFreq);
       const swrLossDb = isBadFreq ? 18.0 : 0.0;
       const connectorLossDb = a.rfConnector === 'rpsma' ? 14.0 : 0.0;
       const paDamageLossDb = a.paDamaged ? 12.0 : 0.0;
+      const fsplBaseDb = state.config.region === 'EU_433' ? 85.17 : 91.21; // 433 MHz ~6 dB daha düşük FSPL
 
       let eirpDbm = 0;
       let linkBudgetDb = 0;
       let rangeKm = 0;
 
       if (e.mcu && e.antenna) {
-        eirpDbm = e.mcu.txDbm + e.antenna.gainDbi - coax.lossDb - swrLossDb - connectorLossDb - paDamageLossDb;
+        eirpDbm = e.mcu.txDbm + (e.antenna.freq === '433' && state.config.region === 'EU_433' ? 2.5 : e.antenna.gainDbi) - coax.lossDb - swrLossDb - connectorLossDb - paDamageLossDb;
         linkBudgetDb = eirpDbm + ROUTER_RX_GAIN_DBI - preset.sensDbm;
         const fsplAllowance = linkBudgetDb - 36.0;
-        rangeKm = Math.max(0.2, Math.min(45, Math.pow(10, (fsplAllowance - 91.21) / 20)));
+        rangeKm = Math.max(0.2, Math.min(45, Math.pow(10, (fsplAllowance - fsplBaseDb) / 20)));
       }
 
       // Montaj bonus dayanıklılığı
@@ -4067,8 +4080,8 @@
       const m = getMission();
       const s = calcStats();
       const warns = [];
-      if (reg !== 'EU_868') {
-        warns.push({ type: 'err', text: trEn(`Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.`, `Region Error (${reg}): Europe/TR uses EU_868. Wrong region causes mesh isolation.`) });
+      if (reg !== 'EU_868' && reg !== 'EU_433') {
+        warns.push({ type: 'err', text: trEn(`Bölge Hatası (${reg}): Türkiye/Avrupa yasal ISM bantları EU_868 ve EU_433'tür. US_915 Türkiye'de yasaktır.`, `Region Error (${reg}): Legal Europe/TR ISM bands are EU_868 and EU_433. US_915 is not permitted.`) });
       }
       if (isRelaySlotPresetMismatch()) {
         warns.push({ type: 'err', text: trEn(`Röle Slot/Preset Uyumsuzluğu (B.2): Röle Slot #1 / LongFast dinliyor, cihazınız Slot #${slotInfo.effectiveSlot} / ${preset} (${hashHex}). Saha testinde PDR %0'a düşer!`, `Relay Slot/Preset Mismatch (B.2): Relay listens on Slot #1 / LongFast, your node is on Slot #${slotInfo.effectiveSlot} / ${preset} (${hashHex}). Field test PDR drops to 0%!`) });
@@ -4850,12 +4863,13 @@
         notes.push({ cls: 'warn', txt: 'Kapalı kasada silika jel / vent eksik; yoğuşma riski (-5 puan).' });
       }
 
-      // Bölge kontrolü
-      if (state.config.region !== 'EU_868') {
+      // Bölge kontrolü (Türkiye'de hem EU_868 hem EU_433 yasal; TA Mesh MQTT ile köprülenir)
+      const isLegalRegion = state.config.region === 'EU_868' || state.config.region === 'EU_433';
+      if (!isLegalRegion) {
         score -= 35;
-        notes.push({ cls: 'bad', txt: `Yanlış bölge (${state.config.region}): Türkiye/EU_868 ağı ile uyumsuz (-35 puan).` });
+        notes.push({ cls: 'bad', txt: `Yanlış bölge (${state.config.region}): Türkiye'de yalnızca EU_868 ve EU_433 yasaldır (-35 puan).` });
       } else {
-        notes.push({ cls: 'good', txt: 'EU_868 bölgesi doğru yapılandırıldı.' });
+        notes.push({ cls: 'good', txt: `${state.config.region} yasal bölgesi doğru yapılandırıldı.` });
       }
 
       // RF Link Marjı
@@ -4942,7 +4956,7 @@
       }
 
       score = Math.max(0, Math.min(100, Math.round(score)));
-      const success = !relayMismatch && linkMarginDb >= 0 && !s.isBadFreq && state.config.region === 'EU_868' && state.config.hopLimit >= 2 && score >= 45;
+      const success = !relayMismatch && linkMarginDb >= 0 && !s.isBadFreq && isLegalRegion && state.config.hopLimit >= 2 && score >= 45;
       const deliveredNodes = !success ? 0 : (s.chUtilPct > 40 ? 4 : 6);
 
       const missionChecksOk = m.checks.every(ch => ch.test(s, e, state.config, a));
@@ -5846,7 +5860,9 @@
       { k: 'JST Pil Polaritesi (+/-)', tr: 'Heltec, RAK ve LilyGO kartlarda JST pil soketlerinin +/- yönü ters olabilir; takmadan önce multimetre ile doğrulayın.', en: 'JST battery socket polarity varies across Heltec, RAK, and LilyGO boards—always verify with a multimeter first.' },
       { k: 'UART TX ↔ RX (Çapraz)', tr: 'Harici GPS modüllerinin TX pini kartın RX pinine, RX pini kartın TX pinine çapraz bağlanmalıdır.', en: 'External GPS TX must connect to board RX, and GPS RX to board TX (crossed).' },
       { k: 'Channel Hash & Frequency Slot', tr: 'Kanal adı/PSK değişince Channel Hash (0x..) değişir. EU_868 genel ağı için Slot #1 (869.525 MHz) kullanılır.', en: 'Changing channel name/PSK alters the Channel Hash (0x..). Public EU_868 meshes use Slot #1 (869.525 MHz).' },
-      { k: 'LiFePO4 vs Li-Ion (-10°C)', tr: 'LiFePO4 (3.2V) soğuk/sıcak hava ve uzun ömürde üstündür; 3.65V MPPT şarj kontrolcüsüyle kış rölelerinin vazgeçilmezidir.', en: 'LiFePO4 (3.2V) excels in extreme cold/heat and cycle life; pair with a 3.65V MPPT controller for winter relays.' }
+      { k: 'LiFePO4 vs Li-Ion (-10°C)', tr: 'LiFePO4 (3.2V) soğuk/sıcak hava ve uzun ömürde üstündür; 3.65V MPPT şarj kontrolcüsüyle kış rölelerinin vazgeçilmezidir.', en: 'LiFePO4 (3.2V) excels in extreme cold/heat and cycle life; pair with a 3.65V MPPT controller for winter relays.' },
+      { k: 'TA Mesh 433/868 MHz & MQTT Köprüsü', tr: 'Türkiye\'de hem EU_433 hem EU_868 yasaldır (US_915 yasak). TA Mesh MQTT sunucusu 433 ve 868 MHz ağlarını çapraz köprüler.', en: 'Both EU_433 and EU_868 are legal in Türkiye (US_915 is not). TA Mesh MQTT bridges 433 MHz and 868 MHz nodes.' },
+      { k: 'FakeTec DIY & Share Phone Location', tr: 'FakeTec açık kaynaklı nRF52840+SX1262 DIY PCB projesidir. GPS\'siz kartlarda telefon konumunu "Share Phone Location To Mesh" ile paylaşabilirsiniz.', en: 'FakeTec is an open-source nRF52840+SX1262 DIY PCB. GPS-less nodes can share phone GPS via "Share Phone Location To Mesh".' }
     ];
 
     let tipOffset = 0;
@@ -5935,6 +5951,7 @@
             <a class="icon-link-btn" style="padding:5px 10px; font-size:0.76rem;" href="https://github.com/Purgatoria" target="_blank" rel="noopener noreferrer">💻 github.com/Purgatoria</a>
             <a class="icon-link-btn" style="padding:5px 10px; font-size:0.76rem;" href="https://meshtastic.org" target="_blank" rel="noopener noreferrer">📡 meshtastic.org</a>
             <a class="icon-link-btn" style="padding:5px 10px; font-size:0.76rem;" href="https://purg.tr" target="_blank" rel="noopener noreferrer">🔗 purg.tr</a>
+            <a class="icon-link-btn" style="padding:5px 10px; font-size:0.76rem;" href="https://blog.purgatoria.tr/2025/06/lora-meshtastic-cihaz-secimi.html" target="_blank" rel="noopener noreferrer">📘 ${trEn('Cihaz Seçimi Rehberi', 'Device Selection Guide')}</a>
           </div>
         </div>
 
