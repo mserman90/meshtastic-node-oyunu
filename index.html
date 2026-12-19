@@ -239,6 +239,21 @@
       color: #ddd6fe;
     }
 
+    .mission-tab.completed {
+      border-color: var(--green);
+    }
+
+    .mission-progress-pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-dim);
+      border: 1px solid var(--green);
+      color: #bbf7d0;
+      font-weight: 700;
+    }
+
     .mission-meta {
       display: flex;
       align-items: center;
@@ -1401,7 +1416,10 @@
     <!-- Görev & Bütçe Seçim Çubuğu -->
     <section class="mission-bar">
       <div class="mission-top">
-        <span style="font-size:0.82rem; font-weight:700; color:var(--purple);" data-i18n="missionMode">🎯 Görev & Bütçe Modu</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.82rem; font-weight:700; color:var(--purple);" data-i18n="missionMode">🎯 Görev & Bütçe Modu</span>
+          <span class="mission-progress-pill" id="missionProgressPill">🏆 0 / 4</span>
+        </div>
         <div class="mission-tabs" id="missionTabs"></div>
       </div>
       <div class="mission-meta">
@@ -1462,7 +1480,11 @@
           <div id="hwWarnings" class="warnings-stack"></div>
 
           <div class="footer-actions">
-            <button class="btn-secondary" id="autoFillBtn" data-i18n="autoFillBtn">⚡ Göreve Uygun Öneri</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-secondary" id="autoFillBtn" data-i18n="autoFillBtn">⚡ Göreve Uygun Öneri</button>
+              <button class="btn-secondary btn-sm" id="shareBuildBtn" title="Kurulumu URL olarak kopyala">🔗 Paylaş</button>
+              <button class="btn-secondary btn-sm" id="exportBomBtn" title="BOM ve CLI indir">📄 BOM İndir</button>
+            </div>
             <button class="btn-primary" id="toStage2Btn" disabled data-i18n="toStage2Btn">Tezgâh Montajına Geç (1B) →</button>
           </div>
         </div>
@@ -1595,6 +1617,13 @@
           <div class="form-group">
             <label for="cfgChannel" data-i18n="lblChannel">Kanal Adı (Channel Name)</label>
             <input type="text" id="cfgChannel" value="TR_Acil_Mesh" maxlength="16" />
+          </div>
+
+          <div class="form-group">
+            <label class="check-toggle" style="width:100%;">
+              <input type="checkbox" id="cfgKeepFreqSlot" checked />
+              <span id="lblKeepFreqSlot">EU_868 Varsayılan Frekans Slotu Koru (Slot #1 • 869.525 MHz)</span>
+            </label>
           </div>
 
           <div class="form-group">
@@ -2354,6 +2383,7 @@
     // --- OYUN DURUMU ---
     const state = {
       lang: (function() { try { return localStorage.getItem('meshtastic_lang') === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } })(),
+      completedMissions: (function() { try { return JSON.parse(localStorage.getItem('meshtastic_completed_missions') || '[]'); } catch (e) { return []; } })(),
       stage: 1, // 1: 1A BOM, 2: 1B Tezgâh, 3: 2 Firmware, 4: 3 Saha Testi
       missionId: 'sandbox',
       selectedCat: 'mcu',
@@ -2366,6 +2396,7 @@
         hopLimit: 3,
         gpsInterval: 'smart',
         disableBtWifi: false,
+        keepFreqSlot: true,
         channel: 'TR_Acil_Mesh',
         psk: ''
       },
@@ -2660,15 +2691,32 @@
       };
     }
 
-    // --- GÖREV ÇUBUĞU ---
+    // --- GÖREV ÇUBUĞU & KALICI ROZET KAYDI ---
+    function markMissionCompleted(missionId) {
+      if (missionId === 'sandbox') return;
+      if (!state.completedMissions.includes(missionId)) {
+        state.completedMissions.push(missionId);
+        try { localStorage.setItem('meshtastic_completed_missions', JSON.stringify(state.completedMissions)); } catch (e) {}
+        renderMissionBar();
+      }
+    }
+
     function renderMissionBar() {
       const tabs = document.getElementById('missionTabs');
       tabs.innerHTML = '';
+      const totalMissions = MISSIONS.filter(m => m.id !== 'sandbox').length;
+      const pill = document.getElementById('missionProgressPill');
+      if (pill) {
+        pill.textContent = `🏆 ${state.completedMissions.length} / ${totalMissions} ${L('Tamamlandı', 'Cleared')}`;
+      }
+
       MISSIONS.forEach(m => {
+        const isDone = state.completedMissions.includes(m.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `mission-tab ${state.missionId === m.id ? 'active' : ''}`;
-        btn.textContent = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].name : m.name;
+        btn.className = `mission-tab ${state.missionId === m.id ? 'active' : ''} ${isDone ? 'completed' : ''}`;
+        const title = state.lang === 'en' && MISSIONS_EN[m.id] ? MISSIONS_EN[m.id].name : m.name;
+        btn.textContent = isDone ? `★ ${title}` : title;
         btn.addEventListener('click', () => selectMission(m.id));
         tabs.appendChild(btn);
       });
@@ -3497,9 +3545,10 @@
       const rf = PRESET_RF[c.preset] || PRESET_RF.LongFast;
       const posSec = c.gpsInterval === 'fast' ? 30 : 900;
       const btFlag = c.disableBtWifi ? ' --set bluetooth.enabled false --set network.wifi_enabled false' : '';
+      const slotFlag = c.keepFreqSlot && c.region === 'EU_868' ? ' --set lora.channel_num 1' : '';
       box.textContent =
         `meshtastic --set lora.region ${c.region} --set lora.modem_preset ${rf.cliName} ` +
-        `--set lora.hop_limit ${c.hopLimit} --set device.role ${c.role} ` +
+        `--set lora.hop_limit ${c.hopLimit}${slotFlag} --set device.role ${c.role} ` +
         `--set position.position_broadcast_secs ${posSec}${btFlag} ` +
         `--ch-set name "${c.channel}" --ch-set psk "base64:${c.psk}"`;
     }
@@ -3511,6 +3560,7 @@
       const hopLimit = parseInt(document.getElementById('cfgHopLimit').value, 10) || 3;
       const gpsInterval = document.getElementById('cfgGpsInterval').value;
       const disableBtWifi = document.getElementById('cfgDisableBtWifi').checked;
+      const keepFreqSlot = document.getElementById('cfgKeepFreqSlot').checked;
       const channel = document.getElementById('cfgChannel').value.trim() || 'TR_Acil_Mesh';
 
       const changed =
@@ -3520,6 +3570,7 @@
         state.config.hopLimit !== hopLimit ||
         state.config.gpsInterval !== gpsInterval ||
         state.config.disableBtWifi !== disableBtWifi ||
+        state.config.keepFreqSlot !== keepFreqSlot ||
         state.config.channel !== channel;
 
       state.config.region = reg;
@@ -3528,17 +3579,21 @@
       state.config.hopLimit = hopLimit;
       state.config.gpsInterval = gpsInterval;
       state.config.disableBtWifi = disableBtWifi;
+      state.config.keepFreqSlot = keepFreqSlot;
       state.config.channel = channel;
 
       if (shouldInvalidate && changed && (state.flashed || state.flashTimers.length > 0)) {
-        invalidateFlash('Ayarlar değişti — tekrar flashlayın');
+        invalidateFlash(L('Ayarlar değişti — tekrar flashlayın', 'Settings changed — re-flash required'));
       }
 
       const m = getMission();
       const s = calcStats();
       const warns = [];
       if (reg !== 'EU_868') {
-        warns.push({ type: 'err', text: `Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.` });
+        warns.push({ type: 'err', text: L(`Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.`, `Region Error (${reg}): Europe/TR uses EU_868. Wrong region causes mesh isolation.`) });
+      }
+      if (reg === 'EU_868' && !keepFreqSlot && channel !== 'LongFast') {
+        warns.push({ type: 'warn', text: L(`Frekans Slotu Kayması: Özel kanal adı ("${channel}") ile Varsayılan Slot #1 (869.525 MHz) korunmazsa genel EU_868 röleleri sizi duyamaz!`, `Frequency Slot Shift: Custom channel "${channel}" without locking EU_868 Slot #1 (869.525 MHz) isolates you from public relays!`) });
       }
       if (state.equipped.antenna && state.equipped.antenna.freq === '433') {
         warns.push({ type: 'err', text: `Donanım/Yazılım Uyumsuzluğu: Takılı anten 433 MHz ama bölge ${reg} seçili!` });
@@ -3912,6 +3967,16 @@
       const nRouter = { x: w * 0.50, y: mapH * 0.34, label: L('RÖLE (TEPE)', 'RELAY (PEAK)'), color: '#38bdf8' };
       const nClient = { x: w * 0.86, y: mapH * 0.68, label: L('ALICI (CLIENT)', 'RECEIVER (CLIENT)'), color: '#f59e0b' };
 
+      // 4 Ek Mesh Komşu Düğümü (Toplam 7 Düğümlü Mini Mesh)
+      const meshPeers = [
+        { x: w * 0.34, y: mapH * 0.78, label: 'CLIENT-A', color: '#94a3b8', hop: 1 },
+        { x: w * 0.66, y: mapH * 0.22, label: 'RÖLE-2',   color: '#38bdf8', hop: 2 },
+        { x: w * 0.68, y: mapH * 0.78, label: 'CLIENT-B', color: '#94a3b8', hop: 2 },
+        { x: w * 0.84, y: mapH * 0.30, label: 'CLIENT-C', color: '#94a3b8', hop: 2 }
+      ];
+      const sNow = calcStats();
+      const hasCollision = sNow.chUtilPct > 40;
+
       // Yagi yönlü ışınım konisi (beamwidth ±25°)
       if (g.isYagi) {
         const azRad = ((state.field.yagiAzimuthDeg - 90) * Math.PI) / 180;
@@ -4006,8 +4071,41 @@
 
           ctx.fillStyle = '#bae6fd';
           ctx.beginPath(); ctx.arc(p2x, p2y, 4.5, 0, Math.PI * 2); ctx.fill();
+
+          // Flood Routing: Röleden diğer mesh düğümlerine yayılım
+          meshPeers.forEach((peer, pIdx) => {
+            const origin = peer.hop === 1 ? nPlayer : nRouter;
+            const collided = hasCollision && (pIdx === 2 || pIdx === 3);
+            ctx.strokeStyle = collided ? 'rgba(239,68,68,0.65)' : 'rgba(56,189,248,0.45)';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(origin.x, origin.y);
+            ctx.lineTo(origin.x + (peer.x - origin.x) * ring2, origin.y + (peer.y - origin.y) * ring2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (collided && ring2 > 0.65) {
+              ctx.fillStyle = '#f59e0b';
+              ctx.font = 'bold 9.5px ui-monospace, monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText(L('⚡ ÇARPIŞMA', '⚡ COLLISION'), peer.x, peer.y - 12);
+            }
+          });
         }
       }
+
+      // Ek Mesh Komşularını Çiz
+      meshPeers.forEach(peer => {
+        ctx.fillStyle = peer.color;
+        ctx.beginPath(); ctx.arc(peer.x, peer.y, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(peer.x, peer.y, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(203,213,225,0.85)';
+        ctx.font = '9px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(peer.label, peer.x, peer.y + 19);
+      });
 
       // Düğümler (SENİN NODE sürüklenebilir halka ile)
       [nPlayer, nRouter, nClient].forEach((n, idx) => {
@@ -4310,8 +4408,14 @@
         notes.push({ cls: 'bad', txt: 'Soğuk Hava Şarj Hasarı: -10°C’de standart Li-Ion şarj edildi (LiFePO4 kullanın, -10 puan).' });
       }
 
+      if (state.config.region === 'EU_868' && !state.config.keepFreqSlot && state.config.channel !== 'LongFast') {
+        score -= 14;
+        notes.push({ cls: 'bad', txt: L(`Frekans Slotu Kayması: Özel kanal adı yüzünden genel EU_868 Slot #1 (869.525 MHz) ile uyumsuzluk (-14 puan).`, `Frequency Slot Mismatch: Custom channel shifted away from public EU_868 Slot #1 (-14 pts).`) });
+      }
+
       score = Math.max(0, Math.min(100, Math.round(score)));
       const success = linkMarginDb >= 0 && !s.isBadFreq && state.config.region === 'EU_868' && state.config.hopLimit >= 2 && score >= 45;
+      const deliveredNodes = !success ? 0 : (s.chUtilPct > 40 ? 4 : 6);
 
       const missionChecksOk = m.checks.every(ch => ch.test(s, e, state.config, a));
       const missionPassed = m.id !== 'sandbox' && success && missionChecksOk && score >= (m.minScore || 80);
@@ -4339,7 +4443,9 @@
           document.getElementById('tele-snr').textContent = `${snr > 0 ? '+' : ''}${snr} dB`;
           document.getElementById('tele-margin').textContent = `${linkMarginDb > 0 ? '+' : ''}${linkMarginDb} dB`;
           document.getElementById('tele-loss').textContent = `${totalLossDb.toFixed(1)} dB`;
-          document.getElementById('tele-hops').textContent = success ? '2 HOP (Başarılı)' : 'HOP 1 (Koptu)';
+          document.getElementById('tele-hops').textContent = success
+            ? L(`2 HOP • ${deliveredNodes}/6 Düğüm${s.chUtilPct > 40 ? ' (Çarpışma)' : ''}`, `2 HOP • ${deliveredNodes}/6 Nodes${s.chUtilPct > 40 ? ' (Collision)' : ''}`)
+            : L('HOP 1 (Koptu • 0/6)', 'HOP 1 (Lost • 0/6)');
 
           stEl.textContent = success ? 'ACK Alındı ✓' : 'Zaman Aşımı ✗';
           stEl.className = success ? 'v c-green' : 'v c-red';
@@ -4365,6 +4471,7 @@
           if (m.id !== 'sandbox') {
             mBanner.style.display = 'block';
             if (missionPassed) {
+              markMissionCompleted(m.id);
               mBanner.className = 'mission-result-banner alert-ok';
               mBanner.textContent = L(
                 `🎉 GÖREV TAMAMLANDI: ${mName} (Min. ${m.minScore} puan ve tüm hedefler sağlandı!)`,
@@ -4616,8 +4723,9 @@
       document.getElementById('cfgHopLimit').value = '3';
       document.getElementById('cfgGpsInterval').value = 'smart';
       document.getElementById('cfgDisableBtWifi').checked = false;
+      document.getElementById('cfgKeepFreqSlot').checked = true;
       document.getElementById('cfgChannel').value = 'TR_Acil_Mesh';
-      state.config = { region: 'EU_868', preset: 'LongFast', role: 'CLIENT', hopLimit: 3, gpsInterval: 'smart', disableBtWifi: false, channel: 'TR_Acil_Mesh', psk: '' };
+      state.config = { region: 'EU_868', preset: 'LongFast', role: 'CLIENT', hopLimit: 3, gpsInterval: 'smart', disableBtWifi: false, keepFreqSlot: true, channel: 'TR_Acil_Mesh', psk: '' };
       generatePsk(false);
 
       renderSlots();
@@ -4743,14 +4851,105 @@
       document.getElementById('resetBtn').click();
     });
 
-    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi'].forEach(id => {
+    ['cfgRegion', 'cfgPreset', 'cfgRole', 'cfgHopLimit', 'cfgGpsInterval', 'cfgDisableBtWifi', 'cfgKeepFreqSlot'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => updateCfgWarnings(true));
     });
     document.getElementById('cfgChannel').addEventListener('input', () => updateCfgWarnings(true));
 
+    // --- PAYLAŞILABİLİR KURULUM URL'Sİ & BOM DIŞA AKTARMA ---
+    function buildShareUrl() {
+      const p = new URLSearchParams();
+      p.set('m', state.missionId);
+      CATEGORIES.forEach(cat => {
+        if (state.equipped[cat.id]) p.set(cat.id, state.equipped[cat.id].id);
+      });
+      p.set('reg', state.config.region);
+      p.set('pre', state.config.preset);
+      p.set('role', state.config.role);
+      p.set('hop', String(state.config.hopLimit));
+      p.set('agl', String(state.field.mastHeightM));
+      p.set('sea', state.field.season);
+      return `${window.location.origin}${window.location.pathname}?${p.toString()}`;
+    }
+
+    function loadBuildFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      if (!p.toString()) return;
+      const mId = p.get('m');
+      if (mId && MISSIONS.some(x => x.id === mId)) {
+        state.missionId = mId;
+        const mObj = getMission();
+        if (mObj.scenarioIndex !== null) state.scenarioIndex = mObj.scenarioIndex;
+      }
+      CATEGORIES.forEach(cat => {
+        const pid = p.get(cat.id);
+        if (pid) {
+          const found = PARTS[cat.id].find(x => x.id === pid);
+          if (found) state.equipped[cat.id] = found;
+        }
+      });
+      if (p.get('reg')) document.getElementById('cfgRegion').value = p.get('reg');
+      if (p.get('pre')) document.getElementById('cfgPreset').value = p.get('pre');
+      if (p.get('role')) document.getElementById('cfgRole').value = p.get('role');
+      if (p.get('hop')) document.getElementById('cfgHopLimit').value = p.get('hop');
+      if (p.get('agl')) {
+        state.field.mastHeightM = Math.max(1.5, Math.min(20, parseFloat(p.get('agl')) || 2.0));
+        document.getElementById('aglSlider').value = String(state.field.mastHeightM);
+      }
+      if (p.get('sea') && SEASONS[p.get('sea')]) {
+        state.field.season = p.get('sea');
+        document.getElementById('seasonSelect').value = p.get('sea');
+      }
+      updateCfgWarnings(false);
+    }
+
+    function exportBomAndCli() {
+      const s = calcStats();
+      const lines = [
+        '=== MESHTASTIC NODE BOM & CONFIG ===',
+        `Mission: ${getMission().name}`,
+        `Total Cost: ${s.cost.toLocaleString('tr-TR')} TL | Weight: ${s.weightG} g`,
+        `Power Draw: ${s.powerMa} mA (${s.dailyWh.toFixed(2)} Wh/day) | Backup: ${s.solarSustainable ? 'Solar Sustainable (' + s.backupDays.toFixed(1) + 'd backup)' : s.backupDays.toFixed(1) + ' days'}`,
+        `RF Link Budget: ${s.linkBudgetDb.toFixed(1)} dB | Est. LoS Range: ${s.rangeKm.toFixed(1)} km`,
+        '',
+        '--- HARDWARE LIST ---'
+      ];
+      CATEGORIES.forEach(cat => {
+        const p = state.equipped[cat.id];
+        lines.push(`${cat.label.padEnd(12)}: ${p ? `${p.name} (${p.price} TL, ${p.weightG}g)` : '-'}`);
+      });
+      lines.push('', '--- MESHTASTIC CLI COMMAND ---', document.getElementById('cliCommandBox').textContent || '', '', `Share URL: ${buildShareUrl()}`);
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `meshtastic-node-${state.missionId}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      playSuccessSound();
+    }
+
+    document.getElementById('shareBuildBtn').addEventListener('click', () => {
+      const url = buildShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      try { window.history.replaceState(null, '', url); } catch (e) {}
+      const btn = document.getElementById('shareBuildBtn');
+      btn.textContent = L('✓ Link Kopyalandı', '✓ Link Copied');
+      playClickSnap();
+      setTimeout(() => { btn.textContent = L('🔗 Paylaş', '🔗 Share'); }, 1600);
+    });
+
+    document.getElementById('exportBomBtn').addEventListener('click', exportBomAndCli);
+
     // Başlangıç
     document.getElementById('serialConsole').textContent = DEFAULT_CONSOLE_TEXT;
     generatePsk(false);
+    loadBuildFromUrl();
     applyLanguage();
     updateScenarioUI();
     resetFieldTestUI();
