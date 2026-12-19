@@ -4252,6 +4252,9 @@
       if (preset === 'ShortTurbo') {
         warns.push({ type: 'warn', text: 'ShortTurbo (-118 dBm hassasiyet) yüksek hız sunar ancak menzili ciddi oranda düşürür.' });
       }
+      if (reg === 'EU_433' && state.equipped.mcu && state.equipped.mcu.txDbm > 10) {
+        warns.push({ type: 'warn', text: trEn('EU_433 Güç Sınırı: Avrupa/TR mevzuatında 433 MHz ISM bandı 10 dBm (10 mW) ile sınırlıdır; cihaz TX gücünü düşürmeniz önerilir.', 'EU_433 Power Limit: Europe/TR 433 MHz ISM band is capped at 10 dBm (10 mW); lower TX power accordingly.') });
+      }
       if (role === 'ROUTER' && !m.allowRouterRole) {
         warns.push({ type: 'warn', text: 'ROUTER rolü yalnızca yüksek tepe/çatı solar röle istasyonlarında kullanılmalıdır.' });
       }
@@ -5064,9 +5067,11 @@
       // Rol
       if (state.config.role === 'ROUTER' && !m.allowRouterRole) {
         score -= 5;
-        notes.push({ cls: 'warn', txt: 'Taşınabilir düğümde ROUTER rolü ağ trafiğini zorlayabilir (-5 puan).' });
+        notes.push({ cls: 'warn', txt: trEn('Taşınabilir düğümde ROUTER rolü ağ trafiğini zorlayabilir (-5 puan).', 'ROUTER role on a portable node can degrade mesh traffic (-5 pts).') });
       } else if (state.config.role === 'ROUTER' && m.allowRouterRole) {
-        notes.push({ cls: 'good', txt: 'Sabit tepe istasyonu için ROUTER rolü doğru seçildi.' });
+        notes.push({ cls: 'good', txt: trEn('Sabit tepe istasyonu için ROUTER rolü doğru seçildi.', 'ROUTER role properly selected for hilltop relay.') });
+      } else if (state.config.role === 'CLIENT_BASE') {
+        notes.push({ cls: 'good', txt: trEn('CLIENT_BASE rolü çatı/balkon sabit ev düğümü için ideal seçimdir.', 'CLIENT_BASE is ideal for a fixed roof/balcony home node.') });
       }
 
       // Airtime / EU_868 Duty Cycle / Hop Limit / Kış 72s Değerlendirmesi
@@ -6160,7 +6165,8 @@
       { id: 'guvenlik', label: '4. Şifreleme' },
       { id: 'menzil', label: '5. Menzil & Sorunlar' },
       { id: 'tamesh', label: '6. TA Mesh (TR)' },
-      { id: 'ileri', label: '7. OpenWrt & ATAK' }
+      { id: 'ileri', label: '7. OpenWrt & ATAK' },
+      { id: 'tezgah', label: '8. Tezgâh & Hata Ayıklama' }
     ];
 
     const FAQ_ITEMS = [
@@ -6181,7 +6187,14 @@
       { cat: 'tamesh', q: 'Türkiye\'de 433 MHz mi 868 MHz mi? TA Mesh MQTT nasıl ayarlanır?', a: 'Türkiye\'de <code>EU_433</code> (10 dBm, %10 duty) ve <code>EU_868</code> (27 dBm, %10 duty) yasaldır. İkisi RF\'te birbirini duymaz ama <b>TA Mesh MQTT</b> (<code>mqtt.tamesh.org</code>) ile çaprazlanır. Ayarlar: <b>MQTT Enabled</b>, <b>TLS Kapalı</b>, <b>Root Topic:</b> <code>msh</code>, <b>Interval:</b> <code>900</code> sn, <b>Uplink/Downlink Açık</b>. Başvuru: <code>form.tamesh.org</code>.' },
       { cat: 'tamesh', q: 'Türkiye topluluğunda hangi entegrasyonlar var (/wx, WhatsApp, APRS)?', a: '<code>TA_Mesh</code> kanalından <code>/wx 34</code> gibi plaka koduyla anlık hava durumu alınabilir. WhatsApp/Discord köprüleri, APRS konum aktarımı ve canlı haritalar (<code>map.tamesh.org</code>, <code>topo.tamesh.org</code>) aktiftir.' },
       { cat: 'ileri', q: 'OpenWrt yönlendiriciye meshtasticd nasıl kurulur?', a: 'OpenWrt 25.12+ için <b>APK</b>, 24.10 ve öncesi için <b>OPKG</b> ile resmi <code>openwrt.meshtastic.org</code> deposu eklenip <code>meshtasticd</code> ve <code>meshtasticd-web</code> kurulur. Donanım YAML şablonu <code>/etc/meshtasticd/available.d/</code> içinden <code>config.d/</code>\'ye kopyalanır; TCP <code>4403</code> portuyla bağlanılır.' },
-      { cat: 'ileri', q: 'Meshtastic ile ATAK entegrasyonu nasıl çalışır?', a: 'Android\'de <b>Meshtastic Forwarder</b> eklentisiyle ATAK, internet olmadan haritada canlı ekip konumu (PLI) ve sohbet paylaşır. Trafiği azaltmak için <i>Only send PLI and chat</i> açılıp rol <code>TAK</code> veya <code>CLIENT</code> seçilir.' }
+      { cat: 'ileri', q: 'Meshtastic ile ATAK entegrasyonu nasıl çalışır?', a: 'Android\'de <b>Meshtastic Forwarder</b> eklentisiyle ATAK, internet olmadan haritada canlı ekip konumu (PLI) ve sohbet paylaşır. Trafiği azaltmak için <i>Only send PLI and chat</i> açılıp rol <code>TAK</code> veya <code>CLIENT</code> seçilir.' },
+      { cat: 'tezgah', q: 'JST pil konnektörü takarken neden multimetre ile polarite (+/-) kontrolü şarttır?', a: 'Heltec, RAK4631 ve LilyGO kartlarda <b>JST-PH / JST-SH</b> soketlerinin kırmızı (+) ve siyah (-) pin yönü markaya göre ters olabilmektedir. Kontrol etmeden takmak şarj devresini veya kartı yakabilir.' },
+      { cat: 'tezgah', q: 'Harici GPS modülü (NEO-6M / MAX-M10S) neden uydu kilidi almıyor?', a: 'En sık hata UART pinlerini düz (<code>TX → TX</code>) bağlamaktır. Harici GPS mutlaka <b>çapraz (<code>TX ↔ RX</code>)</b> bağlanmalı ve ilk uydu kilidi (cold fix) için açık gökyüzünde beklenmelidir.' },
+      { cat: 'tezgah', q: '5m RG58 kablo neden menzili yarıya düşürür?', a: '868 MHz bandında 5 metre ucuz <b>RG58</b> kablo yaklaşık <b>-3.2 dB</b> kayıp yaratır (RF gücünün yarısından fazlası ısıya gider). Kutuyu doğrudan antenin dibine monte edip <code>0.2m kısa pigtail</code> (-0.5 dB) veya <code>LMR-400</code> (-0.9 dB) kullanın.' },
+      { cat: 'tezgah', q: 'Solar düğüm kışın pili bitince güneş çıkınca neden tekrar açılmıyor (Deep Sleep Coma)?', a: 'Pil ~3.1V altına indiğinde MCU kararsız voltajda <b>brownout / Deep Sleep Coma</b> döngüsüne girer. Çözüm: donanımsal <b>LVD (düşük voltaj kesici)</b> içeren <b>3.65V LiFePO4 MPPT</b> şarj devresi kullanmak ve <code>-10°C</code> altında standart Li-Ion şarj etmemektir.' },
+      { cat: 'tezgah', q: '1W (30 dBm) Station G2 yayın (TX) anında neden reset atıyor?', a: 'Yüksek güçlü PA yayın anında ani akım (pulse) çeker. Küçük <code>1200 mAh LiPo</code> veya ince güç kablosu voltaj çökmesine (brownout) yol açar; yüksek deşarjlı <b>21700</b> veya <b>LiFePO4</b> pil kullanın.' },
+      { cat: 'tezgah', q: 'Heltec V3 Bluetooth kopmaları ve sağırlaşan röle (desense) nasıl çözülür?', a: 'Heltec V3\'te metal kasa BLE sinyalini keser ve düşük pil kopma yapar (sabit rölede BLE kapatın). Röle zamanla sağırlaştıysa dış konnektörde <b>su girişi</b> (bütil bant yenileyin) veya yakın GSM/LTE kulesi baskısı vardır (<b>868 MHz SAW filtre</b> ekleyin).' },
+      { cat: 'tezgah', q: 'Yagi yönlü anten ve Röle Slot/Preset uyumsuzluğu (PDR %0) nasıl teşhis edilir?', a: '<b>Yagi</b> antenler ±25° dar huzmelidir; röle azimutuna hizalanmazsa -16 dB\'ye kadar kayıp olur. <b>Frequency Slot</b> veya <b>Modem Preset</b> röleyle uyuşmazsa (Channel Hash <code>0x..</code> farklıysa) sinyal güçlü olsa bile paket teslim oranı (PDR) <b>%0</b> olur.' }
     ];
 
     let activeFaqCat = 'all';
