@@ -1,9 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meshtastic Node Hazırlama Oyunu</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -852,6 +854,42 @@
       display: block;
     }
 
+    /* Real Map (Leaflet) Controls & Container */
+    .map-mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .real-map-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+    }
+
+    .real-map-wrap {
+      display: none;
+      width: 100%;
+      height: 320px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #07101f;
+    }
+
+    .leaflet-container {
+      background: #09101f;
+      font-family: var(--sans);
+    }
+
     .asm-steps {
       display: flex;
       flex-direction: column;
@@ -1645,7 +1683,10 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title" data-i18n="consoleTitle">💻 Seri Konsol & RF Bütçesi</div>
-            <span id="flashStatusText" style="font-size:0.78rem; color:var(--muted);">Hazır</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn-secondary btn-sm" id="webSerialBtn" title="USB ile bağlı gerçek Meshtastic cihazını oku (Chrome/Edge)">🔌 USB Cihaz Oku</button>
+              <span id="flashStatusText" style="font-size:0.78rem; color:var(--muted);">Hazır</span>
+            </div>
           </div>
 
           <div class="rf-summary-grid">
@@ -1684,8 +1725,25 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title" data-i18n="fieldTitle">🗺️ 2D Topografya, Fresnel Kesiti & Sinyal Simülasyonu</div>
-            <span class="tag" id="scenarioTag">Senaryo: Yükleniyor...</span>
+            <div class="map-mode-tabs">
+              <button type="button" class="cat-tab active" id="tabSimMap">🗺️ 2D Simülasyon</button>
+              <button type="button" class="cat-tab" id="tabRealMap">🌍 Gerçek Harita (TR)</button>
+              <span class="tag" id="scenarioTag">Senaryo: Yükleniyor...</span>
+            </div>
           </div>
+
+          <div class="real-map-bar" id="realMapBar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span style="color:var(--muted); font-weight:600;">TR Rotalar:</span>
+              <button type="button" class="choice-btn" data-tr-preset="istanbul">İstanbul (Çamlıca)</button>
+              <button type="button" class="choice-btn" data-tr-preset="ankara">Ankara (Elmadağ)</button>
+              <button type="button" class="choice-btn" data-tr-preset="izmir">İzmir (Yamanlar)</button>
+              <button type="button" class="choice-btn" data-tr-preset="bursa">Bursa (Uludağ)</button>
+            </div>
+            <span class="tag" id="realMapInfo">SRTM + Dünya Eğriliği (k=4/3)</span>
+          </div>
+
+          <div class="real-map-wrap" id="realMapWrap"></div>
 
           <div class="scenario-desc">
             <span id="scenarioDesc"></span>
@@ -2031,7 +2089,7 @@
       valley_bridge: { name: '📡 Valley Bridge 14 km (4,600 ₺)', desc: 'Build a high link-budget long-range station to clear a 14 km mountain/valley obstacle.', checks: ['Budget ≤ 4,600 ₺', 'Range ≥ 14 km', 'LongSlow / LongModerate'] }
     };
 
-    function L(tr, en) { return state.lang === 'en' ? en : tr; }
+    function trEn(tr, en) { return state.lang === 'en' ? en : tr; }
     function getPartName(p) { return state.lang === 'en' && PARTS_EN[p.id] ? PARTS_EN[p.id].name : p.name; }
     function getPartDesc(p) { return state.lang === 'en' && PARTS_EN[p.id] ? PARTS_EN[p.id].desc : p.desc; }
     function getCatLabel(cat) { return state.lang === 'en' ? (CATEGORIES_EN[cat.id] || cat.label) : cat.label; }
@@ -2413,7 +2471,11 @@
         mastHeightM: 2.0,
         yagiAzimuthDeg: 45,
         season: 'mild',
-        dragging: false
+        dragging: false,
+        mapMode: 'sim', // 'sim' veya 'real'
+        realNodeLatLng: [40.990, 29.029],   // Kadıköy
+        realRelayLatLng: [41.027, 29.069],  // Büyük Çamlıca Tepesi
+        realElevationsM: null               // Open-Meteo SRTM profili (11 nokta)
       }
     };
 
@@ -2492,7 +2554,7 @@
       state.flashed = false;
       document.getElementById('toStage4Btn').disabled = true;
       document.getElementById('flashProgress').style.width = '0%';
-      document.getElementById('flashStatusText').textContent = reasonText || L('Tekrar flash gerekli', 'Re-flash required');
+      document.getElementById('flashStatusText').textContent = reasonText || trEn('Tekrar flash gerekli', 'Re-flash required');
       updateStageNavButtons();
     }
 
@@ -2515,16 +2577,16 @@
       document.getElementById('tele-snr').textContent = '-- dB';
       document.getElementById('tele-margin').textContent = '-- dB';
       document.getElementById('tele-loss').textContent = '-- dB';
-      document.getElementById('tele-hops').textContent = L('Bekleniyor', 'Waiting');
+      document.getElementById('tele-hops').textContent = trEn('Bekleniyor', 'Waiting');
 
       const stEl = document.getElementById('tele-status');
-      stEl.textContent = L('Test Başlatılmadı', 'Not Started');
+      stEl.textContent = trEn('Test Başlatılmadı', 'Not Started');
       stEl.className = 'v';
 
       const scoreEl = document.getElementById('finalScore');
       scoreEl.textContent = '-- / 100';
       scoreEl.style.color = 'var(--green)';
-      document.getElementById('finalBadge').textContent = L('Test bekleniyor...', 'Awaiting test...');
+      document.getElementById('finalBadge').textContent = trEn('Test bekleniyor...', 'Awaiting test...');
 
       const mBanner = document.getElementById('missionResultBanner');
       mBanner.style.display = 'none';
@@ -2536,7 +2598,7 @@
         tipsBox.innerHTML = '';
       }
 
-      document.getElementById('evalList').innerHTML = L(
+      document.getElementById('evalList').innerHTML = trEn(
         '<li>Sinyal simülasyonunu başlatmak için <strong>Ping Gönder / Testi Başlat</strong> butonuna tıklayın.</li>',
         '<li>Click <strong>Send Ping / Start Test</strong> to start the RF field simulation.</li>'
       );
@@ -2707,7 +2769,7 @@
       const totalMissions = MISSIONS.filter(m => m.id !== 'sandbox').length;
       const pill = document.getElementById('missionProgressPill');
       if (pill) {
-        pill.textContent = `🏆 ${state.completedMissions.length} / ${totalMissions} ${L('Tamamlandı', 'Cleared')}`;
+        pill.textContent = `🏆 ${state.completedMissions.length} / ${totalMissions} ${trEn('Tamamlandı', 'Cleared')}`;
       }
 
       MISSIONS.forEach(m => {
@@ -2746,7 +2808,7 @@
 
       const goalsEl = document.getElementById('missionGoals');
       if (!m.checks.length) {
-        goalsEl.innerHTML = `<span class="goal-chip">${L('∞ Serbest Tasarım', '∞ Free Design')}</span>`;
+        goalsEl.innerHTML = `<span class="goal-chip">${trEn('∞ Serbest Tasarım', '∞ Free Design')}</span>`;
         return;
       }
 
@@ -2764,32 +2826,32 @@
       const batEl = document.getElementById('stat-battery');
       const batSub = document.getElementById('stat-battery-sub');
       if (!state.equipped.power) {
-        batEl.textContent = L('0.0 gün', '0.0 d');
+        batEl.textContent = trEn('0.0 gün', '0.0 d');
         batEl.className = 'stat-value';
-        batSub.textContent = L('Güç seçilmedi', 'No power selected');
+        batSub.textContent = trEn('Güç seçilmedi', 'No power selected');
       } else if (state.equipped.power.usb) {
-        batEl.textContent = L('Prizli', 'Mains');
+        batEl.textContent = trEn('Prizli', 'Mains');
         batEl.className = 'stat-value c-yellow';
-        batSub.textContent = L('Saha dışı / sabit', 'Fixed / off-field');
+        batSub.textContent = trEn('Saha dışı / sabit', 'Fixed / off-field');
       } else if (s.powerMa === 0) {
         batEl.textContent = '--';
         batEl.className = 'stat-value';
-        batSub.textContent = L('MCU bekleniyor', 'Waiting for MCU');
+        batSub.textContent = trEn('MCU bekleniyor', 'Waiting for MCU');
       } else if (s.solarSustainable) {
         batEl.textContent = '∞ Solar';
         batEl.className = 'stat-value c-green';
-        batSub.textContent = L(`Güneşsiz yedek: ${s.backupDays.toFixed(1)} gün`, `Sunless backup: ${s.backupDays.toFixed(1)} d`);
+        batSub.textContent = trEn(`Güneşsiz yedek: ${s.backupDays.toFixed(1)} gün`, `Sunless backup: ${s.backupDays.toFixed(1)} d`);
       } else {
-        batEl.textContent = `${s.backupDays.toFixed(1)} ${L('gün', 'days')}`;
+        batEl.textContent = `${s.backupDays.toFixed(1)} ${trEn('gün', 'days')}`;
         batEl.className = s.backupDays >= 4 ? 'stat-value c-green' : s.backupDays >= 2 ? 'stat-value c-yellow' : 'stat-value c-red';
-        batSub.textContent = state.equipped.power.solarWhDay > 0 ? L('Solar kısmi destekli', 'Partial solar') : `${state.equipped.power.mah} mAh`;
+        batSub.textContent = state.equipped.power.solarWhDay > 0 ? trEn('Solar kısmi destekli', 'Partial solar') : `${state.equipped.power.mah} mAh`;
       }
 
       const rangeEl = document.getElementById('stat-range');
       rangeEl.textContent = `${s.rangeKm.toFixed(1)} km`;
       rangeEl.className = (s.isBadFreq || state.assembly.paDamaged || state.assembly.rfConnector === 'rpsma') ? 'stat-value c-red' : 'stat-value c-blue';
       document.getElementById('stat-range-sub').textContent =
-        s.linkBudgetDb > 0 ? `${L('Link bütçesi', 'Link budget')}: ${s.linkBudgetDb.toFixed(0)} dB` : L('MCU + Anten gerekli', 'MCU + Antenna required');
+        s.linkBudgetDb > 0 ? `${trEn('Link bütçesi', 'Link budget')}: ${s.linkBudgetDb.toFixed(0)} dB` : trEn('MCU + Anten gerekli', 'MCU + Antenna required');
 
       const costEl = document.getElementById('stat-cost');
       const costSub = document.getElementById('stat-cost-sub');
@@ -2801,14 +2863,14 @@
         const over = s.cost > m.budget;
         costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
         costEl.className = over ? 'stat-value c-red' : 'stat-value c-yellow';
-        costSub.textContent = `${L('Limit', 'Limit')}: ${m.budget.toLocaleString('tr-TR')} ₺`;
+        costSub.textContent = `${trEn('Limit', 'Limit')}: ${m.budget.toLocaleString('tr-TR')} ₺`;
         bBar.style.display = 'block';
         bFill.style.width = `${ratio}%`;
         bFill.style.background = over ? 'var(--red)' : ratio > 85 ? 'var(--yellow)' : 'var(--green)';
       } else {
         costEl.textContent = `${s.cost.toLocaleString('tr-TR')} ₺`;
         costEl.className = 'stat-value c-yellow';
-        costSub.textContent = L('Toplam donanım', 'Total hardware');
+        costSub.textContent = trEn('Toplam donanım', 'Total hardware');
         bBar.style.display = 'none';
       }
 
@@ -2817,11 +2879,11 @@
       durEl.className = s.durability >= 70 ? 'stat-value c-green' : s.durability >= 40 ? 'stat-value c-yellow' : 'stat-value c-red';
 
       document.getElementById('stat-power').textContent = `${s.powerMa} mA`;
-      document.getElementById('stat-power-sub').textContent = `${s.dailyWh.toFixed(2)} ${L('Wh/gün', 'Wh/day')}`;
+      document.getElementById('stat-power-sub').textContent = `${s.dailyWh.toFixed(2)} ${trEn('Wh/gün', 'Wh/day')}`;
 
       document.getElementById('stat-weight').textContent = `${s.weightG} g`;
       document.getElementById('stat-weight-sub').textContent =
-        s.weightG === 0 ? L('Taşınabilirlik', 'Portability') : s.weightG <= 180 ? L('Cep / Çanta Dostu', 'Pocket / Bag Friendly') : s.weightG <= 350 ? L('Orta Ağırlık', 'Medium Weight') : L('Sabit İstasyon', 'Fixed Station');
+        s.weightG === 0 ? trEn('Taşınabilirlik', 'Portability') : s.weightG <= 180 ? trEn('Cep / Çanta Dostu', 'Pocket / Bag Friendly') : s.weightG <= 350 ? trEn('Orta Ağırlık', 'Medium Weight') : trEn('Sabit İstasyon', 'Fixed Station');
 
       document.getElementById('rf-eirp').textContent = state.equipped.mcu && state.equipped.antenna ? `${s.eirpDbm.toFixed(1)} dBm` : '-- dBm';
       document.getElementById('rf-sens').textContent = `${s.sensDbm} dBm`;
@@ -2845,7 +2907,7 @@
       ).join('');
 
       const filledCount = Object.values(state.equipped).filter(Boolean).length;
-      document.getElementById('slotCountText').textContent = `${filledCount} / 6 ${L('yuva dolu', 'slots filled')}`;
+      document.getElementById('slotCountText').textContent = `${filledCount} / 6 ${trEn('yuva dolu', 'slots filled')}`;
       document.getElementById('toStage2Btn').disabled = filledCount < 6;
 
       updateMissionGoalsUI();
@@ -2868,7 +2930,7 @@
         div.innerHTML = `
           <div class="slot-head">
             <span>${getCatLabel(cat)}</span>
-            <span>${part ? (isWarn ? '⚠ SWR' : L('✓ SEÇİLİ', '✓ EQUIPPED')) : L('BOŞ', 'EMPTY')}</span>
+            <span>${part ? (isWarn ? '⚠ SWR' : trEn('✓ SEÇİLİ', '✓ EQUIPPED')) : trEn('BOŞ', 'EMPTY')}</span>
           </div>
           ${part
             ? `<div class="slot-body">
@@ -2878,7 +2940,7 @@
                    <div class="slot-meta">${part.price} ₺ • ${part.weightG}g ${part.powerMa ? '• ' + part.powerMa + ' mA' : ''}</div>
                  </div>
                </div>`
-            : `<div class="slot-empty">${L('Parça sürükle veya tıkla', 'Drag part or click')}</div>`
+            : `<div class="slot-empty">${trEn('Parça sürükle veya tıkla', 'Drag part or click')}</div>`
           }
         `;
 
@@ -3016,7 +3078,7 @@
       const a = state.assembly;
       const c = getAssemblyChecks();
 
-      document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 ${L('adım', 'steps')}`;
+      document.getElementById('asmProgressTag').textContent = `${c.doneCount} / 4 ${trEn('adım', 'steps')}`;
       document.getElementById('toStage3Btn').disabled = !c.step4Done;
       updateStageNavButtons();
 
@@ -3121,15 +3183,15 @@
       // 4. Sağ Panel: 4 Sıralı Adım Kartı
       const stepsEl = document.getElementById('asmStepsContainer');
       const mountLabel = e.mcu && e.mcu.mountType === 'wisblock'
-        ? L('WisBlock Base Board’a vidala (lehimsiz)', 'Screw onto WisBlock Base Board (solderless)')
-        : L('Pin header lehimle & kasaya sabitle', 'Solder pin headers & mount in case');
+        ? trEn('WisBlock Base Board’a vidala (lehimsiz)', 'Screw onto WisBlock Base Board (solderless)')
+        : trEn('Pin header lehimle & kasaya sabitle', 'Solder pin headers & mount in case');
 
       stepsEl.innerHTML = `
         <!-- ADIM 1 -->
         <div class="asm-card ${c.step1Done ? 'done' : ''}">
           <div class="asm-head">
-            <div class="asm-title">${L('1. Kasa & Kart Mekanik Montajı', '1. Enclosure & Board Mounting')}</div>
-            <span class="asm-badge ${c.step1Done ? 'ok' : ''}">${c.step1Done ? L('TAMAM ✓', 'DONE ✓') : L('ADIM 1', 'STEP 1')}</span>
+            <div class="asm-title">${trEn('1. Kasa & Kart Mekanik Montajı', '1. Enclosure & Board Mounting')}</div>
+            <span class="asm-badge ${c.step1Done ? 'ok' : ''}">${c.step1Done ? trEn('TAMAM ✓', 'DONE ✓') : trEn('ADIM 1', 'STEP 1')}</span>
           </div>
           <div class="asm-desc">${e.mcu ? getPartName(e.mcu) : ''} → ${e.case ? getPartName(e.case) : ''}</div>
           <div class="asm-controls">
@@ -3139,7 +3201,7 @@
             ${c.isSealedCase ? `
               <label class="check-toggle">
                 <input type="checkbox" id="asmChkDesiccant" ${a.desiccant ? 'checked' : ''} />
-                ${L('Silika Jel + Nefes Alan Vent Ekle (Yoğuşma Koruması)', 'Add Silica Gel + Breather Vent (Anti-Condensation)')}
+                ${trEn('Silika Jel + Nefes Alan Vent Ekle (Yoğuşma Koruması)', 'Add Silica Gel + Breather Vent (Anti-Condensation)')}
               </label>
             ` : ''}
           </div>
@@ -3148,28 +3210,28 @@
         <!-- ADIM 2 -->
         <div class="asm-card ${c.step2Done ? (a.gpsWiring === 'straight' ? 'danger' : 'done') : ''}">
           <div class="asm-head">
-            <div class="asm-title">${L('2. Çevre Birimleri (I2C Ekran & UART GPS)', '2. Peripherals (I2C Display & UART GPS)')}</div>
+            <div class="asm-title">${trEn('2. Çevre Birimleri (I2C Ekran & UART GPS)', '2. Peripherals (I2C Display & UART GPS)')}</div>
             <span class="asm-badge ${c.step2Done ? (a.gpsWiring === 'straight' ? 'err' : 'ok') : ''}">
-              ${c.step2Done ? (a.gpsWiring === 'straight' ? L('UART HATA ⚠', 'UART ERR ⚠') : L('TAMAM ✓', 'DONE ✓')) : L('ADIM 2', 'STEP 2')}
+              ${c.step2Done ? (a.gpsWiring === 'straight' ? trEn('UART HATA ⚠', 'UART ERR ⚠') : trEn('TAMAM ✓', 'DONE ✓')) : trEn('ADIM 2', 'STEP 2')}
             </span>
           </div>
           <div class="asm-desc">
             ${(!c.hasScreen && !c.hasExtGps)
-              ? L('Harici ekran veya GPS seçilmedi; bu adım otomatik hazır.', 'No external screen or GPS selected; step ready automatically.')
-              : L('Seçili çevre birimlerini doğru veri hatlarına bağlayın.', 'Wire selected peripherals to the correct data buses.')}
+              ? trEn('Harici ekran veya GPS seçilmedi; bu adım otomatik hazır.', 'No external screen or GPS selected; step ready automatically.')
+              : trEn('Seçili çevre birimlerini doğru veri hatlarına bağlayın.', 'Wire selected peripherals to the correct data buses.')}
           </div>
           <div class="asm-controls">
             ${c.hasScreen ? `
               <button type="button" class="choice-btn ${a.i2cConnected ? 'selected-ok' : ''}" id="asmBtnI2c">
-                ${a.i2cConnected ? L('✓ I2C (3.3V/GND/SDA/SCL) Bağlı', '✓ I2C (3.3V/GND/SDA/SCL) Wired') : L('🔌 Ekran I2C Hattını Bağla', '🔌 Connect Display I2C Bus')}
+                ${a.i2cConnected ? trEn('✓ I2C (3.3V/GND/SDA/SCL) Bağlı', '✓ I2C (3.3V/GND/SDA/SCL) Wired') : trEn('🔌 Ekran I2C Hattını Bağla', '🔌 Connect Display I2C Bus')}
               </button>
             ` : ''}
             ${c.hasExtGps ? `
               <button type="button" class="choice-btn ${a.gpsWiring === 'cross' ? 'selected-ok' : ''}" id="asmBtnGpsCross">
-                ${L('🔀 GPS UART: TX ↔ RX (Çapraz)', '🔀 GPS UART: TX ↔ RX (Crossed)')}
+                ${trEn('🔀 GPS UART: TX ↔ RX (Çapraz)', '🔀 GPS UART: TX ↔ RX (Crossed)')}
               </button>
               <button type="button" class="choice-btn ${a.gpsWiring === 'straight' ? 'selected-bad' : ''}" id="asmBtnGpsStraight">
-                ${L('➡️ GPS UART: TX → TX (Düz)', '➡️ GPS UART: TX → TX (Straight)')}
+                ${trEn('➡️ GPS UART: TX → TX (Düz)', '➡️ GPS UART: TX → TX (Straight)')}
               </button>
             ` : ''}
           </div>
@@ -3178,26 +3240,26 @@
         <!-- ADIM 3 -->
         <div class="asm-card ${a.rfConnector === 'sma' ? 'done' : a.rfConnector === 'rpsma' ? 'danger' : ''}">
           <div class="asm-head">
-            <div class="asm-title">${L('3. RF Hattı (U.FL Pigtail → Anten) — GÜÇTEN ÖNCE!', '3. RF Chain (U.FL Pigtail → Antenna) — BEFORE POWER!')}</div>
+            <div class="asm-title">${trEn('3. RF Hattı (U.FL Pigtail → Anten) — GÜÇTEN ÖNCE!', '3. RF Chain (U.FL Pigtail → Antenna) — BEFORE POWER!')}</div>
             <span class="asm-badge ${a.rfConnector === 'sma' ? 'ok' : a.rfConnector === 'rpsma' ? 'err' : ''}">
-              ${a.rfConnector === 'sma' ? L('RF HAZIR ✓', 'RF READY ✓') : a.rfConnector === 'rpsma' ? L('PIN HATA ⚠', 'PIN ERR ⚠') : L('KRİTİK', 'CRITICAL')}
+              ${a.rfConnector === 'sma' ? trEn('RF HAZIR ✓', 'RF READY ✓') : a.rfConnector === 'rpsma' ? trEn('PIN HATA ⚠', 'PIN ERR ⚠') : trEn('KRİTİK', 'CRITICAL')}
             </span>
           </div>
-          <div class="asm-desc">${L('LoRa kartının U.FL soketinden dış antene doğru bulkhead konnektörünü takın.', 'Connect U.FL pigtail from the LoRa board to the external bulkhead & antenna.')}</div>
+          <div class="asm-desc">${trEn('LoRa kartının U.FL soketinden dış antene doğru bulkhead konnektörünü takın.', 'Connect U.FL pigtail from the LoRa board to the external bulkhead & antenna.')}</div>
           <div class="asm-controls">
             <button type="button" class="choice-btn ${a.rfConnector === 'sma' ? 'selected-ok' : ''}" id="asmBtnSma">
-              ${L('📡 U.FL → SMA-Female + Anten Tak', '📡 Connect U.FL → SMA-Female + Antenna')}
+              ${trEn('📡 U.FL → SMA-Female + Anten Tak', '📡 Connect U.FL → SMA-Female + Antenna')}
             </button>
             <button type="button" class="choice-btn ${a.rfConnector === 'rpsma' ? 'selected-bad' : ''}" id="asmBtnRpSma">
-              ${L('⚠️ RP-SMA (Wi-Fi Adaptörü) Tak', '⚠️ Attach RP-SMA (Wi-Fi Adapter)')}
+              ${trEn('⚠️ RP-SMA (Wi-Fi Adaptörü) Tak', '⚠️ Attach RP-SMA (Wi-Fi Adapter)')}
             </button>
             <label class="check-toggle">
               <input type="checkbox" id="asmChkButyl" ${a.butylTape ? 'checked' : ''} />
-              ${L('Konnektöre Bütil Su Yalıtım Bandı Sar', 'Wrap Butyl Waterproofing Tape')}
+              ${trEn('Konnektöre Bütil Su Yalıtım Bandı Sar', 'Wrap Butyl Waterproofing Tape')}
             </label>
           </div>
           <div class="asm-controls">
-            <span style="font-size:0.74rem; color:var(--muted);">${L('Koaksiyel Kablo:', 'Coax Cable:')}</span>
+            <span style="font-size:0.74rem; color:var(--muted);">${trEn('Koaksiyel Kablo:', 'Coax Cable:')}</span>
             <button type="button" class="choice-btn ${a.coaxCable === 'pigtail' ? 'selected-ok' : ''}" id="asmBtnCoaxPigtail">0.2m Pigtail (-0.5 dB)</button>
             <button type="button" class="choice-btn ${a.coaxCable === 'rg58' ? 'selected-bad' : ''}" id="asmBtnCoaxRg58">5m RG58 (-3.2 dB • +120₺)</button>
             <button type="button" class="choice-btn ${a.coaxCable === 'lmr400' ? 'selected-ok' : ''}" id="asmBtnCoaxLmr">5m LMR-400 (-0.9 dB • +450₺)</button>
@@ -3207,38 +3269,38 @@
         <!-- ADIM 4 -->
         <div class="asm-card ${a.smokeTested ? (a.paDamaged ? 'danger' : 'done') : ''}">
           <div class="asm-head">
-            <div class="asm-title">${L('4. Güç Bağlantısı, JST Polarite & Smoke Test', '4. Power, JST Polarity & Smoke Test')}</div>
+            <div class="asm-title">${trEn('4. Güç Bağlantısı, JST Polarite & Smoke Test', '4. Power, JST Polarity & Smoke Test')}</div>
             <span class="asm-badge ${a.smokeTested ? (a.paDamaged ? 'err' : 'ok') : ''}">
-              ${a.smokeTested ? (a.paDamaged ? L('PA HASARLI', 'PA DAMAGED') : L('ENERJİ OK ✓', 'POWER OK ✓')) : L('SON ADIM', 'FINAL STEP')}
+              ${a.smokeTested ? (a.paDamaged ? trEn('PA HASARLI', 'PA DAMAGED') : trEn('ENERJİ OK ✓', 'POWER OK ✓')) : trEn('SON ADIM', 'FINAL STEP')}
             </span>
           </div>
           <div class="asm-desc">
             ${c.isBattery
-              ? L('JST konnektörlerde + / - pin yönü markaya göre değişebilir! Enerji vermeden önce polariteyi doğrulayın.', 'JST +/- polarity varies by brand! Verify with a multimeter before powering on.')
-              : L('USB 5V sabit güç bağlantısını yapıp ilk açılış (Smoke Test) kontrolünü başlatın.', 'Connect USB 5V power and run the initial Smoke Test.')}
+              ? trEn('JST konnektörlerde + / - pin yönü markaya göre değişebilir! Enerji vermeden önce polariteyi doğrulayın.', 'JST +/- polarity varies by brand! Verify with a multimeter before powering on.')
+              : trEn('USB 5V sabit güç bağlantısını yapıp ilk açılış (Smoke Test) kontrolünü başlatın.', 'Connect USB 5V power and run the initial Smoke Test.')}
           </div>
           <div class="asm-controls">
             ${c.isBattery ? `
               <button type="button" class="choice-btn ${a.polarityMode === 'checked' ? 'selected-ok' : ''}" id="asmBtnPolCheck">
-                ${L('🧪 Multimetre ile JST (+/-) Doğrula', '🧪 Verify JST (+/-) with Multimeter')}
+                ${trEn('🧪 Multimetre ile JST (+/-) Doğrula', '🧪 Verify JST (+/-) with Multimeter')}
               </button>
               <button type="button" class="choice-btn ${a.polarityMode === 'blind' ? 'selected-bad' : ''}" id="asmBtnPolBlind">
-                ${L('⚡ Kontrol Etmeden Direkt Tak', '⚡ Plug In Without Checking')}
+                ${trEn('⚡ Kontrol Etmeden Direkt Tak', '⚡ Plug In Without Checking')}
               </button>
             ` : ''}
             ${c.isLifepo4 ? `
               <label class="check-toggle">
                 <input type="checkbox" id="asmChkMppt" ${a.mpptInstalled ? 'checked' : ''} />
-                ${L('LiFePO4 3.65V Solar MPPT Regülatör Bağla', 'Connect LiFePO4 3.65V Solar MPPT')}
+                ${trEn('LiFePO4 3.65V Solar MPPT Regülatör Bağla', 'Connect LiFePO4 3.65V Solar MPPT')}
               </label>
             ` : ''}
           </div>
           <div class="asm-controls" style="margin-top:4px;">
             <button type="button" class="${c.step3Done ? 'btn-primary' : 'btn-danger'} btn-sm" id="asmBtnSmokeTest"
               ${(!c.step1Done || (c.isBattery && !a.polarityMode)) ? 'disabled' : ''}>
-              ${c.step3Done ? L('⚡ İlk Enerjiyi Ver (Smoke Test)', '⚡ Power On (Smoke Test)') : L('🔥 Antensiz Enerji Ver (PA Yanma Riski!)', '🔥 Power On Without Antenna (PA Burn Risk!)')}
+              ${c.step3Done ? trEn('⚡ İlk Enerjiyi Ver (Smoke Test)', '⚡ Power On (Smoke Test)') : trEn('🔥 Antensiz Enerji Ver (PA Yanma Riski!)', '🔥 Power On Without Antenna (PA Burn Risk!)')}
             </button>
-            ${a.paDamaged ? `<button type="button" class="btn-secondary btn-sm" id="asmBtnResetBench">${L('🔧 Yeni Kartla Tezgâhı Sıfırla', '🔧 Replace Board & Reset Bench')}</button>` : ''}
+            ${a.paDamaged ? `<button type="button" class="btn-secondary btn-sm" id="asmBtnResetBench">${trEn('🔧 Yeni Kartla Tezgâhı Sıfırla', '🔧 Replace Board & Reset Bench')}</button>` : ''}
           </div>
         </div>
       `;
@@ -3474,11 +3536,11 @@
       const nextBtn = document.getElementById('nextStageBtn');
       if (prevBtn) {
         prevBtn.disabled = state.stage <= 1;
-        prevBtn.title = L('Önceki Aşama', 'Previous Stage');
+        prevBtn.title = trEn('Önceki Aşama', 'Previous Stage');
       }
       if (nextBtn) {
         nextBtn.disabled = state.stage >= 4 || !canAccessStage(state.stage + 1);
-        nextBtn.title = L('Sonraki Aşama', 'Next Stage');
+        nextBtn.title = trEn('Sonraki Aşama', 'Next Stage');
       }
       for (let i = 1; i <= 4; i++) {
         const pill = document.getElementById(`pill-${i}`);
@@ -3583,17 +3645,17 @@
       state.config.channel = channel;
 
       if (shouldInvalidate && changed && (state.flashed || state.flashTimers.length > 0)) {
-        invalidateFlash(L('Ayarlar değişti — tekrar flashlayın', 'Settings changed — re-flash required'));
+        invalidateFlash(trEn('Ayarlar değişti — tekrar flashlayın', 'Settings changed — re-flash required'));
       }
 
       const m = getMission();
       const s = calcStats();
       const warns = [];
       if (reg !== 'EU_868') {
-        warns.push({ type: 'err', text: L(`Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.`, `Region Error (${reg}): Europe/TR uses EU_868. Wrong region causes mesh isolation.`) });
+        warns.push({ type: 'err', text: trEn(`Bölge Hatası (${reg}): Türkiye/Avrupa bandı EU_868'dir. Yanlış bölge seçimi ağdan kopmaya ve yasal uyumsuzluğa yol açar.`, `Region Error (${reg}): Europe/TR uses EU_868. Wrong region causes mesh isolation.`) });
       }
       if (reg === 'EU_868' && !keepFreqSlot && channel !== 'LongFast') {
-        warns.push({ type: 'warn', text: L(`Frekans Slotu Kayması: Özel kanal adı ("${channel}") ile Varsayılan Slot #1 (869.525 MHz) korunmazsa genel EU_868 röleleri sizi duyamaz!`, `Frequency Slot Shift: Custom channel "${channel}" without locking EU_868 Slot #1 (869.525 MHz) isolates you from public relays!`) });
+        warns.push({ type: 'warn', text: trEn(`Frekans Slotu Kayması: Özel kanal adı ("${channel}") ile Varsayılan Slot #1 (869.525 MHz) korunmazsa genel EU_868 röleleri sizi duyamaz!`, `Frequency Slot Shift: Custom channel "${channel}" without locking EU_868 Slot #1 (869.525 MHz) isolates you from public relays!`) });
       }
       if (state.equipped.antenna && state.equipped.antenna.freq === '433') {
         warns.push({ type: 'err', text: `Donanım/Yazılım Uyumsuzluğu: Takılı anten 433 MHz ama bölge ${reg} seçili!` });
@@ -3661,7 +3723,7 @@
           if (idx === lines.length - 1) {
             state.flashTimers = [];
             state.flashed = true;
-            status.textContent = L('Tamamlandı ✓', 'Completed ✓');
+            status.textContent = trEn('Tamamlandı ✓', 'Completed ✓');
             btn.disabled = false;
             nextBtn.disabled = false;
             updateStageNavButtons();
@@ -3710,43 +3772,86 @@
       const f = state.field;
       const isYagi = Boolean(state.equipped.antenna && state.equipped.antenna.id === 'ant_80');
 
-      // Harita üzerindeki göreli mesafe (Röle = 0.50, 0.34; Alıcı = 0.86, 0.68)
-      const baseDx = 0.50 - 0.14;
-      const baseDy = 0.34 - 0.72;
-      const baseNormDist = Math.hypot(baseDx, baseDy);
+      let leg1Km, leg2Km, totalKm, targetBearingDeg;
+      let tStart, hStartM, hMidM, maxElevM, minClearancePct = 100, worstT = 0.5, earthBulgeM = 0;
 
-      const curDx = 0.50 - f.playerNormX;
-      const curDy = 0.34 - f.playerNormY;
-      const curNormDist = Math.hypot(curDx, curDy);
+      if (f.mapMode === 'real' && f.realNodeLatLng && f.realRelayLatLng) {
+        const [lat1, lon1] = f.realNodeLatLng;
+        const [lat2, lon2] = f.realRelayLatLng;
+        const toRad = d => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const aH = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        leg1Km = Math.max(0.2, 6371 * 2 * Math.atan2(Math.sqrt(aH), Math.sqrt(1 - aH)));
+        leg2Km = sc.distanceKm * 0.48;
+        totalKm = leg1Km + leg2Km;
 
-      const leg1Km = Math.max(0.6, sc.distanceKm * 0.52 * (curNormDist / baseNormDist));
-      const leg2Km = sc.distanceKm * 0.48;
-      const totalKm = leg1Km + leg2Km;
+        // Gerçek Coğrafi Azimut (0° Kuzey, 90° Doğu)
+        const yB = Math.sin(dLon) * Math.cos(toRad(lat2));
+        const xB = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+        targetBearingDeg = (Math.round((Math.atan2(yB, xB) * 180) / Math.PI) + 360) % 360;
 
-      // Gerçekçi 1. Fresnel Bölgesi ve Kırınım (Knife-Edge) Hesabı
-      // Arazi yüksekliğini 0..80 metre ölçeğinde, röleyi +12m kulede, oyuncuyu mastHeightM (1.5..20m) yüksekliğinde modelliyoruz
-      const maxElevM = sc.weather === 'valley' ? 110 : sc.weather === 'urban' ? 55 : 70;
-      const tStart = Math.max(0, Math.min(0.42, (f.playerNormX - 0.06) / 0.88));
-      const tMid = 0.50;
-      const hStartM = sampleTerrain(sc.terrainProfile, tStart) * maxElevM + f.mastHeightM;
-      const hMidM = sampleTerrain(sc.terrainProfile, tMid) * maxElevM + 12.0;
+        // Dünya Eğriliği (k = 4/3, R_eff = 8495 km) + Gerçek SRTM Yükseklik Profili
+        earthBulgeM = ((leg1Km * leg1Km) / (8 * 8495)) * 1000;
+        const elevArr = f.realElevationsM && f.realElevationsM.length >= 5
+          ? f.realElevationsM
+          : sc.terrainProfile.map(v => v * 120);
+        tStart = 0;
+        hStartM = elevArr[0] + f.mastHeightM;
+        hMidM = elevArr[elevArr.length - 1] + 15.0;
+        maxElevM = Math.max(50, ...elevArr);
+        const f1MaxM = 17.32 * Math.sqrt((leg1Km * 0.25) / 0.868);
 
-      // 868 MHz (0.868 GHz) orta nokta 1. Fresnel yarıçapı (metre): r1 = 17.32 * sqrt(d1*d2 / (f_GHz * D))
-      const f1MaxM = 17.32 * Math.sqrt((leg1Km * 0.25) / 0.868);
-
-      let minClearancePct = 100;
-      let worstT = 0.5;
-      for (let i = 1; i < 20; i++) {
-        const frac = i / 20;
-        const t = tStart + (tMid - tStart) * frac;
-        const terrainM = sampleTerrain(sc.terrainProfile, t) * maxElevM;
-        const losM = hStartM + (hMidM - hStartM) * frac;
-        const localF1M = Math.max(2, f1MaxM * Math.sqrt(4 * frac * (1 - frac)));
-        const clearancePct = ((losM - terrainM) / localF1M) * 100;
-        if (clearancePct < minClearancePct) {
-          minClearancePct = clearancePct;
-          worstT = t;
+        for (let i = 1; i < elevArr.length - 1; i++) {
+          const frac = i / (elevArr.length - 1);
+          const localBulgeM = ((leg1Km * frac * leg1Km * (1 - frac)) / (2 * 8495)) * 1000;
+          const terrainM = elevArr[i] + localBulgeM;
+          const losM = hStartM + (hMidM - hStartM) * frac;
+          const localF1M = Math.max(2, f1MaxM * Math.sqrt(4 * frac * (1 - frac)));
+          const clearancePct = ((losM - terrainM) / localF1M) * 100;
+          if (clearancePct < minClearancePct) {
+            minClearancePct = clearancePct;
+            worstT = frac * 0.5;
+          }
         }
+      } else {
+        // 2D Simülasyon Haritası
+        const baseDx = 0.50 - 0.14;
+        const baseDy = 0.34 - 0.72;
+        const baseNormDist = Math.hypot(baseDx, baseDy);
+
+        const curDx = 0.50 - f.playerNormX;
+        const curDy = 0.34 - f.playerNormY;
+        const curNormDist = Math.hypot(curDx, curDy);
+
+        leg1Km = Math.max(0.6, sc.distanceKm * 0.52 * (curNormDist / baseNormDist));
+        leg2Km = sc.distanceKm * 0.48;
+        totalKm = leg1Km + leg2Km;
+
+        maxElevM = sc.weather === 'valley' ? 110 : sc.weather === 'urban' ? 55 : 70;
+        tStart = Math.max(0, Math.min(0.42, (f.playerNormX - 0.06) / 0.88));
+        const tMid = 0.50;
+        hStartM = sampleTerrain(sc.terrainProfile, tStart) * maxElevM + f.mastHeightM;
+        hMidM = sampleTerrain(sc.terrainProfile, tMid) * maxElevM + 12.0;
+
+        const f1MaxM = 17.32 * Math.sqrt((leg1Km * 0.25) / 0.868);
+        earthBulgeM = ((leg1Km * leg1Km) / (8 * 8495)) * 1000;
+
+        for (let i = 1; i < 20; i++) {
+          const frac = i / 20;
+          const t = tStart + (tMid - tStart) * frac;
+          const terrainM = sampleTerrain(sc.terrainProfile, t) * maxElevM + earthBulgeM * (4 * frac * (1 - frac));
+          const losM = hStartM + (hMidM - hStartM) * frac;
+          const localF1M = Math.max(2, f1MaxM * Math.sqrt(4 * frac * (1 - frac)));
+          const clearancePct = ((losM - terrainM) / localF1M) * 100;
+          if (clearancePct < minClearancePct) {
+            minClearancePct = clearancePct;
+            worstT = t;
+          }
+        }
+
+        const bearingRad = Math.atan2(curDx, -curDy);
+        targetBearingDeg = (Math.round((bearingRad * 180) / Math.PI) + 360) % 360;
       }
 
       let diffractionDb = 0;
@@ -3758,9 +3863,6 @@
         diffractionDb = 6.0 + Math.min(18.0, Math.abs(minClearancePct) * 0.18);
       }
 
-      // Yagi yönlü anten azimut hesabı (0° = Kuzey/Yukarı, 90° = Doğu/Sağ)
-      const bearingRad = Math.atan2(curDx, -curDy); // x=Doğu, -y=Kuzey
-      const targetBearingDeg = (Math.round((bearingRad * 180) / Math.PI) + 360) % 360;
       let yagiDeltaDeg = 0;
       let yagiLossDb = 0;
       if (isYagi) {
@@ -3780,6 +3882,7 @@
         hStartM,
         hMidM,
         maxElevM,
+        earthBulgeM: Number(earthBulgeM.toFixed(2)),
         minClearancePct: Math.round(minClearancePct),
         worstT,
         diffractionDb: Number(diffractionDb.toFixed(1)),
@@ -3795,15 +3898,15 @@
       document.getElementById('seasonLabel').textContent = getSeasonName(state.field.season);
 
       const agl = state.field.mastHeightM;
-      const aglTag = agl <= 2.5 ? L('El / Masa', 'Handheld / Desk') : agl <= 7 ? L('Balkon', 'Balcony') : agl <= 14 ? L('Çatı Direği', 'Roof Mast') : L('Yüksek Kule', 'Tall Tower');
+      const aglTag = agl <= 2.5 ? trEn('El / Masa', 'Handheld / Desk') : agl <= 7 ? trEn('Balkon', 'Balcony') : agl <= 14 ? trEn('Çatı Direği', 'Roof Mast') : trEn('Yüksek Kule', 'Tall Tower');
       document.getElementById('aglValueLabel').textContent = `${agl.toFixed(1)} m (${aglTag})`;
-      document.getElementById('scenarioDistTag').textContent = `${L('Mesafe', 'Distance')}: ${g.totalKm.toFixed(1)} km`;
+      document.getElementById('scenarioDistTag').textContent = `${trEn('Mesafe', 'Distance')}: ${g.totalKm.toFixed(1)} km`;
 
       const yagiGroup = document.getElementById('yagiControlGroup');
       if (g.isYagi) {
         yagiGroup.style.display = 'flex';
-        const alignTxt = g.yagiLossDb === 0 ? L('Hizalı ✓', 'Aligned ✓') : `-${g.yagiLossDb} dB`;
-        document.getElementById('yagiAngleLabel').textContent = `${state.field.yagiAzimuthDeg}° (${L('Röle', 'Relay')}: ${g.targetBearingDeg}° • ${alignTxt})`;
+        const alignTxt = g.yagiLossDb === 0 ? trEn('Hizalı ✓', 'Aligned ✓') : `-${g.yagiLossDb} dB`;
+        document.getElementById('yagiAngleLabel').textContent = `${state.field.yagiAzimuthDeg}° (${trEn('Röle', 'Relay')}: ${g.targetBearingDeg}° • ${alignTxt})`;
       } else {
         yagiGroup.style.display = 'none';
       }
@@ -3811,17 +3914,17 @@
       const fLabel = document.getElementById('fresnelClearLabel');
       const fSub = document.getElementById('fresnelSubLabel');
       if (g.minClearancePct >= 60) {
-        fLabel.textContent = `${g.minClearancePct}% ${L('Temiz ✓', 'Clear ✓')}`;
+        fLabel.textContent = `${g.minClearancePct}% ${trEn('Temiz ✓', 'Clear ✓')}`;
         fLabel.style.color = 'var(--green)';
-        fSub.textContent = L('Fresnel kırınım kaybı: 0.0 dB (Haritada sürükleyebilirsin)', 'Fresnel diffraction loss: 0.0 dB (Drag node on map)');
+        fSub.textContent = trEn('Fresnel kırınım kaybı: 0.0 dB (Haritada sürükleyebilirsin)', 'Fresnel diffraction loss: 0.0 dB (Drag node on map)');
       } else if (g.minClearancePct >= 0) {
-        fLabel.textContent = `${g.minClearancePct}% ${L('Kısmi ⚠', 'Partial ⚠')}`;
+        fLabel.textContent = `${g.minClearancePct}% ${trEn('Kısmi ⚠', 'Partial ⚠')}`;
         fLabel.style.color = 'var(--yellow)';
-        fSub.textContent = L(`Fresnel kaybı: -${g.diffractionDb} dB • Direği yükseltin veya konumu değiştirin`, `Fresnel loss: -${g.diffractionDb} dB • Raise mast or move node`);
+        fSub.textContent = trEn(`Fresnel kaybı: -${g.diffractionDb} dB • Direği yükseltin veya konumu değiştirin`, `Fresnel loss: -${g.diffractionDb} dB • Raise mast or move node`);
       } else {
-        fLabel.textContent = `${L('ENGELLİ', 'BLOCKED')} (${g.minClearancePct}%)`;
+        fLabel.textContent = `${trEn('ENGELLİ', 'BLOCKED')} (${g.minClearancePct}%)`;
         fLabel.style.color = 'var(--red)';
-        fSub.textContent = L(`Kırınım kaybı: -${g.diffractionDb} dB • Görüş hattı kesiliyor!`, `Diffraction loss: -${g.diffractionDb} dB • Line of sight blocked!`);
+        fSub.textContent = trEn(`Kırınım kaybı: -${g.diffractionDb} dB • Görüş hattı kesiliyor!`, `Diffraction loss: -${g.diffractionDb} dB • Line of sight blocked!`);
       }
 
       render72hChart();
@@ -3875,17 +3978,17 @@
       const season = SEASONS[state.field.season] || SEASONS.mild;
 
       if (sim.usb) {
-        statusEl.textContent = L('Priz Bağımlı (0s Yedek)', 'Mains Only (0h Backup)');
+        statusEl.textContent = trEn('Priz Bağımlı (0s Yedek)', 'Mains Only (0h Backup)');
         statusEl.style.color = 'var(--yellow)';
-        subEl.textContent = L('Elektrik kesintisinde düğüm anında kapanır.', 'Node shuts down immediately during power outages.');
+        subEl.textContent = trEn('Elektrik kesintisinde düğüm anında kapanır.', 'Node shuts down immediately during power outages.');
       } else if (sim.deadHour !== null) {
-        statusEl.textContent = L(`✕ ${sim.deadHour}. saatte kapandı`, `✕ Dead at hour ${sim.deadHour}`);
+        statusEl.textContent = trEn(`✕ ${sim.deadHour}. saatte kapandı`, `✕ Dead at hour ${sim.deadHour}`);
         statusEl.style.color = 'var(--red)';
-        subEl.textContent = `${getSeasonName(state.field.season)} • ${L('72 saati tamamlayamadı! Daha büyük pil veya nRF52840 seçin.', 'Did not survive 72h! Pick a larger battery or nRF52840.')}`;
+        subEl.textContent = `${getSeasonName(state.field.season)} • ${trEn('72 saati tamamlayamadı! Daha büyük pil veya nRF52840 seçin.', 'Did not survive 72h! Pick a larger battery or nRF52840.')}`;
       } else {
-        statusEl.textContent = L(`72s sonu: %${sim.endPct} ✓`, `End of 72h: ${sim.endPct}% ✓`);
+        statusEl.textContent = trEn(`72s sonu: %${sim.endPct} ✓`, `End of 72h: ${sim.endPct}% ✓`);
         statusEl.style.color = sim.endPct >= 50 ? 'var(--green)' : 'var(--yellow)';
-        subEl.textContent = `${getSeasonName(state.field.season)} • ${sim.coldChargeHazard ? L('⚠ 0°C altında Li-Ion şarj hasarı riski!', '⚠ Sub-zero Li-Ion charging damage risk!') : L('72 saat kesintisiz çalışma sağlandı.', '72h continuous operation achieved.')}`;
+        subEl.textContent = `${getSeasonName(state.field.season)} • ${sim.coldChargeHazard ? trEn('⚠ 0°C altında Li-Ion şarj hasarı riski!', '⚠ Sub-zero Li-Ion charging damage risk!') : trEn('72 saat kesintisiz çalışma sağlandı.', '72h continuous operation achieved.')}`;
       }
 
       const W = 340, H = 96, padL = 26, padR = 8, padT = 8, padB = 18;
@@ -3925,7 +4028,7 @@
       const sc = SCENARIOS[state.scenarioIndex];
       const scName = state.lang === 'en' && SCENARIOS_EN[sc.id] ? SCENARIOS_EN[sc.id].name : sc.name;
       const scDesc = state.lang === 'en' && SCENARIOS_EN[sc.id] ? SCENARIOS_EN[sc.id].desc : sc.desc;
-      document.getElementById('scenarioTag').textContent = `${L('Senaryo', 'Scenario')}: ${scName}`;
+      document.getElementById('scenarioTag').textContent = `${trEn('Senaryo', 'Scenario')}: ${scName}`;
       document.getElementById('scenarioDesc').textContent = scDesc;
       updateFieldControlsUI();
     }
@@ -3963,9 +4066,9 @@
         }
       }
 
-      const nPlayer = { x: w * state.field.playerNormX, y: mapH * state.field.playerNormY, label: `${L('SENİN NODE', 'YOUR NODE')} (${state.field.mastHeightM}m)`, color: '#22c55e' };
-      const nRouter = { x: w * 0.50, y: mapH * 0.34, label: L('RÖLE (TEPE)', 'RELAY (PEAK)'), color: '#38bdf8' };
-      const nClient = { x: w * 0.86, y: mapH * 0.68, label: L('ALICI (CLIENT)', 'RECEIVER (CLIENT)'), color: '#f59e0b' };
+      const nPlayer = { x: w * state.field.playerNormX, y: mapH * state.field.playerNormY, label: `${trEn('SENİN NODE', 'YOUR NODE')} (${state.field.mastHeightM}m)`, color: '#22c55e' };
+      const nRouter = { x: w * 0.50, y: mapH * 0.34, label: trEn('RÖLE (TEPE)', 'RELAY (PEAK)'), color: '#38bdf8' };
+      const nClient = { x: w * 0.86, y: mapH * 0.68, label: trEn('ALICI (CLIENT)', 'RECEIVER (CLIENT)'), color: '#f59e0b' };
 
       // 4 Ek Mesh Komşu Düğümü (Toplam 7 Düğümlü Mini Mesh)
       const meshPeers = [
@@ -4088,7 +4191,7 @@
               ctx.fillStyle = '#f59e0b';
               ctx.font = 'bold 9.5px ui-monospace, monospace';
               ctx.textAlign = 'center';
-              ctx.fillText(L('⚡ ÇARPIŞMA', '⚡ COLLISION'), peer.x, peer.y - 12);
+              ctx.fillText(trEn('⚡ ÇARPIŞMA', '⚡ COLLISION'), peer.x, peer.y - 12);
             }
           });
         }
@@ -4410,7 +4513,7 @@
 
       if (state.config.region === 'EU_868' && !state.config.keepFreqSlot && state.config.channel !== 'LongFast') {
         score -= 14;
-        notes.push({ cls: 'bad', txt: L(`Frekans Slotu Kayması: Özel kanal adı yüzünden genel EU_868 Slot #1 (869.525 MHz) ile uyumsuzluk (-14 puan).`, `Frequency Slot Mismatch: Custom channel shifted away from public EU_868 Slot #1 (-14 pts).`) });
+        notes.push({ cls: 'bad', txt: trEn(`Frekans Slotu Kayması: Özel kanal adı yüzünden genel EU_868 Slot #1 (869.525 MHz) ile uyumsuzluk (-14 puan).`, `Frequency Slot Mismatch: Custom channel shifted away from public EU_868 Slot #1 (-14 pts).`) });
       }
 
       score = Math.max(0, Math.min(100, Math.round(score)));
@@ -4444,8 +4547,8 @@
           document.getElementById('tele-margin').textContent = `${linkMarginDb > 0 ? '+' : ''}${linkMarginDb} dB`;
           document.getElementById('tele-loss').textContent = `${totalLossDb.toFixed(1)} dB`;
           document.getElementById('tele-hops').textContent = success
-            ? L(`2 HOP • ${deliveredNodes}/6 Düğüm${s.chUtilPct > 40 ? ' (Çarpışma)' : ''}`, `2 HOP • ${deliveredNodes}/6 Nodes${s.chUtilPct > 40 ? ' (Collision)' : ''}`)
-            : L('HOP 1 (Koptu • 0/6)', 'HOP 1 (Lost • 0/6)');
+            ? trEn(`2 HOP • ${deliveredNodes}/6 Düğüm${s.chUtilPct > 40 ? ' (Çarpışma)' : ''}`, `2 HOP • ${deliveredNodes}/6 Nodes${s.chUtilPct > 40 ? ' (Collision)' : ''}`)
+            : trEn('HOP 1 (Koptu • 0/6)', 'HOP 1 (Lost • 0/6)');
 
           stEl.textContent = success ? 'ACK Alındı ✓' : 'Zaman Aşımı ✗';
           stEl.className = success ? 'v c-green' : 'v c-red';
@@ -4473,13 +4576,13 @@
             if (missionPassed) {
               markMissionCompleted(m.id);
               mBanner.className = 'mission-result-banner alert-ok';
-              mBanner.textContent = L(
+              mBanner.textContent = trEn(
                 `🎉 GÖREV TAMAMLANDI: ${mName} (Min. ${m.minScore} puan ve tüm hedefler sağlandı!)`,
                 `🎉 MISSION COMPLETE: ${mName} (Min. ${m.minScore} pts and all objectives met!)`
               );
             } else {
               mBanner.className = 'mission-result-banner alert-err';
-              mBanner.textContent = L(
+              mBanner.textContent = trEn(
                 `⚠️ GÖREV BAŞARISIZ: Tüm görev hedeflerini ve en az ${m.minScore} puanı karşılayın.`,
                 `⚠️ MISSION FAILED: Meet all mission objectives and score at least ${m.minScore} pts.`
               );
@@ -4496,151 +4599,151 @@
 
             if (m.budget && s.cost > m.budget) {
               const over = (s.cost - m.budget).toLocaleString('tr-TR');
-              fixes.push(L(
+              fixes.push(trEn(
                 `Bütçe ${over} ₺ aşıldı → 1A'da daha ekonomik parçalar seçin (örn. Seeed Xiao nRF52840, 3D Baskı Kasa, Ekran Yok).`,
                 `Over budget by ${over} ₺ → Pick cheaper parts in 1A (e.g. Seeed Xiao nRF52840, 3D PETG Case, Headless).`
               ));
               jumpTargets.add(1);
             }
             if (m.id === 'quake_bag' && s.weightG > 180) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Toplam ağırlık ${s.weightG} g (limit 180 g) → Xiao nRF52840 (12g), Gizont Whip (28g), 18650 (48g) ve 3D Kasa (45g) ile hafifletin.`,
                 `Total weight is ${s.weightG} g (limit 180 g) → Use Xiao nRF52840 (12g), Gizont Whip (28g), 18650 (48g), and 3D Case (45g).`
               ));
               jumpTargets.add(1);
             }
             if (m.id === 'quake_bag' && (!((e.gps && e.gps.id !== 'gps_none') || (e.mcu && e.mcu.hasBuiltinGps)) || a.gpsWiring === 'straight')) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `GPS aktif değil veya UART ters → 1A'da MAX-M10S / T-Beam seçin ve 1B Adım 2'de UART'ı TX ↔ RX (Çapraz) bağlayın.`,
                 `GPS missing or miswired → Select MAX-M10S / T-Beam in 1A and wire UART TX ↔ RX (Crossed) in 1B Step 2.`
               ));
               jumpTargets.add(1); jumpTargets.add(2);
             }
             if (m.id === 'solar_relay' && !s.solarSustainable) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Güneşle sürdürülebilir değil → 1A'da RAK4631 veya Xiao + LiFePO4 5W Solar + Ekran Yok seçin; Aşama 2'de BT/Wi-Fi kapatın.`,
                 `Not solar-sustainable → Pick RAK4631 or Xiao + LiFePO4 5W Solar + Headless in 1A; disable BT/Wi-Fi in Stage 2.`
               ));
               jumpTargets.add(1); jumpTargets.add(3);
             }
             if ((m.id === 'solar_relay' || sc.needIp67) && e.case.id !== 'case_ip67' && e.case.id !== 'case_alu') {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Fırtına / dış ortam koruması eksik → 1A'da IP67 Su Geçirmez Kutu veya Alüminyum IP66 Kasa seçin.`,
                 `Weatherproofing missing → Choose IP67 Waterproof Enclosure or Aluminum IP66 Case in 1A.`
               ));
               jumpTargets.add(1);
             }
             if (m.id === 'solar_relay' && state.config.role !== 'ROUTER') {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Tepe röle görevi için Aşama 2'de Cihaz Rolünü ROUTER olarak ayarlayın.`,
                 `Set Device Role to ROUTER in Stage 2 for this hilltop relay mission.`
               ));
               jumpTargets.add(3);
             }
             if (m.id === 'valley_bridge' && state.config.preset !== 'LongSlow' && state.config.preset !== 'LongModerate') {
-              fixes.push(L(
+              fixes.push(trEn(
                 `14 km vadi geçişi için Aşama 2'de Modem Preset'i LongSlow veya LongModerate seçin.`,
                 `Select LongSlow or LongModerate preset in Stage 2 for the 14 km valley bridge.`
               ));
               jumpTargets.add(3);
             }
             if (state.config.region !== 'EU_868') {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Yanlış bölge (${state.config.region}) → Aşama 2'de Bölgeyi EU_868 yapıp tekrar flashlayın.`,
                 `Wrong region (${state.config.region}) → Set Region to EU_868 in Stage 2 and re-flash.`
               ));
               jumpTargets.add(3);
             }
             if (s.isBadFreq) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `433 MHz anten takılı → 1A'da 868 MHz uyumlu bir anten (Fiberglass / Gizont / Yagi) seçin.`,
                 `433 MHz antenna installed → Switch to an 868 MHz antenna (Fiberglass / Whip / Yagi) in 1A.`
               ));
               jumpTargets.add(1);
             }
             if (a.paDamaged) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `PA katı hasarlı (-12 dB) → 1B Tezgâha dönüp "Yeni Kartla Tezgâhı Sıfırla"ya basın; önce anteni, en son gücü bağlayın!`,
                 `PA damaged (-12 dB) → Go back to 1B Workbench, click "Replace Board & Reset Bench", and connect antenna BEFORE power!`
               ));
               jumpTargets.add(2);
             }
             if (a.rfConnector === 'rpsma') {
-              fixes.push(L(
+              fixes.push(trEn(
                 `RP-SMA adaptör takılı (-14 dB) → 1B Adım 3'te U.FL → SMA-Female konnektörü seçin.`,
                 `RP-SMA adapter used (-14 dB) → Select U.FL → SMA-Female in 1B Step 3.`
               ));
               jumpTargets.add(2);
             }
             if (a.coaxCable === 'rg58') {
-              fixes.push(L(
+              fixes.push(trEn(
                 `5m RG58 kablo yüksek kayıp (-3.2 dB) yapıyor → 1B Adım 3'te 0.2m Kısa Pigtail veya LMR-400 seçin.`,
                 `5m RG58 coax causes -3.2 dB loss → Switch to 0.2m Pigtail or LMR-400 in 1B Step 3.`
               ));
               jumpTargets.add(2);
             }
             if (sc.needIp67 && (!a.butylTape || !a.desiccant)) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Sızdırmazlık eksik → 1B'de bütil su yalıtım bandı ve silika jel kutucuklarını işaretleyin.`,
                 `Waterproofing incomplete → Enable butyl tape and silica gel desiccant in 1B Workbench.`
               ));
               jumpTargets.add(2);
             }
             if (state.config.hopLimit < 2) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Hop Limit = 1 olduğu için 2. hop'a geçilemedi → Aşama 2'de Max Hop Limit'i 3 yapın.`,
                 `Hop Limit = 1 blocked the 2nd hop → Set Max Hop Limit to 3 in Stage 2.`
               ));
               jumpTargets.add(3);
             }
             if (s.dutyCyclePct > 10.0) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `EU_868 %10 Duty Cycle aşıldı → Aşama 2'de GPS yayın aralığını Smart / 15 dk yapın veya LongFast seçin.`,
                 `EU_868 10% Duty Cycle exceeded → Set GPS broadcast to Smart / 15 min or switch to LongFast in Stage 2.`
               ));
               jumpTargets.add(3);
             }
             if (g.diffractionDb > 0) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Fresnel engeli (-${g.diffractionDb} dB) → Yukarıdaki Anten Direği Yüksekliği (AGL) sürgüsünü 12–20 m'ye çıkarın veya düğümü haritada sürükleyin.`,
                 `Fresnel obstruction (-${g.diffractionDb} dB) → Raise the Antenna Mast Height (AGL) slider to 12–20 m or drag your node on the map.`
               ));
             }
             if (g.isYagi && g.yagiLossDb > 0) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Yagi anten hizasız (-${g.yagiLossDb} dB) → Yagi Azimut sürgüsünü röle yönü olan ${g.targetBearingDeg}° civarına çevirin.`,
                 `Yagi misaligned (-${g.yagiLossDb} dB) → Aim the Yagi Azimuth slider toward the relay at ~${g.targetBearingDeg}°.`
               ));
             }
             if (sim72.deadHour !== null && !sim72.usb) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Pil 72 saatten önce (${sim72.deadHour}. saatte) bitti → nRF52840 kart (RAK4631/Xiao), daha yüksek kapasiteli pil (21700/LiFePO4 Solar) seçin ve BT/Wi-Fi kapatın.`,
                 `Battery died before 72h (at hour ${sim72.deadHour}) → Use nRF52840 (RAK4631/Xiao), larger battery (21700/LiFePO4 Solar), and disable BT/Wi-Fi.`
               ));
               jumpTargets.add(1); jumpTargets.add(3);
             }
             if (sim72.coldChargeHazard) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Kış (-10°C) şartlarında Li-Ion şarj hasarı → 1A'da LiFePO4 + 5W Solar ve 1B'de 3.65V MPPT seçin.`,
                 `Sub-zero (-10°C) Li-Ion charging hazard → Switch to LiFePO4 + 5W Solar (1A) with 3.65V MPPT (1B).`
               ));
               jumpTargets.add(1);
             }
             if (fixes.length === 0) {
-              fixes.push(L(
+              fixes.push(trEn(
                 `Puanı yükseltmek için Aşama 1B'deki polarite/sızdırmazlık adımlarını tamamlayın ve anten direğini (AGL) yükseltip tekrar test edin.`,
                 `Complete all 1B workbench checks (polarity/sealing) and raise AGL mast height to boost your score.`
               ));
             }
 
             const actionBtns = [];
-            if (jumpTargets.has(1)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(1)">${L('← 1A Malzeme Düzelt', '← Fix Parts (1A)')}</button>`);
-            if (jumpTargets.has(2)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(2)">${L('← 1B Tezgâhı Düzelt', '← Fix Bench (1B)')}</button>`);
-            if (jumpTargets.has(3)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(3)">${L('← 2 Config Düzelt', '← Fix Config (2)')}</button>`);
+            if (jumpTargets.has(1)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(1)">${trEn('← 1A Malzeme Düzelt', '← Fix Parts (1A)')}</button>`);
+            if (jumpTargets.has(2)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(2)">${trEn('← 1B Tezgâhı Düzelt', '← Fix Bench (1B)')}</button>`);
+            if (jumpTargets.has(3)) actionBtns.push(`<button type="button" class="btn-secondary btn-sm" onclick="goToStage(3)">${trEn('← 2 Config Düzelt', '← Fix Config (2)')}</button>`);
 
             tipsBox.style.display = 'flex';
             tipsBox.innerHTML = `
-              <div class="corrective-title">${L('🛠️ Düzeltici Öneriler (Nasıl Başarılı Olursun?)', '🛠️ Corrective Fixes (How to Pass)')}</div>
+              <div class="corrective-title">${trEn('🛠️ Düzeltici Öneriler (Nasıl Başarılı Olursun?)', '🛠️ Corrective Fixes (How to Pass)')}</div>
               <ul class="corrective-list">${fixes.map(f => `<li>${f}</li>`).join('')}</ul>
               ${actionBtns.length ? `<div class="corrective-actions">${actionBtns.join('')}</div>` : ''}
             `;
@@ -4673,8 +4776,8 @@
       const soundBtn = document.getElementById('soundToggleBtn');
       if (soundBtn) {
         soundBtn.textContent = state.soundOn
-          ? L('🔊 Ses: Açık', '🔊 Sound: On')
-          : L('🔇 Ses: Kapalı', '🔇 Sound: Off');
+          ? trEn('🔊 Ses: Açık', '🔊 Sound: On')
+          : trEn('🔇 Ses: Kapalı', '🔇 Sound: Off');
       }
 
       renderMissionBar();
@@ -4701,8 +4804,8 @@
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       state.soundOn = !state.soundOn;
       document.getElementById('soundToggleBtn').textContent = state.soundOn
-        ? L('🔊 Ses: Açık', '🔊 Sound: On')
-        : L('🔇 Ses: Kapalı', '🔇 Sound: Off');
+        ? trEn('🔊 Ses: Açık', '🔊 Sound: On')
+        : trEn('🔇 Ses: Kapalı', '🔇 Sound: Off');
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
@@ -4939,12 +5042,184 @@
       }
       try { window.history.replaceState(null, '', url); } catch (e) {}
       const btn = document.getElementById('shareBuildBtn');
-      btn.textContent = L('✓ Link Kopyalandı', '✓ Link Copied');
+      btn.textContent = trEn('✓ Link Kopyalandı', '✓ Link Copied');
       playClickSnap();
-      setTimeout(() => { btn.textContent = L('🔗 Paylaş', '🔗 Share'); }, 1600);
+      setTimeout(() => { btn.textContent = trEn('🔗 Paylaş', '🔗 Share'); }, 1600);
     });
 
     document.getElementById('exportBomBtn').addEventListener('click', exportBomAndCli);
+
+    // --- GERÇEK HARİTA (LEAFLET + OPEN-METEO SRTM) & WEB SERIAL API ---
+    const TR_MAP_PRESETS = {
+      istanbul: { node: [40.990, 29.029], relay: [41.027, 29.069], label: 'İstanbul: Kadıköy → Çamlıca' },
+      ankara:   { node: [39.905, 32.859], relay: [39.811, 32.992], label: 'Ankara: Çankaya → Elmadağ' },
+      izmir:    { node: [38.419, 27.128], relay: [38.532, 27.175], label: 'İzmir: Konak → Yamanlar' },
+      bursa:    { node: [40.214, 28.948], relay: [40.106, 29.126], label: 'Bursa: Nilüfer → Uludağ' }
+    };
+
+    let leafletMap = null;
+    let lfNodeMarker = null;
+    let lfRelayMarker = null;
+    let lfLine = null;
+
+    async function fetchRealElevationProfile() {
+      const [lat1, lon1] = state.field.realNodeLatLng;
+      const [lat2, lon2] = state.field.realRelayLatLng;
+      const infoEl = document.getElementById('realMapInfo');
+      if (infoEl) infoEl.textContent = trEn('SRTM Yükseklik alınıyor...', 'Fetching SRTM elevation...');
+
+      const lats = [], lons = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        lats.push((lat1 + (lat2 - lat1) * t).toFixed(5));
+        lons.push((lon1 + (lon2 - lon1) * t).toFixed(5));
+      }
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lats.join(',')}&longitude=${lons.join(',')}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.elevation) && data.elevation.length >= 5) {
+          state.field.realElevationsM = data.elevation;
+          const g = calcFieldGeometry();
+          if (infoEl) {
+            infoEl.textContent = `SRTM: ${Math.round(data.elevation[0])}m → ${Math.round(data.elevation[data.elevation.length - 1])}m • ${g.leg1Km.toFixed(1)} km • Eğrilik: ${g.earthBulgeM}m`;
+          }
+          updateFieldControlsUI();
+          return;
+        }
+      } catch (err) {
+        state.field.realElevationsM = null;
+        if (infoEl) infoEl.textContent = trEn('Çevrimdışı yedek profil (k=4/3 aktif)', 'Offline fallback profile (k=4/3 active)');
+      }
+      updateFieldControlsUI();
+    }
+
+    function initRealMap() {
+      if (typeof window.L === 'undefined') {
+        document.getElementById('realMapWrap').innerHTML =
+          `<div style="padding:24px; color:var(--muted); text-align:center;">${trEn('Leaflet harita kütüphanesi yüklenemedi (internet bağlantısı gerekli).', 'Could not load Leaflet map (internet required).')}</div>`;
+        return;
+      }
+      if (!leafletMap) {
+        leafletMap = window.L.map('realMapWrap').setView(state.field.realNodeLatLng, 12);
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(leafletMap);
+
+        lfNodeMarker = window.L.marker(state.field.realNodeLatLng, { draggable: true }).addTo(leafletMap).bindPopup('SENİN NODE');
+        lfRelayMarker = window.L.marker(state.field.realRelayLatLng, { draggable: true }).addTo(leafletMap).bindPopup('RÖLE (TEPE)');
+        lfLine = window.L.polyline([state.field.realNodeLatLng, state.field.realRelayLatLng], { color: '#22c55e', weight: 3, dashArray: '6,6' }).addTo(leafletMap);
+
+        const onPinMove = () => {
+          const p1 = lfNodeMarker.getLatLng();
+          const p2 = lfRelayMarker.getLatLng();
+          state.field.realNodeLatLng = [p1.lat, p1.lng];
+          state.field.realRelayLatLng = [p2.lat, p2.lng];
+          lfLine.setLatLngs([state.field.realNodeLatLng, state.field.realRelayLatLng]);
+          updateFieldControlsUI();
+          fetchRealElevationProfile();
+        };
+        lfNodeMarker.on('dragend', onPinMove);
+        lfRelayMarker.on('dragend', onPinMove);
+      }
+      setTimeout(() => {
+        leafletMap.invalidateSize();
+        leafletMap.fitBounds([state.field.realNodeLatLng, state.field.realRelayLatLng], { padding: [36, 36] });
+        fetchRealElevationProfile();
+      }, 60);
+    }
+
+    function setMapMode(mode) {
+      state.field.mapMode = mode;
+      const isReal = mode === 'real';
+      document.getElementById('tabSimMap').classList.toggle('active', !isReal);
+      document.getElementById('tabRealMap').classList.toggle('active', isReal);
+      document.getElementById('realMapBar').style.display = isReal ? 'flex' : 'none';
+      document.getElementById('realMapWrap').style.display = isReal ? 'block' : 'none';
+      document.querySelector('.canvas-wrap').style.display = isReal ? 'none' : 'block';
+
+      if (isReal) {
+        initRealMap();
+      } else {
+        resizeCanvas();
+        drawField(0, false);
+      }
+      updateFieldControlsUI();
+    }
+
+    document.getElementById('tabSimMap').addEventListener('click', () => { playClickSnap(); setMapMode('sim'); });
+    document.getElementById('tabRealMap').addEventListener('click', () => { playClickSnap(); setMapMode('real'); });
+
+    document.querySelectorAll('[data-tr-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-tr-preset');
+        const pr = TR_MAP_PRESETS[key];
+        if (!pr) return;
+        state.field.realNodeLatLng = [...pr.node];
+        state.field.realRelayLatLng = [...pr.relay];
+        playClickSnap();
+        if (leafletMap && lfNodeMarker && lfRelayMarker && lfLine) {
+          lfNodeMarker.setLatLng(state.field.realNodeLatLng);
+          lfRelayMarker.setLatLng(state.field.realRelayLatLng);
+          lfLine.setLatLngs([state.field.realNodeLatLng, state.field.realRelayLatLng]);
+          leafletMap.fitBounds([state.field.realNodeLatLng, state.field.realRelayLatLng], { padding: [36, 36] });
+        }
+        fetchRealElevationProfile();
+      });
+    });
+
+    // Web Serial API ile Gerçek Meshtastic USB Cihazı Okuma
+    document.getElementById('webSerialBtn').addEventListener('click', async () => {
+      const con = document.getElementById('serialConsole');
+      const status = document.getElementById('flashStatusText');
+      if (!('serial' in navigator)) {
+        con.textContent = trEn(
+          '[UYARI] Bu tarayıcı Web Serial API desteklemiyor. Gerçek USB cihazı okumak için Chrome veya Edge kullanın.',
+          '[WARN] Web Serial API is not supported in this browser. Use Chrome or Edge to read a real USB device.'
+        );
+        playErrorSound();
+        return;
+      }
+      try {
+        status.textContent = trEn('USB Port seçiliyor...', 'Selecting USB port...');
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        status.textContent = trEn('USB okunuyor (3s)...', 'Reading USB (3s)...');
+        con.textContent = trEn('[USB] Bağlantı açıldı @ 115200 baud. Cihaz seri çıktısı dinleniyor...\n', '[USB] Connected @ 115200 baud. Listening to serial output...\n');
+        playClickSnap();
+
+        const decoder = new TextDecoderStream();
+        const closed = port.readable.pipeTo(decoder.writable);
+        const reader = decoder.readable.getReader();
+        const timer = setTimeout(() => { try { reader.cancel(); } catch (e) {} }, 3200);
+
+        let captured = '';
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              captured += value;
+              con.textContent += value;
+              con.scrollTop = con.scrollHeight;
+            }
+          }
+        } catch (e) {}
+        clearTimeout(timer);
+        reader.releaseLock();
+        await closed.catch(() => {});
+        await port.close();
+
+        con.textContent += captured.trim()
+          ? trEn('\n[OK] Gerçek cihaz seri verisi başarıyla okundu.', '\n[OK] Real device serial output captured successfully.')
+          : trEn('\n[BİLGİ] Port açıldı ancak 3 saniye içinde log gelmedi (cihaz uykuda olabilir).', '\n[INFO] Port opened but no logs arrived within 3s (device may be idle).');
+        status.textContent = trEn('USB Okuma Tamam', 'USB Read Done');
+        playSuccessSound();
+      } catch (err) {
+        status.textContent = trEn('Hazır', 'Ready');
+        con.textContent += trEn(`\n[İPTAL] USB bağlantısı kurulmadı: ${err.message}`, `\n[CANCELLED] USB connection not established: ${err.message}`);
+      }
+    });
 
     // Başlangıç
     document.getElementById('serialConsole').textContent = DEFAULT_CONSOLE_TEXT;
