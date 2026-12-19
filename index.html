@@ -1077,6 +1077,77 @@
       margin-bottom: 3px;
     }
 
+    /* Searchable FAQ Accordion Modal */
+    .faq-search-row {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(9, 14, 26, 0.6);
+    }
+
+    .faq-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .faq-item {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .faq-item[open] {
+      border-color: var(--blue);
+    }
+
+    .faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.84rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .faq-item summary::after {
+      content: '▾';
+      color: var(--blue);
+      font-size: 0.9rem;
+    }
+
+    .faq-item[open] summary::after {
+      content: '▴';
+    }
+
+    .faq-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .faq-answer b, .faq-answer strong { color: var(--green); }
+    .faq-answer code {
+      font-family: var(--mono);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+    }
+
     .asm-steps {
       display: flex;
       flex-direction: column;
@@ -1623,12 +1694,12 @@
       <div class="header-actions">
         <button class="btn-secondary" id="aboutBtn" title="MeshCraft Lab Hakkında">ℹ️ <span data-i18n="aboutLabel">Hakkında</span></button>
         <button class="btn-secondary" id="langToggleBtn" title="Türkçe / English">🌐 EN</button>
-        <a class="icon-link-btn" id="faqLinkBtn" href="https://notebook.google.com/notebook/a6410c08-1264-4b1e-9e0a-b22b432afe34" target="_blank" rel="noopener noreferrer" title="Sıkça Sorulan Sorular (SSS / NotebookLM)" aria-label="Sıkça Sorulan Sorular">
+        <button type="button" class="icon-link-btn" id="faqLinkBtn" title="Sıkça Sorulan Sorular (SSS Rehberi)" aria-label="Sıkça Sorulan Sorular">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-4h2v2h-2v-2zm1.61-9.96c-2.06-.3-3.88.97-4.43 2.79-.18.58.26 1.17.87 1.17h.2c.41 0 .74-.29.88-.67.32-.89 1.27-1.5 2.3-1.28.95.2 1.65 1.13 1.57 2.1-.1 1.34-1.62 1.63-2.45 2.88 0 .01-.01.01-.01.02-.01.02-.02.03-.03.05-.09.15-.18.32-.25.5-.01.03-.03.05-.04.08-.01.02-.01.04-.02.07-.12.34-.2.75-.2 1.25h2c0-.42.11-.77.28-1.07.02-.03.03-.06.05-.09.08-.14.18-.27.28-.39.01-.01.02-.03.03-.04.1-.12.21-.23.33-.34.96-.91 2.26-1.65 1.99-3.56-.24-1.74-1.61-3.21-3.35-3.47z"/>
           </svg>
           <span data-i18n="faqLabel">SSS</span>
-        </a>
+        </button>
         <a class="icon-link-btn" id="ghLinkBtn" href="https://github.com/mserman90/meshtastic-node-oyunu" target="_blank" rel="noopener noreferrer" title="GitHub Deposu" aria-label="GitHub Deposu">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
@@ -1822,6 +1893,7 @@
             <label for="cfgRole" data-i18n="lblRole">Cihaz Rolü (Device Role)</label>
             <select id="cfgRole">
               <option value="CLIENT" data-i18n="optClient">CLIENT (Önerilen - Genel kullanım & röle desteği)</option>
+              <option value="CLIENT_BASE" data-i18n="optClientBase">CLIENT_BASE (Çatı / balkon sabit ev düğümü)</option>
               <option value="ROUTER" data-i18n="optRouter">ROUTER (Yüksek tepe / sabit solar röle istasyonu)</option>
               <option value="CLIENT_MUTE" data-i18n="optClientMute">CLIENT_MUTE (Pil dostu - mesaj tekrarlamaz, -%15 mA)</option>
             </select>
@@ -2103,6 +2175,24 @@
     </div>
   </div>
 
+  <!-- Aranabilir Meshtastic SSS (FAQ) Rehberi Modalı -->
+  <div class="modal-backdrop" id="faqModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:780px; max-height:86vh;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:1rem; color:var(--blue);" id="faqModalTitle">❓ Meshtastic Sık Sorulan Sorular (SSS) Rehberi</strong>
+          <a class="icon-link-btn" style="padding:4px 9px; font-size:0.74rem;" href="https://notebook.google.com/notebook/a6410c08-1264-4b1e-9e0a-b22b432afe34" target="_blank" rel="noopener noreferrer">📓 NotebookLM</a>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" id="closeFaqBtn">✕ Kapat</button>
+      </div>
+      <div class="faq-search-row">
+        <input type="text" id="faqSearchInput" placeholder="🔍 SSS içinde ara (ör. nRF52, MQTT, Fresnel, 433, ATAK, OpenWrt, PIN)..." />
+        <div class="cat-tabs" id="faqCatTabs"></div>
+      </div>
+      <div class="faq-body" id="faqBody"></div>
+    </div>
+  </div>
+
   <!-- Profesyonel Hakkında / About Modalı -->
   <div class="modal-backdrop" id="aboutModal" role="dialog" aria-modal="true">
     <div class="modal-card" style="max-width:680px;">
@@ -2167,6 +2257,7 @@
         optShortTurbo: 'ShortTurbo (SF7 / 500kHz • -118 dBm — Hızlı, kısa menzil)',
         lblRole: 'Cihaz Rolü (Device Role)',
         optClient: 'CLIENT (Önerilen - Genel kullanım & röle desteği)',
+        optClientBase: 'CLIENT_BASE (Çatı / balkon sabit ev düğümü)',
         optRouter: 'ROUTER (Yüksek tepe / sabit solar röle istasyonu)',
         optClientMute: 'CLIENT_MUTE (Pil dostu - mesaj tekrarlamaz, -%15 mA)',
         lblHopLimit: 'Max Hop Limit (1–7)',
@@ -2267,6 +2358,7 @@
         optShortTurbo: 'ShortTurbo (SF7 / 500kHz • -118 dBm — Fast, short range)',
         lblRole: 'Device Role',
         optClient: 'CLIENT (Recommended - General use & relay support)',
+        optClientBase: 'CLIENT_BASE (Roof / balcony fixed home node)',
         optRouter: 'ROUTER (High hilltop / fixed solar relay station)',
         optClientMute: 'CLIENT_MUTE (Battery saver - no rebroadcast, -15% mA)',
         lblHopLimit: 'Max Hop Limit (1–7)',
@@ -6059,6 +6151,75 @@
       `;
     }
 
+    // --- UYGULAMA İÇİ ARANABİLİR MESHTASTIC SSS REHBERİ ---
+    const FAQ_CATS = [
+      { id: 'all', label: 'Tümü' },
+      { id: 'temel', label: '1. Temel' },
+      { id: 'donanim', label: '2. Donanım' },
+      { id: 'kurulum', label: '3. Kurulum' },
+      { id: 'guvenlik', label: '4. Şifreleme' },
+      { id: 'menzil', label: '5. Menzil & Sorunlar' },
+      { id: 'tamesh', label: '6. TA Mesh (TR)' },
+      { id: 'ileri', label: '7. OpenWrt & ATAK' }
+    ];
+
+    const FAQ_ITEMS = [
+      { cat: 'temel', q: 'Meshtastic nedir ve internet / SIM kart olmadan nasıl çalışır?', a: '<b>Meshtastic</b>, cihazların doğrudan birbirine <b>LoRa</b> radyo dalgalarıyla bağlandığı, internet ve SIM karttan bağımsız açık kaynaklı bir örgü (mesh) ağıdır. Telefon Bluetooth/Wi-Fi/USB ile düğüme bağlanır; mesajlar aradaki düğümler üzerinden sıçrayarak (hop) ve kendini onararak (self-healing) hedefe ulaşır. <b>Store and Forward</b> ile çevrimdışı kullanıcıya mesaj sonradan iletilebilir.' },
+      { cat: 'temel', q: 'Sesli arama, fotoğraf veya video gönderilebilir mi?', a: '<b>Hayır.</b> LoRa düşük bant genişliği (~1–27 kbps) nedeniyle yalnızca ~200 karakterlik kısa metin mesajları, GPS konum ve hafif sensör telemetrileri içindir. Bu kısıt sayesinde tek pille günlerce çalışma ve kilometrelerce menzil sağlanır.' },
+      { cat: 'temel', q: 'Amatör telsiz lisansı gerekir mi?', a: '<b>Hayır.</b> Lisanssız ISM bantlarında (TR/Avrupa: <code>433 MHz</code> ve <code>868 MHz</code>; ABD: <code>915 MHz</code>) çalışır ve <b>AES-256</b> şifrelemeye izin verir. Lisanslı amatörler isterse Ham Modunu açıp yüksek güç kullanabilir ancak bu modda şifreleme kapanır.' },
+      { cat: 'temel', q: 'Meshtastic\'in MeshCore, AREDN ve Reticulum ile farkı nedir?', a: '<b>Meshtastic</b> hızlı ad-hoc LoRa (max 7 hop), <b>MeshCore</b> sabit tekrarlayıcı odaklı LoRa (max 64 hop), <b>AREDN</b> lisans gerektiren yüksek hızlı (10+ Mbps) TCP/IP mikrodalga ağı, <b>Reticulum</b> ise donanımdan bağımsız kriptografik ağ yığınıdır.' },
+      { cat: 'donanim', q: 'Başlangıç ve farklı bütçeler için hangi cihazı almalıyım?', a: '<b>DIY ($10–$16):</b> ESP32 + Ra-02 veya FakeTec. <b>En ucuz hazır kart:</b> Heltec LoRa32 V3 (~$13–$22). <b>Uzun pil / Solar:</b> nRF52840 tabanlı RAK4631, Heltec T114, Xiao nRF52840. <b>Hazır cep cihazı:</b> SenseCAP Wio Tracker L1 Pro, T1000-E (IP65). <b>Klavyeli (telefonsuz):</b> LilyGo T-Deck Plus.' },
+      { cat: 'donanim', q: 'nRF52840 ve ESP32 çipsetleri arasındaki temel fark nedir?', a: '<b>nRF52840</b> (RAK4631, Xiao, T-Echo, T114) çok düşük güç tüketerek tek pille 5–7 gün, solar ile aylarca çalışır. <b>ESP32/ESP32-S3</b> (Heltec V3, T-Beam, T-Deck) daha ucuzdur ve Wi-Fi sunar ancak pili 1–3 günde (yoğun kullanımda saatler içinde) tüketir.' },
+      { cat: 'donanim', q: 'Güneş enerjili (solar) düğüm kurarken nelere dikkat edilmelidir?', a: 'Düşük güç tüketimli <b>nRF52840</b> kart, IP65/IP66 kutu, yeterli 18650/LiFePO4 kapasitesi ve harici koruma/MPPT devresi kullanın. Aynı noktada birden fazla düğüm kurulacaksa alıcı körlenmesini (desense) önlemek için yatayda <b>2.5–3 metre</b> mesafe bırakın.' },
+      { cat: 'donanim', q: 'Cihazı antensiz çalıştırmak neden tehlikelidir?', a: '<b>Altın Kural:</b> Anten takılı değilken güç/TX vermek RF enerjisini verici çipine geri yansıtır ve LoRa PA katını kalıcı olarak yakabilir. Ayrıca <b>SMA</b> ile <b>RP-SMA</b> uyumsuzdur; 2.4 GHz Wi-Fi antenleri yüksek SWR ile menzili yok eder.' },
+      { cat: 'kurulum', q: 'Firmware nasıl yüklenir ve PC cihazı görmüyorsa ne yapmalıyım?', a: 'Chrome/Edge üzerinden <code>flasher.meshtastic.org</code> kullanılır. ESP32\'de seri portla, nRF52\'de çift tıkla DFU moduna geçip <code>.uf2</code> sürükleyerek yüklenir. PC görmüyorsa <b>veri destekli USB kablo</b> deneyin ve <b>CH340 / CP210x</b> sürücülerini kurun.' },
+      { cat: 'kurulum', q: 'Bluetooth PIN kodu nedir; birden fazla telefon bağlanabilir mi?', a: 'Ekransız cihazlarda varsayılan PIN <code>123456</code>\'dır (kurulumdan sonra mutlaka değiştirin). Bluetooth birebir çalışır (tek telefon); çoklu bağlantı için Wi-Fi veya TCP <code>4403</code> portu kullanılır.' },
+      { cat: 'kurulum', q: 'Cihaz rolleri (CLIENT, CLIENT_MUTE, CLIENT_BASE, ROUTER) ne zaman seçilir?', a: '<b>CLIENT:</b> Standart kullanım. <b>CLIENT_MUTE:</b> Aynı ev/cepteki ikincil cihazlar (tekrarlamaz). <b>CLIENT_BASE:</b> Çatı/balkondaki sabit ev düğümü. <b>ROUTER:</b> Sadece hakim dağ tepesi/gökdelen! Alçak noktada ROUTER yapmak ağı tıkar.' },
+      { cat: 'guvenlik', q: 'Varsayılan genel kanal (AQ==) güvenli mi; özel şifreli kanal nasıl kurulur?', a: '<b>Hayır.</b> <code>AQ==</code> anahtarı herkese açıktır. Gizli grup için yeni kanal açıp <b>256-bit (AES-256)</b> rastgele PSK üretin ve QR kodunu güvenilir kişilerle paylaşın. Genel ağla kopmamak için özel kanalı <b>İkincil (1+)</b> slota ekleyin veya Frequency Slot\'u sabitleyin.' },
+      { cat: 'guvenlik', q: 'Doğrudan Mesaj (DM / PKC) ve Konum Gizliliği nasıl çalışır?', a: 'v2.5+ sürümlerde DM\'ler <b>Açık Anahtar Kriptografisi (PKC)</b> ile şifrelenir ve yalnızca alıcıdan <b>ACK</b> geldiğinde teslimat kesinleşir. Genel kanalda kesin ev konumunuzu açığa çıkarmamak için <b>Position Precision</b> (1.5–12 km yaklaşık konum) kullanın.' },
+      { cat: 'menzil', q: 'Menzil ne kadardır, nasıl artırılır ve ağ tıkanıklığı nasıl önlenir?', a: 'Şehir içi 2–10 km, doğrudan görüş hattında 100+ km (dünya rekoru 254+ km). En etkili artış <b>yükseklik (AGL) + 1. Fresnel (%60+ temiz)</b> ve kaliteli harici antendir. Tıkanıklıkta <code>MediumFast</code>/<code>ShortTurbo</code> preset, <code>3 Hop</code>, <code>900s</code> telemetri aralığı ve <code>CLIENT_MUTE</code> kullanın.' },
+      { cat: 'tamesh', q: 'Türkiye\'de 433 MHz mi 868 MHz mi? TA Mesh MQTT nasıl ayarlanır?', a: 'Türkiye\'de <code>EU_433</code> (10 dBm, %10 duty) ve <code>EU_868</code> (27 dBm, %10 duty) yasaldır. İkisi RF\'te birbirini duymaz ama <b>TA Mesh MQTT</b> (<code>mqtt.tamesh.org</code>) ile çaprazlanır. Ayarlar: <b>MQTT Enabled</b>, <b>TLS Kapalı</b>, <b>Root Topic:</b> <code>msh</code>, <b>Interval:</b> <code>900</code> sn, <b>Uplink/Downlink Açık</b>. Başvuru: <code>form.tamesh.org</code>.' },
+      { cat: 'tamesh', q: 'Türkiye topluluğunda hangi entegrasyonlar var (/wx, WhatsApp, APRS)?', a: '<code>TA_Mesh</code> kanalından <code>/wx 34</code> gibi plaka koduyla anlık hava durumu alınabilir. WhatsApp/Discord köprüleri, APRS konum aktarımı ve canlı haritalar (<code>map.tamesh.org</code>, <code>topo.tamesh.org</code>) aktiftir.' },
+      { cat: 'ileri', q: 'OpenWrt yönlendiriciye meshtasticd nasıl kurulur?', a: 'OpenWrt 25.12+ için <b>APK</b>, 24.10 ve öncesi için <b>OPKG</b> ile resmi <code>openwrt.meshtastic.org</code> deposu eklenip <code>meshtasticd</code> ve <code>meshtasticd-web</code> kurulur. Donanım YAML şablonu <code>/etc/meshtasticd/available.d/</code> içinden <code>config.d/</code>\'ye kopyalanır; TCP <code>4403</code> portuyla bağlanılır.' },
+      { cat: 'ileri', q: 'Meshtastic ile ATAK entegrasyonu nasıl çalışır?', a: 'Android\'de <b>Meshtastic Forwarder</b> eklentisiyle ATAK, internet olmadan haritada canlı ekip konumu (PLI) ve sohbet paylaşır. Trafiği azaltmak için <i>Only send PLI and chat</i> açılıp rol <code>TAK</code> veya <code>CLIENT</code> seçilir.' }
+    ];
+
+    let activeFaqCat = 'all';
+
+    function renderFaqModal() {
+      const tabsEl = document.getElementById('faqCatTabs');
+      const bodyEl = document.getElementById('faqBody');
+      const q = (document.getElementById('faqSearchInput')?.value || '').trim().toLowerCase();
+      if (!tabsEl || !bodyEl) return;
+
+      tabsEl.innerHTML = FAQ_CATS.map(c =>
+        `<button type="button" class="cat-tab ${activeFaqCat === c.id ? 'active' : ''}" data-faq-cat="${c.id}">${c.label}</button>`
+      ).join('');
+
+      tabsEl.querySelectorAll('[data-faq-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFaqCat = btn.getAttribute('data-faq-cat');
+          playClickSnap();
+          renderFaqModal();
+        });
+      });
+
+      const filtered = FAQ_ITEMS.filter(it => {
+        const catOk = activeFaqCat === 'all' || it.cat === activeFaqCat;
+        const textOk = !q || it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+
+      bodyEl.innerHTML = filtered.length
+        ? filtered.map((it, idx) => `
+            <details class="faq-item" ${idx === 0 && q ? 'open' : ''}>
+              <summary>${it.q}</summary>
+              <div class="faq-answer">${it.a}</div>
+            </details>
+          `).join('')
+        : `<div style="padding:18px; text-align:center; color:var(--muted);">Aramanızla eşleşen SSS maddesi bulunamadı.</div>`;
+    }
+
     function initEducationalLayer() {
       attachTooltips();
       updateEduTipBar();
@@ -6134,10 +6295,21 @@
       });
       document.getElementById('closeAboutBtn').addEventListener('click', () => aboutModal.classList.remove('open'));
       aboutModal.addEventListener('click', ev => { if (ev.target === aboutModal) aboutModal.classList.remove('open'); });
+      const faqModal = document.getElementById('faqModal');
+      document.getElementById('faqLinkBtn').addEventListener('click', () => {
+        renderFaqModal();
+        faqModal.classList.add('open');
+        playClickSnap();
+      });
+      document.getElementById('closeFaqBtn').addEventListener('click', () => faqModal.classList.remove('open'));
+      faqModal.addEventListener('click', ev => { if (ev.target === faqModal) faqModal.classList.remove('open'); });
+      document.getElementById('faqSearchInput').addEventListener('input', renderFaqModal);
+
       document.addEventListener('keydown', ev => {
         if (ev.key === 'Escape') {
           modal.classList.remove('open');
           aboutModal.classList.remove('open');
+          faqModal.classList.remove('open');
         }
       });
     }
